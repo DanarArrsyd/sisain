@@ -3,24 +3,25 @@ import { redirect } from "next/navigation";
 import { Chevron, RowText, StatusPill, rowClass } from "@/components/list-row";
 import { PocketScreen } from "@/components/pocket-screen";
 import { getSessionUser } from "@/server/auth/session";
-import { isDriveConnected } from "@/server/google/connection";
+import { getConnection } from "@/server/google/connection";
 import styles from "./page.module.css";
 
 export default async function AccountPage() {
   const user = await getSessionUser();
   if (!user) redirect("/app");
-  const connected = await isDriveConnected(user);
+  const connection = await getConnection(user);
+  const ready = connection?.step === "done";
 
   return (
     <PocketScreen top={<h1 className={styles.title}>Akun Google</h1>}>
       <h2 className={styles.email}>{user.email}</h2>
       <div className={rowClass}>
-        <RowText title="Google Drive" />
-        <StatusPill tone={connected ? "success" : "neutral"}>{connected ? "Tersambung" : "Belum tersambung"}</StatusPill>
+        <RowText title="Google Drive" detail={connection?.folderId ? "Folder Sisain" : undefined} />
+        <StatusPill tone={connection ? "success" : "neutral"}>{connection ? "Tersambung" : "Belum tersambung"}</StatusPill>
       </div>
-      {!connected && (
+      {!ready && (
         <Link className={rowClass} href="/app">
-          <RowText title="Hubungkan Google Drive" />
+          <RowText title={connection ? "Lanjutkan membuat Google Sheet" : "Hubungkan Google Drive"} />
           <Chevron />
         </Link>
       )}

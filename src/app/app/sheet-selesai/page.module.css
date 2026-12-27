@@ -1,0 +1,28 @@
+.mascot {
+  position: absolute;
+  bottom: -34px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.heading {
+  margin: 44px 0 8px;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.body {
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.spacer {
+  flex: 1;
+  min-height: 20px;
+}
+
+.account {
+  margin-top: 10px;
+}
