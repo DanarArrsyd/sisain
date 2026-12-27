@@ -1,12 +1,19 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { MAX_AMOUNT, formatRupiah, isBalance, parseAmountInput } from "./money.ts";
+import { MAX_AMOUNT, formatRupiah, isBalance, parseAmountInput, speakRupiah } from "./money.ts";
 
 test("nominal ditulis dengan titik ribuan", () => {
   assert.equal(formatRupiah(3_000_000), "Rp3.000.000");
   assert.equal(formatRupiah(0), "Rp0");
   assert.equal(formatRupiah(125_000_000), "Rp125.000.000");
   assert.equal(formatRupiah(999), "Rp999");
+  assert.equal(formatRupiah(-600_000), "-Rp600.000");
+});
+
+test("ucapan menyingkat nominal hanya kalau tetap tepat", () => {
+  for (const [amount, expected] of [[40_000, "40 ribu"], [40_500, "40,5 ribu"], [40_250, "Rp40.250"], [1_200_000, "1,2 juta"], [1_250_000, "Rp1.250.000"], [500, "Rp500"]] as const) {
+    assert.equal(speakRupiah(amount), expected);
+  }
 });
 
 test("ketikan dan tempelan dibaca sebagai rupiah bulat", () => {

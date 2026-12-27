@@ -20,7 +20,11 @@ Sumber kebenaran untuk semua perhitungan. Kode ada di `src/domain/` dan wajib lu
 | `titipan` | Titipan Rencana | Negatif berarti uang orang lain yang dipegang pengguna |
 | `dititip` | Dana di orang lain | Positif berarti uang pengguna yang dipegang peserta Rencana lain. Tidak termasuk uang likuid |
 
-QRIS dan Debit adalah metode bayar, bukan akun. Keduanya memotong M-Banking.
+QRIS dan Debit adalah metode bayar, bukan akun. Keduanya memotong akun bank.
+
+- Cash memotong akun `tunai`, QRIS dan Debit memotong akun `bank`, E-wallet memotong akun `ewallet`. Kalau akun yang cocok lebih dari satu, pengguna memilihnya.
+- "Uang yang ada" = jumlah saldo semua akun `bank`, `tunai`, dan `ewallet`, termasuk yang "ikut dihitung"-nya FALSE.
+- Transaksi bertanggal sebelum tanggal saldo awal akunnya, atau sesudah hari ini, ditolak di app dan ditandai salah di Sheet. Saldo awal sudah memuat uang sebelum tanggal itu.
 
 ## Jenis transaksi
 
@@ -41,7 +45,7 @@ Kejadian dengan lebih dari satu baris memakai nilai `grup` yang sama dan ditulis
 
 | Kejadian | Baris yang ditulis |
 | --- | --- |
-| Tarik tunai | `Pindah` M-Banking ke Cash, `Keluar` biaya admin kalau ada |
+| Tarik tunai | `Pindah` M-Banking ke Cash, `Keluar` kategori "Biaya admin" kalau ada |
 | Belanja biasa | `Keluar` dari akun yang dipakai |
 | Beli pakai Paylater | `Keluar` dari akun Paylater, ditambah jadwal di tab Cicilan |
 | Bayar cicilan | `Pindah` pokok M-Banking ke Paylater, `Keluar` biaya |
