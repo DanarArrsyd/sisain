@@ -3,7 +3,7 @@
 Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 
 **Tahap aktif:** 2. Input harian. Rencana disetujui 2026-12-27.
-**Langkah berikutnya:** merge PR 7 setelah disetujui, lalu tulis rencana 2c. Ringkasan serah terima ada di `docs/HANDOFF.md`.
+**Langkah berikutnya:** tulis rencana 2c dan minta persetujuan pemilik. Ringkasan serah terima ada di `docs/HANDOFF.md`.
 **Terhambat oleh:** tidak ada. Pada 2026-12-27 pemilik menetapkan akun Google dari tahap 1 sebagai akun test, dan akun itu tidak akan dipakai untuk transaksi asli.
 
 ## Tahap
@@ -22,7 +22,7 @@ Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 | Potongan | Isi | Status |
 | --- | --- | --- |
 | 2a | Beranda dari Sheet, navigasi, baris bermasalah, Lainnya | Selesai. Diuji pemilik dengan Google asli dan di iPhone 13. Isolasi dua akun baru terbukti dengan Google tiruan |
-| 2b | Catat belanja dan tarik tunai | Kode selesai di PR 7 yang belum di-merge. Diuji pemilik dengan Google asli dan iPhone 13. Isolasi dua akun baru terbukti dengan Google tiruan |
+| 2b | Catat belanja dan tarik tunai | Selesai, di-merge lewat PR 7. Diuji pemilik dengan Google asli dan iPhone 13. Isolasi dua akun baru terbukti dengan Google tiruan |
 | 2c | Offline untuk belanja dan tarik tunai | Belum mulai |
 | 2d | Uang masuk, pindah, tambah akun, cocokkan saldo | Belum mulai |
 | 2e | Riwayat dan filter | Belum mulai |
@@ -73,11 +73,18 @@ Keputusan yang disetujui bersama rencana:
 
 Terbaru di atas. Simpan 10 catatan terakhir, sisanya hapus karena riwayat ada di Git.
 
+### 2026-12-27, Claude Code (perbaikan tab lama)
+Selesai: PR 7 di-merge. Pemeriksaan pemilik form dipindahkan ke `actionRoute`, jadi berlaku untuk saldo awal, zona waktu, pemulihan, pembuatan Sheet, dan putuskan Google Drive.
+Bukti: test lebih dulu membuktikan saldo awal akun lama tertulis ke Sheet akun baru, dan sekarang ditolak. Typecheck, lint, dan 77 test unit lulus. Dari 144 test alur, 142 lulus. Dua yang gagal karena email test yang sama dipakai dua kali, lalu lulus setelah emailnya dibedakan.
+Di-deploy ke `sisain-dev` dari commit `4ad7743` dan masuk `main` lewat PR 8. Tanpa sesi, tujuh route yang memakai `actionRoute` menjawab 401 di versi live.
+Belum selesai: pergantian akun di tab lama belum dicoba dengan Google asli.
+Perlu diketahui sesi berikutnya: route baru otomatis terlindungi kalau memakai `actionRoute`, dan komponennya wajib mengirim lewat `postAs`.
+
 ### 2026-12-27, Claude Code (kode 2b)
 Selesai: koin Catat, form belanja, form tarik tunai dengan biaya admin, layar Tercatat, dan penulisan ke tab Transaksi lewat `/api/sheet/entry`.
 Bukti: typecheck, lint, dan `npm test` (77 test) lulus. `npm run test:e2e` lulus di WebKit dengan Google tiruan. Mencakup angka uji baris 1 sampai 3 lewat app, lima kiriman bersamaan, jawaban Google yang hilang, gagal lalu disimpan lagi, dan isolasi dua akun. Screenshot 390 dan 360 dibandingkan dengan gambar acuan. `npm audit` tanpa temuan.
 Perbaikan: review keamanan menemukan form di tab lama bisa menulis ke Sheet akun yang baru masuk. Sudah direproduksi dengan test, lalu ditutup dan di-deploy dari commit `f0d660f`. Dari 138 test alur, 137 lulus dalam satu putaran. Satu test "Google lambat" melewati batas waktu saat komputer sibuk, lalu lulus 16 dari 16 saat diulang, dan batas waktunya dilonggarkan.
-Belum selesai: route saldo awal, zona waktu, dan pemulihan belum memeriksa pemilik form seperti ini. Agent tidak melihat isi Sheet asli maupun layar iPhone. Isolasi dua akun baru terbukti dengan Google tiruan.
+Belum selesai: saat itu route lain belum memeriksa pemilik form seperti ini, lihat catatan di atas. Agent tidak melihat isi Sheet asli maupun layar iPhone. Isolasi dua akun baru terbukti dengan Google tiruan.
 Uji dengan Google asli: pemilik menyatakan semua langkah sesuai, yaitu keyboard, tombol simpan, belanja Cash dan QRIS, detail, tarik tunai dengan biaya admin, isi Sheet, dan saldo di Beranda. Log mencatat tiga penyimpanan pukul 22.59 sampai 23.00, semuanya berstatus 200 dan tanpa error.
 Beda dari gambar: pemilih tanggal memakai tulisan bawaan HP, kategori belum terpilih saat form dibuka, dan Tarik tunai selebar layar sampai Uang masuk ada di 2d.
 Perlu diketahui sesi berikutnya: isian diperiksa `checkEntry` di HP dan di server, jadi jenis catatan baru ditambahkan di sana. Form memakai data di memori lewat `useSavedLedger`, jadi membuka `/app/catat` langsung akan kembali ke Beranda. Antrean 2c bisa memakai ulang `Entry` beserta ID-nya.
@@ -134,13 +141,6 @@ Selesai: template Sheet dari kode (9 tab data dan Dashboard), pembuatan bertahap
 Bukti: typecheck, lint, dan `npm test` (17 test) lulus. `npm run test:e2e` lulus 36 dari 36 di WebKit dengan Google tiruan, termasuk lima permintaan bersamaan, jawaban yang hilang setelah file jadi, izin dicabut, dan isolasi dua akun. Test yang rawan balapan diulang sampai 36 kali tanpa gagal. Template juga dijalankan langsung ke Google Sheets asli di akun test: semua tab, dropdown, dan validasi diterima. File ujinya sudah dihapus.
 Belum selesai: migrasi `sheet_setup` belum dijalankan, jadi alur lewat app dengan Google asli belum diuji. Branch ini tidak bisa dipakai dengan database development sebelum migrasi itu jalan.
 Perlu diketahui sesi berikutnya: Google menolak dropdown yang merujuk tab yang belum dibuat, jadi semua tab dibuat lebih dulu dalam batch. Rumus validasi ditulis tanpa pemisah argumen karena pemisahnya mengikuti locale. Kolom item di tab Rencana dan kolom tab Rencana Bersama belum ada, karena baru ditentukan di tahap 4 dan 5. Tombol "Akun Google" di layar Sheet sudah jadi hanya sementara sampai "Isi saldo awal" ada di 1d.
-
-### 2026-12-27, Claude Code (deploy 1b)
-Selesai: 1b di-deploy ke `https://sisain-dev.vercel.app` dengan rahasia dan callback Google terpasang. Koneksi Drive dari uji sebelumnya dihapus dari database development.
-Bukti: penolakan akun berbeda terbukti dengan Google asli di Safari Mac lewat `localhost`. Log menunjukkan callback berakhir di `drive=akun-beda`, dan tidak ada koneksi yang tersimpan.
-Bukti iPhone 13: pemilik menghubungkan Drive dari ikon Home Screen dan mengirim screenshot berstatus Tersambung. Log dan database mencatat login pukul 19.36 dan koneksi pukul 19.37, dan token yang tersimpan berhasil dipakai meminta akses `drive.file`.
-Belum selesai: menghubungkan Drive dari Safari iPhone tidak diuji terpisah. Pembatasan permintaan belum ada.
-Perlu diketahui sesi berikutnya: callback baru di Google Cloud sempat ditolak dengan `redirect_uri_mismatch` di iPhone, lalu diterima sekitar 20 menit kemudian tanpa perubahan. Akun yang tidak terdaftar di Test users kemungkinan ditolak Google dengan `403 access_denied` sebelum kembali ke app.
 
 Format:
 
