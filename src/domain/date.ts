@@ -37,3 +37,8 @@ export function fromSheetTime(fraction: number): string | null {
 export function toSheetDate(date: string): number {
   return (Date.parse(`${date}T00:00:00Z`) - Date.UTC(1899, 11, 30)) / DAY_MS;
 }
+
+export function toSheetTime(time: string): number {
+  const [hours, minutes] = time.split(":").map(Number);
+  return (hours! * 60 + minutes!) / 1_440;
+}
