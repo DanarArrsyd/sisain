@@ -1,0 +1,231 @@
+# Aturan uang
+
+Sumber kebenaran untuk semua perhitungan. Kode ada di `src/domain/` dan wajib lulus angka uji di bawah. Perubahan aturan butuh persetujuan pemilik produk. Semua aturan berlaku per pengguna, di Sheet miliknya sendiri.
+
+## Prinsip
+
+1. Uang adalah integer rupiah. Tidak ada float di mana pun.
+2. Tanggal memakai zona waktu profil pengguna (misalnya `Asia/Jakarta` atau `Asia/Makassar`) dengan format simpan `YYYY-MM-DD`.
+3. Pengeluaran dihitung saat dibelanjakan, bukan saat utangnya dibayar.
+4. Memindahkan uang, membayar pokok utang, dan menyisihkan uang bukan pengeluaran.
+5. Setiap transaksi punya ID unik yang dibuat sekali dan tidak pernah berubah.
+
+## Akun
+
+| Tipe | Contoh | Arti saldo |
+| --- | --- | --- |
+| `bank`, `tunai`, `ewallet` | M-Banking, Cash, GoPay | Uang yang ada (likuid) |
+| `utang` | Paylater, Utang teman | Negatif berarti masih berutang |
+| `piutang` | Piutang teman | Positif berarti orang lain berutang |
+| `titipan` | Titipan Rencana | Negatif berarti uang orang lain yang dipegang pengguna |
+| `dititip` | Dana di orang lain | Positif berarti uang pengguna yang dipegang peserta Rencana lain. Tidak termasuk uang likuid |
+
+QRIS dan Debit adalah metode bayar, bukan akun. Keduanya memotong M-Banking.
+
+## Jenis transaksi
+
+| Jenis | Akun asal | Akun tujuan | Pengeluaran |
+| --- | --- | --- | --- |
+| `Masuk` | kosong | bertambah | 0 |
+| `Keluar` | berkurang | kosong | bertambah |
+| `Pindah` | berkurang | bertambah | 0 |
+| `Refund` | kosong | bertambah | berkurang di kategori asal |
+| `Sisih` | tetap | tetap | 0, dana Rencana bertambah |
+| `Lepas` | tetap | tetap | 0, dana Rencana berkurang |
+
+Nominal selalu positif. Arahnya ditentukan oleh jenis dan akun.
+
+## Kejadian ke transaksi
+
+Kejadian dengan lebih dari satu baris memakai nilai `grup` yang sama dan ditulis sekaligus. Kalau satu baris gagal, semuanya gagal.
+
+| Kejadian | Baris yang ditulis |
+| --- | --- |
+| Tarik tunai | `Pindah` M-Banking ke Cash, `Keluar` biaya admin kalau ada |
+| Belanja biasa | `Keluar` dari akun yang dipakai |
+| Beli pakai Paylater | `Keluar` dari akun Paylater, ditambah jadwal di tab Cicilan |
+| Bayar cicilan | `Pindah` pokok M-Banking ke Paylater, `Keluar` biaya |
+| Nalangin | `Keluar` jatah sendiri, `Pindah` sisanya ke Piutang |
+| Piutang dibayar | `Pindah` Piutang ke akun penerima |
+| Ditalangin | `Keluar` jatah sendiri dari akun Utang teman |
+| Bayar utang ke teman | `Pindah` akun bayar ke Utang teman |
+| Refund belanja Paylater | `Refund` ke akun Paylater |
+| Cocokkan saldo, uang asli kurang | `Keluar` kategori "Tidak tercatat" |
+| Cocokkan saldo, uang asli lebih | `Masuk` kategori "Tidak tercatat" |
+| Menerima titipan | `Pindah` Titipan ke akun penerima |
+| Menitip ke orang lain | `Pindah` akun bayar ke Dana di orang lain, dan `Lepas` sebesar bagian yang diambil dari dana yang sudah disisihkan |
+| Orang lain membayar vendor memakai titipan pengguna | `Keluar` dari Dana di orang lain, sebesar bagian pengguna |
+| Menyetor dan memegang sendiri | `Sisih`. Tidak ada baris di Sheet orang lain |
+| Membayar vendor Rencana | `Pindah` ke Titipan sampai titipan Rencana itu habis, sisanya `Keluar` |
+
+Dana Rencana yang dipegang sendiri = `Sisih` - `Lepas` - `Keluar` dari akun likuid yang terkait Rencana itu, minimal 0.
+
+## Periode
+
+- Periode dimulai pada tanggal transaksi `Masuk` kategori Gaji dengan `mulai_periode` = TRUE. Nilai awalnya TRUE dan bisa dimatikan untuk gaji susulan.
+- Bonus dan THR tidak memulai periode.
+- Periode lama berakhir sehari sebelum periode baru. Periode pertama dimulai pada tanggal saldo awal.
+- Perkiraan gajian berikutnya: akhir bulan terdekat yang jaraknya minimal 15 hari dari tanggal gaji. Pengguna bisa mengubahnya.
+- Kalau perkiraan sudah lewat tanpa gaji baru, periode tetap berjalan dan app menanyakan apakah gaji sudah masuk.
+- Budget mulai dari nol di setiap periode. Sisa budget tidak dibawa.
+
+| Tanggal gaji | Perkiraan berikutnya |
+| --- | --- |
+| 2026-12-28 | 2027-01-31 |
+| 2026-12-31 | 2027-01-31 |
+| 2027-01-02 | 2027-01-31 |
+| 2027-01-16 | 2027-01-31 |
+| 2027-01-17 | 2027-02-28 |
+
+## Aman dipakai hari ini
+
+```
+dana_bebas = saldo likuid
+           - titipan orang lain
+           - dana Rencana yang dipegang sendiri
+           - jatah Rencana periode ini yang belum disisihkan
+           - tagihan, cicilan, dan utang yang belum dibayar
+             dan jatuh tempo sebelum perkiraan gajian
+
+sisa_hari    = max(1, perkiraan_gajian - hari_ini)
+jatah_harian = floor((dana_bebas + belanja_harian_hari_ini) / sisa_hari)
+aman_dipakai = jatah_harian - belanja_harian_hari_ini
+```
+
+- Yang sudah lewat jatuh tempo dan belum dibayar tetap dipotong.
+- Piutang tidak dihitung sebagai uang yang tersedia.
+- `belanja_harian_hari_ini` = `Keluar` hari ini dari akun likuid tanpa `kaitan` ke tagihan, cicilan, atau Rencana.
+- Akun dengan "ikut dihitung" = FALSE tidak masuk saldo likuid di rumus ini.
+- Kalau `dana_bebas` negatif, tampilkan jumlah kekurangannya, bukan jatah negatif.
+
+| Saldo likuid | Kewajiban | Jatah Rencana | Sisa hari | Belanja hari ini | Hasil |
+| --- | --- | --- | --- | --- | --- |
+| 4.000.000 | 900.000 | 1.000.000 | 14 | 0 | 150.000 |
+| 3.960.000 | 900.000 | 1.000.000 | 14 | 40.000 | 110.000 |
+| 1.000.000 | 1.200.000 | 0 | 5 | 0 | Kurang 200.000 |
+
+## Riwayat
+
+- Total Keluar = `Keluar` - `Refund`. Total Masuk = `Masuk`. `Pindah`, `Sisih`, dan `Lepas` tidak masuk total mana pun.
+- Total di atas daftar mengikuti rentang, akun, dan kategori, tetapi tidak berubah oleh pilihan jenis.
+- `Pindah` tampil netral tanpa tanda. Kalau salah satu akunnya sedang dipilih, tampilkan `-` untuk akun asal dan `+` untuk akun tujuan.
+- Saldo berjalan dihitung dari semua transaksi akun itu, bukan dari hasil filter. Hanya tampil saat tepat satu akun dipilih.
+- Baris dengan `grup` yang sama, misalnya bayar cicilan dan biayanya, tampil sebagai satu kejadian dan dirinci di detail.
+- Urutan: tanggal terbaru, lalu jam terbaru. Baris dari Sheet tanpa jam diletakkan paling bawah di harinya.
+- Saldo berjalan baris paling baru harus sama dengan saldo akun di Beranda.
+
+## Laporan PDF
+
+- Semua angka memakai fungsi yang sama dengan Riwayat. Template PDF tidak menghitung uang sendiri.
+- **Ringkasan:** `sisa = total Masuk - total Keluar`. Kalau negatif, tulis "Keluar lebih besar" dengan selisihnya.
+- Perbandingan memakai rentang sebelumnya dengan jenis yang sama: bulan lalu atau periode gajian lalu. Untuk tanggal pilihan sendiri, atau kalau data sebelumnya tidak lengkap, bagian ini tidak ditampilkan.
+- Budget hanya tampil untuk rentang periode gajian, karena budget berlaku per periode.
+- Pengeluaran per kategori sudah dikurangi refund. Jumlah semua kategori harus sama dengan total Keluar.
+- Saldo per akun adalah saldo di akhir rentang, atau saat laporan dibuat kalau rentangnya masih berjalan.
+- **Mutasi:** urutan dari tanggal paling lama, kebalikan dari Riwayat.
+- Saldo awal, saldo berjalan, dan saldo akhir hanya tampil saat tepat satu akun dipilih dan jenisnya Semua. Kalau jenis disaring, baris tidak bisa dijumlahkan ke saldo.
+- Pemeriksaan sebelum PDF dibuat: `saldo awal + Masuk - Keluar + Pindah masuk - Pindah keluar = saldo akhir`. Kalau tidak cocok, laporan tidak dibuat dan masalahnya dijelaskan.
+- Untuk satu akun, Pindah masuk dan Pindah keluar ditulis terpisah. Yang nilainya 0 tidak ditampilkan.
+- Baris Sheet yang bermasalah tidak dihitung, dan jumlahnya ditulis di laporan.
+
+| Contoh | Saldo awal | Masuk | Keluar | Pindah keluar | Saldo akhir |
+| --- | --- | --- | --- | --- | --- |
+| Mutasi M-Banking di `design/laporan/` | 5.350.000 | 150.000 | 2.540.000 | 500.000 | 2.460.000 |
+
+## Angka uji berurutan
+
+Mulai dari M-Banking 3.000.000 dan akun lain 0. Setiap baris melanjutkan baris sebelumnya.
+
+| No. | Kejadian | M-Banking | Cash | Paylater | Piutang | Titipan | Total keluar | Dana Rencana |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | Tarik tunai 500.000 | 2.500.000 | 500.000 | 0 | 0 | 0 | 0 | 0 |
+| 2 | Makan 25.000, Cash | 2.500.000 | 475.000 | 0 | 0 | 0 | 25.000 | 0 |
+| 3 | Makan 40.000, QRIS | 2.460.000 | 475.000 | 0 | 0 | 0 | 65.000 | 0 |
+| 4 | Sepatu 600.000, Paylater 3x | 2.460.000 | 475.000 | -600.000 | 0 | 0 | 665.000 | 0 |
+| 5 | Bayar cicilan 210.000 (biaya 10.000) | 2.250.000 | 475.000 | -400.000 | 0 | 0 | 675.000 | 0 |
+| 6 | Nalangin 200.000, jatah sendiri 50.000 | 2.050.000 | 475.000 | -400.000 | 150.000 | 0 | 725.000 | 0 |
+| 7 | Piutang 150.000 dibayar | 2.200.000 | 475.000 | -400.000 | 0 | 0 | 725.000 | 0 |
+| 8 | Refund sepatu 100.000 ke Paylater | 2.200.000 | 475.000 | -300.000 | 0 | 0 | 625.000 | 0 |
+| 9 | Setoran anggota 1.000.000 | 3.200.000 | 475.000 | -300.000 | 0 | -1.000.000 | 625.000 | 0 |
+| 10 | Sisihkan 500.000 ke Rencana yang sama | 3.200.000 | 475.000 | -300.000 | 0 | -1.000.000 | 625.000 | 500.000 |
+| 11 | Bayar vendor 1.200.000 dari Rencana | 2.000.000 | 475.000 | -300.000 | 0 | 0 | 825.000 | 300.000 |
+
+**Pemeriksaan:** jumlah semua saldo akun = saldo awal + total `Masuk` - total keluar bersih. Di baris 11: 2.175.000 = 3.000.000 - 825.000.
+
+## Rencana bersama
+
+Setiap Rencana punya buku catatan sendiri dengan tiga jenis entri.
+
+| Entri | Isi | Efek ke total dana |
+| --- | --- | --- |
+| `setor` | Penyetor, pemegang, nominal | Bertambah |
+| `pindah` | Penyetor asal, pemegang lama, pemegang baru, nominal | Tetap |
+| `bayar` | Pembayar, item, nominal | Berkurang |
+
+1. Entri langsung sah kalau dicatat oleh pemegang yang menerima dana. Selain itu, statusnya menunggu sampai pemegang itu mengonfirmasi.
+2. Hanya entri sah yang masuk total dan bisa dibelanjakan. `pindah` yang menunggu masih dihitung di pemegang lama, tetapi tidak bisa dibelanjakan.
+3. Memindahkan dana yang sudah disetor memakai `pindah`, bukan `setor` baru, supaya total tidak dobel.
+4. Pembayaran memotong dana yang dipegang pembayar: titipan orang lain dulu, mulai dari yang paling lama, lalu uangnya sendiri.
+5. Kalau dana yang dipegang kurang, kekurangannya otomatis dicatat sebagai `setor` baru dari pembayar.
+6. Koreksi memakai entri pembatalan. Entri lama tidak diubah dan tidak dihapus.
+7. Orang tanpa akun app bisa menjadi penyetor, tetapi tidak bisa menjadi pemegang.
+
+### Dampak ke Sheet pribadi
+
+- Aturan ini berlaku sama untuk setiap peserta yang punya tracker. Peserta tanpa tracker hanya tercatat di Rencana.
+- Tindakan orang lain tidak pernah langsung mengubah akun likuid seseorang. Kalau A mencatat uang diterima dari B, B memilih akun asalnya dulu sebelum baris ditulis di Sheet B.
+- Satu pengecualian: pembayaran vendor oleh A memakai titipan B langsung ditulis di Sheet B, karena hanya menyentuh akun Dana di orang lain dan tidak bisa melebihi saldonya.
+- Uang yang dititip langsung mengurangi saldo penitip saat dicatat. Kalau penerima menolak, seluruh grup barisnya dibatalkan.
+
+### Angka uji Rencana bersama
+
+A dan B sama-sama punya tracker. Saldo awal M-Banking A 10.000.000 dan B 8.000.000, akun lain 0. Semua entri sudah sah.
+
+| No. | Kejadian | Total dana | Dipegang A | Dipegang B |
+| --- | --- | --- | --- | --- |
+| 1 | A menyisihkan 5.000.000 | 5.000.000 | 5.000.000 | 0 |
+| 2 | B menyetor 4.000.000, dipegang sendiri | 9.000.000 | 5.000.000 | 4.000.000 |
+| 3 | B menitip 1.000.000 uang baru ke A | 10.000.000 | 6.000.000 | 4.000.000 |
+| 4 | A membayar DP 2.000.000 | 8.000.000 | 4.000.000 | 4.000.000 |
+| 5 | A memindahkan 1.500.000 ke B | 8.000.000 | 2.500.000 | 5.500.000 |
+| 6 | B membayar vendor 2.000.000 | 6.000.000 | 2.500.000 | 3.500.000 |
+| 7 | B mencatat setoran orang tua 1.000.000 yang dia pegang | 7.000.000 | 2.500.000 | 4.500.000 |
+
+**Sheet A**
+
+| No. | M-Banking | Titipan | Dana di orang lain | Total keluar | Dana Rencana dipegang sendiri | Dana bebas |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 10.000.000 | 0 | 0 | 0 | 5.000.000 | 5.000.000 |
+| 2 | 10.000.000 | 0 | 0 | 0 | 5.000.000 | 5.000.000 |
+| 3 | 11.000.000 | -1.000.000 | 0 | 0 | 5.000.000 | 5.000.000 |
+| 4 | 9.000.000 | 0 | 0 | 1.000.000 | 4.000.000 | 5.000.000 |
+| 5 | 7.500.000 | 0 | 1.500.000 | 1.000.000 | 2.500.000 | 5.000.000 |
+| 6 | 7.500.000 | 0 | 0 | 2.500.000 | 2.500.000 | 5.000.000 |
+| 7 | 7.500.000 | 0 | 0 | 2.500.000 | 2.500.000 | 5.000.000 |
+
+**Sheet B**
+
+| No. | M-Banking | Titipan | Dana di orang lain | Total keluar | Dana Rencana dipegang sendiri | Dana bebas |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 8.000.000 | 0 | 0 | 0 | 0 | 8.000.000 |
+| 2 | 8.000.000 | 0 | 0 | 0 | 4.000.000 | 4.000.000 |
+| 3 | 7.000.000 | 0 | 1.000.000 | 0 | 4.000.000 | 3.000.000 |
+| 4 | 7.000.000 | 0 | 0 | 1.000.000 | 4.000.000 | 3.000.000 |
+| 5 | 8.500.000 | -1.500.000 | 0 | 1.000.000 | 4.000.000 | 3.000.000 |
+| 6 | 6.500.000 | 0 | 0 | 1.500.000 | 3.500.000 | 3.000.000 |
+| 7 | 7.500.000 | -1.000.000 | 0 | 1.500.000 | 3.500.000 | 3.000.000 |
+
+"Dipegang" = dana Rencana dipegang sendiri + titipan orang lain. Dana bebas di sini belum dipotong tagihan.
+
+## Kasus tepi yang wajib punya test
+
+- Titipan yang ditolak mengembalikan saldo dan dana Rencana penitip.
+- Pembayaran yang melebihi dana yang dipegang menambah setoran pembayar.
+- Dua pembayaran bersamaan tidak bisa memakai dana yang sama.
+- Pergantian hari dan periode mengikuti zona waktu pengguna, bukan zona waktu server.
+- Refund lebih besar dari belanja asalnya ditolak.
+- Refund mengurangi pokok cicilan yang belum dibayar, mulai dari cicilan paling akhir.
+- Pembulatan pokok dan biaya cicilan: selisihnya masuk cicilan terakhir.
+- Baris berstatus salah di Sheet tidak dihitung dan jumlahnya dilaporkan ke app.
+- Mengubah atau menghapus baris Gaji menghitung ulang periode.
+- Transaksi bertanggal mundur masuk ke periode sesuai tanggalnya.

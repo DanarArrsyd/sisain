@@ -1,0 +1,53 @@
+/* Sisain. Dasar warna dari Industrial Blue, disesuaikan dengan brand. */
+:root {
+  --canvas: #f4f6f9;
+  --surface: #ffffff;
+  --surface-sunken: #eef2f6;
+  --line: #d9e1e8;
+  --line-control: #7f8e9c;
+  --ink: #1b2733;
+  --ink-muted: #5b6b79;
+  --primary: #1e6fd9;
+  --primary-hover: #185bb3;
+  --primary-soft: #e8f0fc;
+  --on-primary: #ffffff;
+  --steel: #1f5f8b;
+  --accent: #c97a2b;
+  /* Uang yang tersisa dan pilihan aktif. Aturannya di docs/DESIGN_SYSTEM.md */
+  --lime: #d6f25c;
+  /* Uang masuk, setuju, lunas */
+  --success: #0f7a3a;
+  --success-soft: #e3f6e8;
+  --warning: #b45309;
+  --warning-soft: #fef3e0;
+  /* Uang keluar, batal, tolak, hapus, lewat batas */
+  --danger: #d11f1f;
+  --danger-soft: #fdebec;
+
+  /* Arah uang. Pakai nama ini di komponen nominal, bukan nama status */
+  --money-out: var(--danger);
+  --money-in: var(--success);
+  --money-move: var(--primary-hover);
+
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  --radius-control: 14px;
+  --radius-pocket: 20px;
+  --radius-pill: 999px;
+
+  --shadow-float: 0 8px 24px rgba(15, 30, 46, 0.14);
+
+  /* Penyesuaian mobile, alasannya di docs/DESIGN_SYSTEM.md */
+  --control-height: 52px;
+  --chip-height: 48px;
+  --row-min-height: 56px;
+  --input-font-size: 16px;
+  --content-max-width: 480px;
+}
