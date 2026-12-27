@@ -7,10 +7,10 @@ import { ErrorNotice } from "@/components/notice";
 import { failureMessages, useAction } from "@/components/use-action";
 import styles from "./disconnect-row.module.css";
 
-export function DisconnectRow() {
+export function DisconnectRow({ userId }: { userId: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
-  const { run, pending, failure } = useAction("/api/google/disconnect");
+  const { run, pending, failure } = useAction(userId, "/api/google/disconnect");
 
   return (
     <>

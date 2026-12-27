@@ -52,8 +52,8 @@ export function HomeScreen({ userId, timeZone, fileName }: { userId: string; tim
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [savedZone, timeZone]);
 
-  if (gate?.state === "trashed") return <TrashedScreen fileName={gate.fileName ?? fileName} onDone={reload} />;
-  if (gate?.state === "missing") return <MissingScreen fileName={gate.fileName ?? fileName} onDone={reload} />;
+  if (gate?.state === "trashed") return <TrashedScreen userId={userId} fileName={gate.fileName ?? fileName} onDone={reload} />;
+  if (gate?.state === "missing") return <MissingScreen userId={userId} fileName={gate.fileName ?? fileName} onDone={reload} />;
 
   const nav = <BottomNav />;
   const wordmark = <p className={styles.wordmark}>sisain</p>;

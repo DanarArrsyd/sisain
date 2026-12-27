@@ -19,7 +19,7 @@ export default async function AppPage({ searchParams }: PageProps<"/app">) {
   if (!connection) {
     return (await isInterrupted(user)) ? <InterruptedScreen result={result} /> : <ConnectScreen fileName={fileName} result={result} />;
   }
-  if (connection.step !== "done") return <SetupScreen fileName={fileName} firstStep={connection.step} />;
+  if (connection.step !== "done") return <SetupScreen userId={user.id} fileName={fileName} firstStep={connection.step} />;
 
   return <HomeScreen userId={user.id} timeZone={timeZone} fileName={fileName} />;
 }

@@ -62,7 +62,7 @@ async function read(userId: string): Promise<void> {
     if (!outdated() && saved && !view.snapshot) update({ snapshot: saved });
   }
   try {
-    const response = await fetch("/api/sheet/ledger", { method: "POST", signal: AbortSignal.timeout(60_000) });
+    const response = await fetch("/api/sheet/ledger", { method: "POST", headers: { [FORM_OWNER_HEADER]: userId }, signal: AbortSignal.timeout(60_000) });
     const reply = response.status === 401 ? null : ((await response.json()) as OwnedReply);
     if (outdated()) return;
     if (!reply || reply.userId !== userId) return await dropUser(userId);

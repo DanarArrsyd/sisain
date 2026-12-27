@@ -1,4 +1,4 @@
-import { expect, type BrowserContext, type Page, type TestInfo } from "@playwright/test";
+import { expect, type APIRequestContext, type BrowserContext, type Page, type TestInfo } from "@playwright/test";
 
 const setFake = (context: BrowserContext, name: string, value: string) =>
   context.addCookies([{ name, value: encodeURIComponent(value), domain: "127.0.0.1", path: "/" }]);
@@ -32,6 +32,13 @@ export async function readySheet(page: Page, email: string, bank = "3000000") {
   await page.getByLabel("M-Banking").fill(bank);
   await page.getByRole("button", { name: "Simpan dan mulai" }).click();
   await expect(page.getByRole("list").first().getByText("M-Banking")).toBeVisible({ timeout: 15_000 });
+}
+
+/** Mengirim seperti layar milik akun yang sedang masuk. Penolakan tanpa pemilik menyebut ID pengguna sesi. */
+export async function send(request: APIRequestContext, path: string, data: unknown = {}) {
+  const headers = { origin: "http://localhost:3100" };
+  const { userId } = await (await request.post("/api/sheet/ledger", { headers })).json();
+  return request.post(path, { headers: { ...headers, "x-sisain-form-owner": userId }, data });
 }
 
 export async function finishSetup(page: Page) {

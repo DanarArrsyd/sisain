@@ -8,7 +8,7 @@ import styles from "./recovery-screen.module.css";
 
 const top = <h1 className={styles.title}>Google Sheet</h1>;
 
-export function TrashedScreen({ fileName, onDone }: { fileName: string; onDone: () => void }) {
+export function TrashedScreen({ userId, fileName, onDone }: { userId: string; fileName: string; onDone: () => void }) {
   return (
     <PocketScreen top={top}>
       <h2 className={styles.heading}>Sheet ada di Sampah</h2>
@@ -16,7 +16,7 @@ export function TrashedScreen({ fileName, onDone }: { fileName: string; onDone: 
         File {fileName} ada di Sampah Google Drive. Datanya masih utuh. Pulihkan untuk melanjutkan.
       </p>
       <div className={styles.spacer} />
-      <RecoveryButton action="restore" onDone={onDone}>Pulihkan Sheet</RecoveryButton>
+      <RecoveryButton userId={userId} action="restore" onDone={onDone}>Pulihkan Sheet</RecoveryButton>
       <a className={`${buttons.neutral} ${styles.second}`} href="https://drive.google.com/drive/trash" target="_blank" rel="noreferrer">
         Buka Google Drive
       </a>
@@ -24,13 +24,13 @@ export function TrashedScreen({ fileName, onDone }: { fileName: string; onDone: 
   );
 }
 
-export function MissingScreen({ fileName, onDone }: { fileName: string; onDone: () => void }) {
+export function MissingScreen({ userId, fileName, onDone }: { userId: string; fileName: string; onDone: () => void }) {
   return (
     <PocketScreen top={top}>
       <h2 className={styles.heading}>Sheet sudah dihapus permanen</h2>
       <p className={styles.body}>File {fileName} tidak bisa dipulihkan lagi. Sheet baru akan mulai kosong.</p>
       <div className={styles.spacer} />
-      <RecoveryButton action="start-over" onDone={onDone}>Buat Sheet baru</RecoveryButton>
+      <RecoveryButton userId={userId} action="start-over" onDone={onDone}>Buat Sheet baru</RecoveryButton>
       <Link className={`${buttons.neutral} ${styles.second}`} href="/app/akun">
         Nanti saja
       </Link>

@@ -1,5 +1,6 @@
 import "server-only";
 import { NextResponse, type NextRequest } from "next/server";
+import { FORM_OWNER_HEADER } from "@/domain/ledger-reply";
 import { isSameOrigin } from "@/server/auth/same-origin";
 import { getSessionUser, type SessionUser } from "@/server/auth/session";
 import { GoogleApiError, GoogleDisconnectedError } from "@/server/google/api";
@@ -7,12 +8,14 @@ import { GoogleApiError, GoogleDisconnectedError } from "@/server/google/api";
 const headers = { "cache-control": "private, no-store" };
 export const reply = (body: object, status = 200) => NextResponse.json(body, { status, headers });
 
-/** Pemeriksaan yang sama untuk semua route yang mengubah data: asal permintaan, sesi, lalu kegagalan Google. */
+/** Pemeriksaan yang sama untuk semua route yang mengubah data: asal permintaan, sesi, pemilik form, lalu kegagalan Google. */
 export function actionRoute(label: string, run: (user: SessionUser, request: NextRequest) => Promise<NextResponse>) {
   return async function POST(request: NextRequest) {
     if (!isSameOrigin(request.headers)) return new NextResponse(null, { status: 403 });
     const user = await getSessionUser();
     if (!user) return new NextResponse(null, { status: 401, headers });
+    // Hanya syarat, bukan izin. Akses tetap dari sesi. Tanpa ini, tab lama bisa mengubah data akun yang baru masuk.
+    if (request.headers.get(FORM_OWNER_HEADER) !== user.id) return reply({ error: "other-user", userId: user.id }, 409);
     // Jawaban gagal juga menyebut pemiliknya, supaya tab lama tahu sesinya sudah berganti.
     try {
       return await run(user, request);

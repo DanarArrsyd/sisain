@@ -7,6 +7,7 @@ import buttons from "@/components/button.module.css";
 import { RowText } from "@/components/list-row";
 import { ErrorNotice } from "@/components/notice";
 import { PocketScreen } from "@/components/pocket-screen";
+import { postAs } from "@/components/post-as";
 import { StepTitle } from "@/components/step-title";
 import type { SetupError, SetupStep } from "@/server/sheet/setup-step";
 import styles from "./setup-screen.module.css";
@@ -41,14 +42,13 @@ function StepIcon({ state }: { state: State }) {
   );
 }
 
-async function requestNextStep(signal: AbortSignal): Promise<SetupStep | SetupError | "signed-out"> {
-  const response = await fetch("/api/sheet/setup", { method: "POST", signal });
-  if (response.status === 401) return "signed-out";
-  const body = (await response.json()) as { next?: SetupStep; error?: SetupError };
+async function requestNextStep(userId: string, signal: AbortSignal): Promise<SetupStep | SetupError | null> {
+  const body = await postAs<{ next?: SetupStep; error?: SetupError }>(userId, "/api/sheet/setup", {}, signal);
+  if (!body) return null;
   return body.next ?? body.error ?? "google";
 }
 
-export function SetupScreen({ fileName, firstStep }: { fileName: string; firstStep: SetupStep }) {
+export function SetupScreen({ userId, fileName, firstStep }: { userId: string; fileName: string; firstStep: SetupStep }) {
   const router = useRouter();
   const [step, setStep] = useState(firstStep);
   const [failed, setFailed] = useState(false);
@@ -61,14 +61,14 @@ export function SetupScreen({ fileName, firstStep }: { fileName: string; firstSt
     async function run() {
       let busy = 0;
       while (!signal.aborted) {
-        const result = await requestNextStep(signal);
-        if (signal.aborted) return;
+        const result = await requestNextStep(userId, signal);
+        if (signal.aborted || !result) return;
         if (result === "busy") {
           if (++busy > MAX_BUSY) return setFailed(true);
           await new Promise((resolve) => setTimeout(resolve, BUSY_DELAY));
         } else if (result === "google") {
           return setFailed(true);
-        } else if (result === "disconnected" || result === "signed-out") {
+        } else if (result === "disconnected") {
           return router.refresh();
         } else if (result === "done") {
           setStep("done");
@@ -84,7 +84,7 @@ export function SetupScreen({ fileName, firstStep }: { fileName: string; firstSt
       if (!signal.aborted) setFailed(true);
     });
     return () => controller.abort();
-  }, [attempt, router]);
+  }, [attempt, router, userId]);
 
   const current = step === "done" ? order.length : order.indexOf(step);
   const labels = ["Folder Sisain", `File ${fileName}`, "Tab Transaksi, Akun, dan Kategori", "Dashboard"];
