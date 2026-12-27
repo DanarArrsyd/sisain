@@ -107,6 +107,11 @@ export const tabs = {
   meta: { sheetId: 10, title: "_meta", columns: [text("kunci"), text("nilai")], managed: true, hidden: true },
 } as const satisfies Record<string, Tab>;
 
+/** Akun pertama setiap pengguna. Nilainya ditulis sama persis di kolom nama dan tipe. */
+export const firstAccounts = { bank: { nama: "M-Banking", tipe: "bank" }, cash: { nama: "Cash", tipe: "tunai" } } as const;
+
+export const metaKeys = { schemaVersion: "versi_skema", nextPayday: "perkiraan_gajian" } as const;
+
 export const defaultCategories: readonly (readonly [name: string, direction: "masuk" | "keluar"])[] = [
   ["Makan", "keluar"],
   ["Transport", "keluar"],

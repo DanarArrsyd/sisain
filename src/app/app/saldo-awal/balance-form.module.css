@@ -1,0 +1,20 @@
+.form {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.intro {
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.payday {
+  margin-top: 6px;
+}
+
+.spacer {
+  flex: 1;
+}

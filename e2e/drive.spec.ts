@@ -10,7 +10,7 @@ test("menghubungkan Drive, tetap tersambung setelah login ulang", async ({ page 
 
   await page.getByRole("button", { name: "Keluar" }).click();
   await loginButton(page).click();
-  await expect(page.getByText("Tersambung", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sheet sudah jadi" })).toBeVisible();
 });
 
 test("batal, akun berbeda, dan izin yang tidak dicentang tidak menyimpan koneksi", async ({ page, context }, info) => {

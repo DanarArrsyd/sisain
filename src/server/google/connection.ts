@@ -77,14 +77,14 @@ export async function getAccessToken(user: SessionUser): Promise<string> {
   }
 }
 
-export type SetupLock = {
+export type SheetLock = {
   connection: Connection;
   complete: (values: { next: SetupStep; folderId?: string; spreadsheetId?: string }) => Promise<void>;
   release: () => Promise<void>;
 };
 
 /** Mengunci lewat satu UPDATE, jadi dari dua permintaan bersamaan hanya satu yang dapat. */
-export async function lockSetup(user: SessionUser): Promise<SetupLock | null> {
+export async function lockSheet(user: SessionUser): Promise<SheetLock | null> {
   const now = new Date();
   const lockedUntil = new Date(now.getTime() + LOCK_MS).toISOString();
   const { data, error } = await connections()
@@ -94,7 +94,7 @@ export async function lockSetup(user: SessionUser): Promise<SetupLock | null> {
     .or(`setup_locked_until.is.null,setup_locked_until.lt.${now.toISOString()}`)
     .select(COLUMNS)
     .maybeSingle<Row>();
-  if (error) throw new Error(`Pembuatan Sheet tidak bisa dikunci: ${error.code}`);
+  if (error) throw new Error(`Sheet tidak bisa dikunci: ${error.code}`);
   if (!data) return null;
 
   return {

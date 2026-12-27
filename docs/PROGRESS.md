@@ -3,14 +3,14 @@
 Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 
 **Tahap aktif:** 1. Akun dan Sheet otomatis.
-**Langkah berikutnya:** pemilik me-review dan merge PR 1c, lalu mulai 1d (saldo awal).
+**Langkah berikutnya:** kerjakan 1e (pemulihan dan Akun Google).
 **Terhambat oleh:** tidak ada.
 
 ## Tahap
 
 | Tahap | Status | Bukti |
 | --- | --- | --- |
-| 1. Akun dan Sheet otomatis | Berjalan, 1a selesai, 1a dan 1b selesai, 1c selesai dan menunggu review | Lihat catatan sesi |
+| 1. Akun dan Sheet otomatis | Berjalan, 1a selesai, 1a sampai 1d selesai, 1e dikerjakan | Lihat catatan sesi |
 | 2. Input harian | Belum mulai | |
 | 3. Kewajiban dan periode | Belum mulai | |
 | 4. Rencana pribadi dan Dashboard | Belum mulai | |
@@ -24,7 +24,7 @@ Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 | 1a | Login Google, sesi, manifest | Selesai. Login asli lulus di komputer dan iPhone 13 |
 | 1b | Hubungkan Google Drive | Selesai. Terbukti dengan Google asli di komputer dan iPhone 13 |
 | 1c | Folder dan Sheet otomatis | Selesai. Terbukti dengan Google asli, kecuali putus di tengah yang baru diuji dengan Google tiruan |
-| 1d | Saldo awal | Belum mulai |
+| 1d | Saldo awal | Selesai. Terbukti dari iPhone 13 ke Sheet asli |
 | 1e | Pemulihan dan Akun Google | Belum mulai |
 
 Keputusan yang disetujui bersama rencana:
@@ -39,6 +39,18 @@ Keputusan yang disetujui bersama rencana:
 ## Catatan sesi
 
 Terbaru di atas. Simpan 10 catatan terakhir, sisanya hapus karena riwayat ada di Git.
+
+### 2026-12-27, Claude Code (uji 1d di iPhone 13)
+Selesai: deploy 1d ke `sisain-dev`, dan saldo awal diisi pemilik dari iPhone 13.
+Bukti: log mencatat satu penyimpanan yang berhasil. Di Sheet asli ada tepat dua akun, M-Banking dan Cash, dengan saldo berupa angka bulat, tanggal hari itu, dan `TRUE`. Perkiraan gajian tersimpan di `_meta`. Saat app dibuka lagi, `/app` langsung menuju Akun Google. File yang sudah diganti nama dan dipindahkan tetap menjadi tujuan penulisan.
+Pemilik memastikan angka di Sheet sama dengan yang diketik.
+Belum selesai: agent belum melihat tampilan pemilih tanggal di iPhone.
+
+### 2026-12-27, Claude Code (kode 1d)
+Selesai: layar Isi saldo awal, input nominal dengan titik ribuan, aturan nominal dan tanggal di `src/domain/`, serta penulisan akun dan perkiraan gajian dalam satu batch.
+Bukti: typecheck, lint, dan `npm test` (36 test) lulus. `npm run test:e2e` lulus 50 dari 50 di WebKit dengan Google tiruan, termasuk keadaan awal di `docs/RULES.md`, jawaban yang hilang, lima permintaan bersamaan, dan isolasi dua akun. Penulisan juga dijalankan ke Google Sheets asli di file sementara: masuk di baris 2 dan 3, simpan ulang tidak dobel, dan saldo yang berbeda ditolak. File itu sudah dihapus.
+Belum selesai: alur lewat app dengan Google asli dan pemilih tanggal di iPhone 13 belum diuji.
+Perlu diketahui sesi berikutnya: `/app` membaca tab Akun setiap kali dibuka untuk tahu saldo awal sudah diisi atau belum, jadi tidak ada penanda di database. Kalau Sheet tidak bisa dibaca, `/app` sementara menuju Akun Google sampai layar pemulihan ada di 1e. Perkiraan gajian boleh kosong, dan tanggal yang sudah lewat ditolak.
 
 ### 2026-12-27, Claude Code (uji 1c dengan Google asli)
 Selesai: migrasi `sheet_setup`, deploy ke `sisain-dev`, dan pembuatan Sheet lewat app di akun test.

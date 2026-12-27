@@ -22,6 +22,6 @@ export async function login(page: Page, email: string) {
 
 export async function finishSetup(page: Page) {
   await expect(page.getByRole("heading", { name: "Sheet sudah jadi" })).toBeVisible({ timeout: 15_000 });
-  await page.getByRole("link", { name: "Akun Google" }).click();
+  await page.goto("/app/akun");
   await expect(page.getByText("Tersambung", { exact: true })).toBeVisible();
 }

@@ -1,7 +1,7 @@
 import "server-only";
 import { getProfile, type SessionUser } from "@/server/auth/session";
 import { callGoogle } from "@/server/google/api";
-import { getAccessToken, lockSetup } from "@/server/google/connection";
+import { getAccessToken, lockSheet } from "@/server/google/connection";
 import { currentEndpoints } from "@/server/google/endpoints";
 import { DASHBOARD, tabs } from "./schema";
 import type { SetupStep } from "./setup-step";
@@ -45,7 +45,7 @@ async function applyOnce(token: string, spreadsheetId: string, markerId: number,
 
 /** Mengerjakan satu langkah, lalu mengembalikan langkah berikutnya. Null berarti permintaan lain sedang bekerja. */
 export async function runNextSetupStep(user: SessionUser): Promise<SetupStep | null> {
-  const lock = await lockSetup(user);
+  const lock = await lockSheet(user);
   if (!lock) return null;
 
   try {

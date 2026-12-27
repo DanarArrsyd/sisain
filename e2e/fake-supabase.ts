@@ -8,7 +8,7 @@ const users = new Map<string, { id: string; email: string; identities: object[] 
 const connections = new Map<string, Record<string, unknown>>();
 const googleCodes = new Map<string, { sub: string; scope: string; challenge: string; redirectUri: string }>();
 
-type DriveFile = { id: string; owner: string; name: string; mimeType: string; appProperties: { sisain: string }; parents?: string[]; sheets: number[]; batches: number };
+type DriveFile = { id: string; owner: string; name: string; mimeType: string; appProperties: { sisain: string }; parents?: string[]; sheets: number[]; batches: number; tables: Record<string, unknown[][]> };
 const files = new Map<string, DriveFile>();
 const failedOnce = new Set<string>();
 
@@ -126,21 +126,32 @@ createServer(async (req, res) => {
       const marker = /value='(\w+)'/.exec(url.searchParams.get("q") ?? "")?.[1];
       return json(200, { files: [...files.values()].filter((file) => file.owner === owner && file.appProperties.sisain === marker) });
     }
-    const file: DriveFile = { ...JSON.parse(raw), id: randomUUID(), owner, sheets: [0], batches: 0 };
+    const file: DriveFile = { ...JSON.parse(raw), id: randomUUID(), owner, sheets: [0], batches: 0, tables: {
+      Akun: [["nama", "tipe", "saldo_awal", "tanggal_saldo_awal", "ikut_dihitung"]],
+      _meta: [["kunci", "nilai"], ["versi_skema", "1"]],
+    } };
     files.set(file.id, file);
     // Filenya sudah jadi, tetapi jawabannya tidak sampai ke app.
     if (file.appProperties.sisain === "keuangan" && failOnce("putus")) return json(500, {});
     return json(200, { id: file.id });
   }
 
-  const sheet = /^\/google\/sheets\/spreadsheets\/([\w-]+)(:batchUpdate)?$/.exec(url.pathname);
+  const sheet = /^\/google\/sheets\/spreadsheets\/([\w-]+)(:batchUpdate|\/values:batchGet)?$/.exec(url.pathname);
   if (sheet) {
     const file = files.get(sheet[1]!);
     if (!file || file.owner !== owner) return json(404, {});
     if (!sheet[2]) return json(200, { sheets: file.sheets.map((sheetId) => ({ properties: { sheetId } })) });
+    if (sheet[2] === "/values:batchGet") {
+      const titles = url.searchParams.getAll("ranges").map((range) => /'(.+)'/.exec(range)![1]!);
+      return json(200, { valueRanges: titles.map((title) => ({ values: file.tables[title] })) });
+    }
     if (failOnce("gagal")) return json(503, {});
-    const { requests } = JSON.parse(raw) as { requests: { addSheet?: { properties: { sheetId: number } }; deleteSheet?: { sheetId: number } }[] };
-    for (const { addSheet, deleteSheet } of requests) {
+    const { requests } = JSON.parse(raw) as { requests: { appendCells?: { sheetId: number; rows: { values: { userEnteredValue?: object }[] }[] }; addSheet?: { properties: { sheetId: number } }; deleteSheet?: { sheetId: number } }[] };
+    for (const { addSheet, deleteSheet, appendCells } of requests) {
+      if (appendCells) {
+        const rows = appendCells.rows.map(({ values }) => values.map(({ userEnteredValue }) => (userEnteredValue ? Object.values(userEnteredValue)[0] : "")));
+        file.tables[appendCells.sheetId === 3 ? "Akun" : "_meta"]!.push(...rows);
+      }
       if (addSheet) {
         if (file.sheets.includes(addSheet.properties.sheetId)) return json(400, {});
         file.sheets.push(addSheet.properties.sheetId);
@@ -148,6 +159,8 @@ createServer(async (req, res) => {
       if (deleteSheet) file.sheets = file.sheets.filter((id) => id !== deleteSheet.sheetId);
     }
     file.batches++;
+    // Saldonya sudah tertulis, tetapi jawabannya tidak sampai ke app.
+    if (requests.some(({ appendCells }) => appendCells) && failOnce("hilang")) return json(500, {});
     return json(200, {});
   }
 
