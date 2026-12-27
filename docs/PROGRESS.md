@@ -3,8 +3,8 @@
 Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 
 **Tahap aktif:** 1. Akun dan Sheet otomatis.
-**Langkah berikutnya:** uji penolakan akun berbeda dengan Google asli, lalu deploy dan uji 1b di iPhone 13.
-**Terhambat oleh:** rahasia di Vercel dan callback Vercel di Google Cloud dari pemilik.
+**Langkah berikutnya:** hubungkan Drive dari iPhone 13 lewat `sisain-dev.vercel.app`, lalu cek koneksinya di database.
+**Terhambat oleh:** tidak ada.
 
 ## Tahap
 
@@ -22,7 +22,7 @@ Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 | Potongan | Isi | Status |
 | --- | --- | --- |
 | 1a | Login Google, sesi, manifest | Selesai. Login asli lulus di komputer dan iPhone 13 |
-| 1b | Hubungkan Google Drive | Tersambung ke Google asli di komputer. Akun berbeda dan iPhone belum diuji |
+| 1b | Hubungkan Google Drive | Tersambung ke Google asli di komputer. iPhone belum terbukti |
 | 1c | Folder dan Sheet otomatis | Belum mulai |
 | 1d | Saldo awal | Belum mulai |
 | 1e | Pemulihan dan Akun Google | Belum mulai |
@@ -39,6 +39,12 @@ Keputusan yang disetujui bersama rencana:
 ## Catatan sesi
 
 Terbaru di atas. Simpan 10 catatan terakhir, sisanya hapus karena riwayat ada di Git.
+
+### 2026-12-27, Claude Code (deploy 1b)
+Selesai: 1b di-deploy ke `https://sisain-dev.vercel.app` dengan rahasia dan callback Google terpasang. Koneksi Drive dari uji sebelumnya dihapus dari database development.
+Bukti: penolakan akun berbeda terbukti dengan Google asli di Safari Mac lewat `localhost`. Log menunjukkan callback berakhir di `drive=akun-beda`, dan tidak ada koneksi yang tersimpan.
+Belum selesai: menghubungkan Drive dari iPhone 13. Saat dicek pukul 19.35, tidak ada callback Drive dari alamat Vercel di log dan tidak ada koneksi di database.
+Perlu diketahui sesi berikutnya: callback baru di Google Cloud sempat ditolak dengan `redirect_uri_mismatch` di iPhone, lalu diterima sekitar 20 menit kemudian tanpa perubahan. Akun yang tidak terdaftar di Test users kemungkinan ditolak Google dengan `403 access_denied` sebelum kembali ke app.
 
 ### 2026-12-27, Claude Code (uji 1b dengan Google asli)
 Selesai: migrasi `google_connections` di Supabase development, dan uji koneksi Drive di komputer.
