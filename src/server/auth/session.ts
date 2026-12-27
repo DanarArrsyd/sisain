@@ -21,9 +21,9 @@ export async function getLoginGoogleSub(): Promise<string | null> {
   return typeof sub === "string" ? sub : null;
 }
 
-export async function getProfileName(user: SessionUser): Promise<string> {
+export async function getProfile(user: SessionUser): Promise<{ name: string; timeZone: string }> {
   const supabase = await createSessionClient();
-  const { data, error } = await supabase.from("profiles").select("name").eq("id", user.id).maybeSingle();
+  const { data, error } = await supabase.from("profiles").select("name, time_zone").eq("id", user.id).single();
   if (error) throw new Error(`Profil tidak bisa dibaca: ${error.code}`);
-  return data?.name ?? "";
+  return { name: data.name, timeZone: data.time_zone };
 }
