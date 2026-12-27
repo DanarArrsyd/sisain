@@ -47,3 +47,43 @@
 .filled .face {
   stroke: var(--surface);
 }
+
+/* Menonjol 38px di atas bar. Bentuk koin ini hanya untuk Catat. */
+.record {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  min-height: 52px;
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.coin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 68px;
+  height: 68px;
+  margin-top: -46px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: var(--lime);
+}
+
+.coin svg {
+  fill: none;
+  stroke: var(--ink);
+}
+
+.record:active .coin {
+  transform: scale(0.95);
+}
+
+.coin {
+  transition: transform 0.12s;
+}

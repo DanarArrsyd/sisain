@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, type ReactNode } from "react";
+import { Fragment, useEffect, type ReactNode } from "react";
 import styles from "./bottom-nav.module.css";
+import { openNumberKeyboard } from "./keyboard";
 
 function Icon({ active, children, face }: { active: boolean; children: ReactNode; face?: ReactNode }) {
   return (
@@ -32,15 +33,27 @@ export function BottomNav() {
   ];
   return (
     <nav className={styles.nav} aria-label="Menu utama">
-      {items.map(({ href, label, icon, face }) => {
+      {items.map(({ href, label, icon, face }, index) => {
         const active = path === href;
         return (
-          <Link key={href} href={href} className={active ? styles.active : styles.item} aria-current={active ? "page" : undefined}>
-            <Icon active={active} face={face}>
-              {icon}
-            </Icon>
-            {label}
-          </Link>
+          <Fragment key={href}>
+            {index === 1 && (
+              <Link href="/app/catat" className={styles.record} onClick={openNumberKeyboard}>
+                <span className={styles.coin}>
+                  <svg width="30" height="30" viewBox="0 0 24 24" strokeWidth="3" strokeLinecap="round" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                </span>
+                Catat
+              </Link>
+            )}
+            <Link href={href} className={active ? styles.active : styles.item} aria-current={active ? "page" : undefined}>
+              <Icon active={active} face={face}>
+                {icon}
+              </Icon>
+              {label}
+            </Link>
+          </Fragment>
         );
       })}
     </nav>

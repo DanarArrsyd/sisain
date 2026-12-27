@@ -44,6 +44,14 @@
   flex: 1 0 390px;
 }
 
+/* Bagian atas mengisi layar, dan sakunya hanya setinggi isinya. */
+.fill {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding-bottom: 0;
+}
+
 .pocket {
   position: relative;
   display: flex;
@@ -51,6 +59,11 @@
   padding: 16px 20px max(34px, env(safe-area-inset-bottom));
   background: var(--surface);
   border-radius: var(--radius-pocket) var(--radius-pocket) 0 0;
+}
+
+/* Ruang untuk koin Catat yang menonjol di atas bar. */
+.withNav .pocket {
+  padding-bottom: 60px;
 }
 
 .short + .pocket,

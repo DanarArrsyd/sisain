@@ -1,5 +1,6 @@
 .error,
-.warning {
+.warning,
+.info {
   display: block;
   padding: 12px 14px;
   border-radius: var(--radius-control);
@@ -16,4 +17,9 @@
 .warning {
   background: var(--warning-soft);
   color: var(--warning);
+}
+
+.info {
+  background: var(--primary-soft);
+  color: var(--ink);
 }

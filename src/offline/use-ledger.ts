@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
-import type { LedgerReply, LedgerSnapshot, OwnedReply } from "@/domain/ledger-reply";
+import type { LedgerReply, LedgerSnapshot, OwnedReply, SaveReply } from "@/domain/ledger-reply";
+import type { Entry, EntryField } from "@/domain/new-entry";
 import { clearSnapshots, deleteSnapshot, loadSnapshot, saveSnapshot } from "./snapshot-store";
 
 const FRESH_MS = 60_000;
@@ -22,6 +23,8 @@ let running: Promise<void> | null = null;
 let checkedAt = 0;
 /** Bertambah setiap data dibuang, supaya jawaban yang masih di jalan tidak ditampilkan atau disimpan. */
 let generation = 0;
+/** Bertambah setiap catatan tersimpan, supaya pembacaan yang dimulai sebelumnya tidak menghapusnya dari layar. */
+let saves = 0;
 const listeners = new Set<() => void>();
 
 function update(changes: Partial<LedgerView>) {
@@ -39,8 +42,19 @@ async function dropUser(userId: string): Promise<void> {
   await deleteSnapshot(userId);
 }
 
+async function keep(userId: string, { spreadsheetId, ledger, readAt, timeZone }: LedgerSnapshot, changes: Partial<LedgerView>): Promise<void> {
+  const started = generation;
+  const snapshot = { spreadsheetId, ledger, readAt, timeZone };
+  checkedAt = Date.now();
+  update({ snapshot, gate: null, failed: false, ...changes });
+  await saveSnapshot(userId, snapshot);
+  // Pengguna bisa keluar di tab lain tepat saat data sedang ditulis.
+  if (owner !== userId || generation !== started) await deleteSnapshot(userId);
+}
+
 async function read(userId: string): Promise<void> {
   const started = generation;
+  const savesBefore = saves;
   const outdated = () => owner !== userId || generation !== started;
   update({ reading: true, failed: false });
   if (!view.snapshot) {
@@ -56,13 +70,8 @@ async function read(userId: string): Promise<void> {
       if (reply.error !== "disconnected") throw new Error(reply.error);
       update({ gate: { state: "disconnected" }, reading: false });
     } else if (reply.state === "ready") {
-      const { spreadsheetId, ledger, readAt } = reply;
-      const snapshot = { spreadsheetId, ledger, readAt };
-      checkedAt = Date.now();
-      update({ snapshot, gate: null, reading: false });
-      await saveSnapshot(userId, snapshot);
-      // Pengguna bisa keluar di tab lain tepat saat data sedang ditulis.
-      if (outdated()) await deleteSnapshot(userId);
+      if (saves !== savesBefore) return await read(userId);
+      await keep(userId, reply, { reading: false });
     } else {
       update({ gate: reply, reading: false });
     }
@@ -87,13 +96,61 @@ function refresh(userId: string, force: boolean): Promise<void> {
   return running;
 }
 
+const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+};
+
+/** Data yang sudah ada di layar sebelumnya, untuk form. Null kalau app belum membaca apa pun. */
+export const useSavedLedger = (): LedgerSnapshot | null => useSyncExternalStore(subscribe, () => view.snapshot, () => null);
+
+export type SaveOutcome = "saved" | "closed" | "busy" | "conflict" | "google" | "offline" | { invalid: EntryField; problem: string };
+
+const BUSY_ATTEMPTS = 6;
+const BUSY_DELAY_MS = 1_500;
+
+/** Aman diulang dengan isi yang sama, karena server mengenali ID-nya. "closed" berarti layar berikutnya ditentukan Beranda. */
+export async function saveEntry(entry: Entry): Promise<SaveOutcome> {
+  const userId = owner;
+  if (!userId) return "closed";
+  const started = generation;
+  const outdated = () => owner !== userId || generation !== started;
+  // Kalau hasilnya tidak pasti, Beranda harus membaca Sheet lagi.
+  checkedAt = 0;
+  try {
+    for (let attempt = 1; ; attempt++) {
+      const response = await fetch("/api/sheet/entry", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(entry),
+        signal: AbortSignal.timeout(60_000),
+      });
+      const reply = response.status === 401 ? null : ((await response.json()) as SaveReply & { userId: string });
+      if (outdated()) return "closed";
+      if (!reply || reply.userId !== userId) {
+        await dropUser(userId);
+        return "closed";
+      }
+      if ("invalid" in reply) return { invalid: reply.invalid, problem: reply.problem };
+      if ("state" in reply) {
+        saves++;
+        await keep(userId, reply, {});
+        return "saved";
+      }
+      if (reply.error === "not-ready" || reply.error === "disconnected") return "closed";
+      if (reply.error !== "busy" || attempt === BUSY_ATTEMPTS) return reply.error;
+      await new Promise((resolve) => setTimeout(resolve, BUSY_DELAY_MS));
+      if (outdated()) return "closed";
+    }
+  } catch {
+    return navigator.onLine ? "google" : "offline";
+  }
+}
+
 /** Dibaca saat app dibuka, kembali ke depan, atau diminta. Tidak ada polling. */
 export function useLedger(userId: string): LedgerView & { reload: () => void } {
   const current = useSyncExternalStore(
-    (listener) => {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
+    subscribe,
     () => (owner === userId ? view : initial),
     () => initial,
   );

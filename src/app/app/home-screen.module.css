@@ -110,6 +110,10 @@
   text-decoration: none;
 }
 
+.action {
+  margin-top: 16px;
+}
+
 .retry {
   margin-top: 10px;
 }
