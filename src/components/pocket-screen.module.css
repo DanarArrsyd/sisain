@@ -1,0 +1,47 @@
+.screen {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+}
+
+.top {
+  position: relative;
+  padding: max(52px, calc(env(safe-area-inset-top) + 8px)) 20px 16px;
+  color: var(--on-primary);
+}
+
+.short {
+  flex: none;
+}
+
+.tall {
+  flex: 1 0 390px;
+}
+
+.pocket {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 20px max(34px, env(safe-area-inset-bottom));
+  background: var(--surface);
+  border-radius: var(--radius-pocket) var(--radius-pocket) 0 0;
+}
+
+.short + .pocket {
+  flex: 1;
+}
+
+.tall + .pocket {
+  flex: none;
+  min-height: 284px;
+}
+
+.stitch {
+  display: block;
+  flex: none;
+  width: 100%;
+  fill: none;
+  stroke: var(--primary);
+}
