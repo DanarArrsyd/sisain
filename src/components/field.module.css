@@ -1,0 +1,53 @@
+.field {
+  display: flex;
+  flex-direction: column;
+}
+
+.label {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 700;
+}
+
+.input {
+  width: 100%;
+  min-width: 0;
+  height: var(--control-height);
+  margin: 6px 0 0;
+  padding: 0 14px;
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--input-font-size);
+  font-weight: 600;
+  text-align: left;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* iOS memusatkan isi tanggal dan mengabaikan tinggi baris input. */
+.input::-webkit-date-and-time-value {
+  text-align: left;
+}
+
+.input[aria-invalid="true"] {
+  border: 2px solid var(--danger);
+  padding: 0 13px;
+}
+
+.hint {
+  margin-top: 4px;
+  color: var(--ink-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.error {
+  margin-top: 4px;
+  color: var(--danger);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 700;
+}

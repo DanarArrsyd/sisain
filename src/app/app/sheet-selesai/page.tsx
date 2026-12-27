@@ -28,18 +28,17 @@ export default async function SheetReadyPage() {
       <h2 className={styles.heading}>{spreadsheetName(name)}</h2>
       <p className={styles.body}>Ada di Google Drive, folder Sisain. Boleh diganti nama atau dipindahkan.</p>
       <div className={styles.spacer} />
+      <Link className={buttons.primary} href="/app/saldo-awal">
+        Isi saldo awal
+      </Link>
       <a
-        className={buttons.soft}
+        className={`${buttons.soft} ${styles.open}`}
         href={`https://docs.google.com/spreadsheets/d/${encodeURIComponent(connection.spreadsheetId)}`}
         target="_blank"
         rel="noreferrer"
       >
         Buka Google Sheet
       </a>
-      {/* Sementara sampai "Isi saldo awal" ada di 1d. */}
-      <Link className={`${buttons.neutral} ${styles.account}`} href="/app/akun">
-        Akun Google
-      </Link>
     </PocketScreen>
   );
 }
