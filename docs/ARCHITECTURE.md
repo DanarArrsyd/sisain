@@ -93,7 +93,7 @@ Perilaku Google yang sudah dicek di file asli, 2026-12-27:
 
 - Status file ditanyakan ke Drive, bukan Sheets. Sheets API masih membuka file di Sampah dan file yang baru dihapus permanen.
 - File di dalam folder yang masuk Sampah baru berstatus Sampah setelah beberapa detik, begitu juga saat dipulihkan. Untuk file di folder Sisain, status foldernya yang dipercaya.
-- Setelah izin dicabut lewat app lalu dihubungkan ulang, file lama tetap bisa dibuka dan penandanya tetap terbaca. Pencabutan dari halaman akun Google belum dicek.
+- Setelah izin dicabut, lewat app maupun dari halaman akun Google, lalu dihubungkan ulang, file lama tetap bisa dibuka dan penandanya tetap terbaca.
 - Memulihkan file yang ikut masuk Sampah bersama folder lain memindahkannya ke My Drive.
 
 ## Isi Google Sheet
