@@ -3,14 +3,14 @@
 Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 
 **Tahap aktif:** 1. Akun dan Sheet otomatis.
-**Langkah berikutnya:** uji 1a di iPhone 13, lalu mulai 1b (hubungkan Google Drive).
-**Terhambat oleh:** project Vercel development dari pemilik, untuk uji di iPhone.
+**Langkah berikutnya:** pemilik me-review dan merge PR 1a, lalu mulai 1b (hubungkan Google Drive).
+**Terhambat oleh:** tidak ada.
 
 ## Tahap
 
 | Tahap | Status | Bukti |
 | --- | --- | --- |
-| 1. Akun dan Sheet otomatis | Berjalan, 1a menunggu uji di iPhone | Lihat catatan sesi |
+| 1. Akun dan Sheet otomatis | Berjalan, 1a selesai dan menunggu review | Lihat catatan sesi |
 | 2. Input harian | Belum mulai | |
 | 3. Kewajiban dan periode | Belum mulai | |
 | 4. Rencana pribadi dan Dashboard | Belum mulai | |
@@ -21,7 +21,7 @@ Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 
 | Potongan | Isi | Status |
 | --- | --- | --- |
-| 1a | Login Google, sesi, manifest | Login asli lulus dengan dua akun di komputer. Belum diuji di iPhone |
+| 1a | Login Google, sesi, manifest | Selesai. Login asli lulus di komputer dan iPhone 13 |
 | 1b | Hubungkan Google Drive | Belum mulai |
 | 1c | Folder dan Sheet otomatis | Belum mulai |
 | 1d | Saldo awal | Belum mulai |
@@ -39,6 +39,12 @@ Keputusan yang disetujui bersama rencana:
 ## Catatan sesi
 
 Terbaru di atas. Simpan 10 catatan terakhir, sisanya hapus karena riwayat ada di Git.
+
+### 2026-12-27, Claude Code (uji iPhone 13)
+Selesai: deploy development di `https://sisain-dev.vercel.app` dan uji login di iPhone 13.
+Bukti: pemilik melaporkan login berhasil dari Safari dan dari ikon Home Screen. Log Supabase mencatat dua login iPhone yang tuntas, tetapi tidak bisa membedakan Safari dan Home Screen. Login email di Supabase sudah mati dan pendaftaran Google terbuka.
+Belum selesai: client secret Google yang lama perlu dinonaktifkan pemilik, kalau belum. Tampilan bagian atas layar dari ikon Home Screen belum dilihat agent.
+Perlu diketahui sesi berikutnya: project Vercel `sisain-dev` tidak tersambung ke GitHub. Deploy ulang memakai `vercel deploy --prod`. Fungsinya berjalan di `dub1` supaya dekat Supabase development. Untuk 1b, tambahkan `https://sisain-dev.vercel.app/api/google/callback` ke OAuth client. Callback ganda yang dicatat di bawah bukan kegagalan login: di komputer ada permintaan kedua dari user agent lain, kemungkinan pratinjau link, dan di iPhone callback tambahannya tidak diawali proses login.
 
 ### 2026-12-27, Claude Code (uji login asli)
 Selesai: project Google Cloud `sisain-dev` (Drive API, Sheets API, OAuth client, empat scope non-sensitif) dan migrasi `profiles` di project Supabase `sisain`.
