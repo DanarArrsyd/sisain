@@ -1,4 +1,4 @@
-import { DASHBOARD, SCHEMA_VERSION, defaultCategories, tabs, type Column, type Tab } from "./schema.ts";
+import { DASHBOARD, SCHEMA_VERSION, defaultCategories, metaKeys, tabs, type Column, type Tab } from "./schema.ts";
 
 type Request = Record<string, unknown>;
 
@@ -220,7 +220,7 @@ export function dataTabsRequests(defaultSheetId: number, timeZone: string): Requ
     {
       updateCells: {
         start: { sheetId: meta.sheetId, rowIndex: 1, columnIndex: 0 },
-        rows: [{ values: [textCell("versi_skema"), textCell(String(SCHEMA_VERSION))] }],
+        rows: [{ values: [textCell(metaKeys.schemaVersion), textCell(String(SCHEMA_VERSION))] }],
         fields: "userEnteredValue",
       },
     },
