@@ -44,8 +44,9 @@ function condition(column: Column, cell: string) {
       return formula(column.positive ? `=(INT(${cell})=${cell})*(${cell}>0)` : `=INT(${cell})=${cell}`);
     case "count":
       return formula(`=(INT(${cell})=${cell})*(${cell}>0)`);
-    case "checkbox":
-      return { type: "BOOLEAN" };
+    case "boolean":
+      // Bukan kotak centang: Google mengisi FALSE di semua baris, sehingga baris kosong terbaca berisi.
+      return formula(`=ISLOGICAL(${cell})`);
     case "choice":
       if (!column.choice) return null;
       return "from" in column.choice
@@ -62,6 +63,7 @@ const messages: Partial<Record<Column["type"], string>> = {
   time: "Isi jam dengan titik dua, misalnya 12:40.",
   amount: "Isi dengan angka bulat tanpa desimal.",
   count: "Isi dengan angka bulat lebih dari 0.",
+  boolean: "Isi TRUE atau FALSE.",
   choice: "Pilih salah satu dari daftar.",
 };
 

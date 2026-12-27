@@ -5,7 +5,7 @@ type Choice = { list: readonly string[] } | { from: "Akun" | "Kategori" };
 export type Column = {
   name: string;
   width: number;
-  type: "text" | "date" | "time" | "amount" | "count" | "checkbox" | "choice";
+  type: "text" | "date" | "time" | "amount" | "count" | "boolean" | "choice";
   choice?: Choice;
   /** Nominal transaksi harus lebih dari 0. Saldo dan sisa boleh 0 atau negatif. */
   positive?: boolean;
@@ -18,7 +18,7 @@ const id: Column = { name: "id", width: 120, type: "text", managed: true };
 const text = (name: string, width = 140): Column => ({ name, width, type: "text" });
 const date = (name: string): Column => ({ name, width: 130, type: "date" });
 const amount = (name: string, positive = false): Column => ({ name, width: 130, type: "amount", positive });
-const checkbox = (name: string): Column => ({ name, width: 120, type: "checkbox" });
+const boolean = (name: string): Column => ({ name, width: 120, type: "boolean" });
 const choice = (name: string, options: Choice, width = 130): Column => ({ name, width, type: "choice", choice: options });
 
 export const DASHBOARD = { sheetId: 1, title: "Dashboard" };
@@ -39,7 +39,7 @@ export const tabs = {
       { name: "jam", width: 80, type: "time" },
       text("kaitan"),
       text("grup"),
-      checkbox("mulai_periode"),
+      boolean("mulai_periode"),
       text("catatan", 220),
       { ...text("cek", 180), managed: true },
     ],
@@ -52,7 +52,7 @@ export const tabs = {
       choice("tipe", { list: ["bank", "tunai", "ewallet", "utang", "piutang", "titipan", "dititip"] }),
       amount("saldo_awal"),
       { ...date("tanggal_saldo_awal"), width: 160 },
-      checkbox("ikut_dihitung"),
+      boolean("ikut_dihitung"),
     ],
   },
   categories: {
@@ -63,7 +63,7 @@ export const tabs = {
   bills: {
     sheetId: 5,
     title: "Tagihan",
-    columns: [id, text("nama", 180), amount("nominal", true), { ...date("tanggal_jatuh_tempo"), width: 170 }, checkbox("aktif")],
+    columns: [id, text("nama", 180), amount("nominal", true), { ...date("tanggal_jatuh_tempo"), width: 170 }, boolean("aktif")],
   },
   installments: {
     sheetId: 6,

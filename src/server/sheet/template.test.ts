@@ -34,6 +34,7 @@ test("setiap kolom pilihan, tanggal, dan nominal punya validasi yang menolak isi
   for (const { rule, range } of rules) {
     assert.equal(rule.strict, true);
     assert.equal(range.startRowIndex, 1);
+    assert.notEqual(rule.condition.type, "BOOLEAN", "kotak centang membuat baris kosong terbaca berisi");
     for (const { userEnteredValue } of rule.condition.values ?? []) {
       if (rule.condition.type === "CUSTOM_FORMULA") assert.doesNotMatch(userEnteredValue, /[,;]/);
     }
