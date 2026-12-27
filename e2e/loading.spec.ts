@@ -69,3 +69,56 @@ test("pembacaan pertama tanpa data tersimpan menampilkan ikon, dan diam saat ger
   await expect(second.getByRole("status")).toHaveCount(0);
   await fresh.close();
 });
+
+type Frame = { time: number; fill: number | null; fading: boolean; content: boolean };
+
+/** Mencatat isian ikon di setiap frame. fill 1 berarti penuh, null berarti ikon tidak tampil. */
+const record = (page: Page, content: string) =>
+  page.evaluate((text) => {
+    const frames: Frame[] = [];
+    Object.assign(window, { frames });
+    const step = () => {
+      const status = document.querySelector('[role="status"]');
+      const layer = status?.querySelector('[class*="window"]');
+      const matrix = layer ? new DOMMatrix(getComputedStyle(layer).transform) : null;
+      const height = layer?.clientHeight ?? 1;
+      frames.push({
+        time: performance.now(),
+        fill: matrix ? 1 - matrix.m42 / height : null,
+        fading: status ? getComputedStyle(status).opacity !== "1" : false,
+        content: document.body.innerText.includes(text),
+      });
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }, content);
+
+for (const delay of [0, 300, 900]) {
+  test(`ikon selalu terisi penuh sebelum isi halaman tampil, jawaban ditahan ${delay}ms`, async ({ page }, info) => {
+    await readySheet(page, emailFor(info, `penuh${delay}`));
+    await page.waitForLoadState("networkidle");
+    await page.route(
+      (url) => url.pathname === "/app/lainnya",
+      async (route) => {
+        if (!route.request().headers()["next-router-prefetch"]) await new Promise((resolve) => setTimeout(resolve, delay));
+        await route.continue();
+      },
+    );
+    await record(page, "Buka Google Sheet");
+    await page.getByRole("link", { name: "Lainnya" }).click();
+    await expect(page.getByRole("link", { name: "Akun Google" })).toBeVisible();
+    await page.waitForTimeout(400);
+
+    const frames = await page.evaluate(() => (window as unknown as { frames: Frame[] }).frames);
+    const shown = frames.filter(({ fill }) => fill !== null);
+    expect(shown.length).toBeGreaterThan(5);
+    expect(shown[0]!.fill).toBeLessThan(0.2);
+    expect(shown.at(-1)!.fill).toBeGreaterThan(0.99);
+    expect(shown.filter(({ fading }) => fading).every(({ fill }) => fill! > 0.99)).toBe(true);
+    expect(frames.some(({ fill, content }) => fill !== null && content)).toBe(false);
+    // Tidak ada frame kosong di antara ikon dan isi halaman.
+    const last = frames.findLastIndex(({ fill }) => fill !== null);
+    expect(frames[last + 1]!.content).toBe(true);
+    console.log(info.project.name, delay, `ikon tampil ${Math.round(shown.at(-1)!.time - shown[0]!.time)}ms`);
+  });
+}

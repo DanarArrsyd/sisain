@@ -335,7 +335,9 @@ Gerak punya dua tugas: membuat Si Sisa terasa hidup, dan memberi tahu bahwa sesu
 | Bubble muncul | Saat ucapan berganti | 0,38 detik dengan sedikit pantulan |
 | Koin masuk saku | Setelah belanja tersimpan | Sekali, sekitar 1 detik. Tombol langsung bisa ditekan |
 | Si Sisa meluncur di garis progres | Rencana | Sekali saat layar dibuka, 0,9 detik |
-| Ikon Sisain terisi dari kosong sampai penuh warna | Pindah halaman dan mengambil data | Lebarnya 15% layar, dari 48 sampai 60px. Berulang tiap 1,6 detik selama memuat, muncul setelah 0,12 detik. Selalu disertai teks |
+| Ikon Sisain terisi dari kosong sampai penuh warna | Pindah halaman dan mengambil data | Lebarnya 15% layar, dari 48 sampai 60px. Terisi 0,6 detik, bertahan penuh, lalu mengulang tiap 1,65 detik. Selalu disertai teks, dan tidak pernah hilang sebelum penuh |
+| Isi halaman masuk | Setelah ikon memuat penuh | Ikon memudar 0,16 detik, lalu isi saku naik 32px dari bawah selama 0,32 detik |
+| Saku turun | Beranda, saat Si Sisa muncul | Sekali, 0,4 detik |
 | Umpan balik lain | Tombol, pilihan | 120 sampai 150ms |
 
 - Hanya Si Sisa dan ikon Sisain saat memuat yang boleh bergerak berulang. Bagian lain diam.

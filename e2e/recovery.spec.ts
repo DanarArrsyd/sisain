@@ -41,6 +41,8 @@ test("Sheet yang terhapus permanen bisa diganti baru, dan bisa ditunda", async (
   await page.screenshot({ path: info.outputPath("terhapus.png"), fullPage: true });
   await page.getByRole("link", { name: "Nanti saja" }).click();
   await heading(page, "Akun Google");
+  // Judulnya sudah tampil sejak memuat, jadi perpindahan ditunggu sampai isinya ada.
+  await expect(page.getByRole("button", { name: "Keluar" })).toBeVisible();
   await page.goto("/app");
   await page.getByRole("button", { name: "Buat Sheet baru" }).click();
   await expect(page.getByRole("heading", { name: "Sheet sudah jadi" })).toBeVisible({ timeout: 15_000 });

@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import buttons from "@/components/button.module.css";
 import { Chevron, RowText, rowClass } from "@/components/list-row";
-import { Loading } from "@/components/loading";
+import { AfterLoading, Loading } from "@/components/loading";
 import { LoadingIcon } from "@/components/loading-icon";
 import { ErrorNotice } from "@/components/notice";
 import { PocketScreen } from "@/components/pocket-screen";
@@ -25,41 +25,46 @@ export function IssuesScreen({ userId, sheetIds, mainTab }: { userId: string; sh
 
   return (
     <PocketScreen top={<ScreenTitle back="/app">Perlu dicek</ScreenTitle>}>
-      {!snapshot && reading && <Loading>Membaca Google Sheet</Loading>}
-      {snapshot && (
-        <p className={styles.intro} aria-live="polite">
-          {issues.length
-            ? `${issues.length} baris di Sheet belum dihitung. Perbaiki langsung di Sheet, lalu muat ulang.`
-            : "Semua baris di Sheet sudah dihitung."}
-        </p>
+      {!snapshot && !failed ? (
+        <Loading>Membaca Google Sheet</Loading>
+      ) : (
+        <AfterLoading>
+          {snapshot && (
+            <p className={styles.intro} aria-live="polite">
+              {issues.length
+                ? `${issues.length} baris di Sheet belum dihitung. Perbaiki langsung di Sheet, lalu muat ulang.`
+                : "Semua baris di Sheet sudah dihitung."}
+            </p>
+          )}
+          {snapshot && (
+            <ul className={styles.list}>
+              {issues.map(({ tab, row, problem }) => (
+                <li key={`${tab}-${row}`}>
+                  <SheetLink spreadsheetId={snapshot.spreadsheetId} range={{ sheetId: sheetIds[tab]!, row }} className={rowClass}>
+                    <RowText title={tab === mainTab ? `Baris ${row}` : `Tab ${tab}, baris ${row}`} problem={problem} />
+                    <Chevron />
+                  </SheetLink>
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className={styles.spacer} />
+          {failed && (
+            <div className={styles.notice}>
+              <ErrorNotice>Google Sheet tidak bisa dibaca. Periksa internet, lalu coba lagi.</ErrorNotice>
+            </div>
+          )}
+          {snapshot && (
+            <SheetLink spreadsheetId={snapshot.spreadsheetId} className={buttons.primary}>
+              Buka Google Sheet
+            </SheetLink>
+          )}
+          <button className={`${buttons.soft} ${styles.reload}`} type="button" onClick={reload} disabled={reading}>
+            {reading && <LoadingIcon variant="button" />}
+            {reading ? "Memuat" : "Muat ulang"}
+          </button>
+        </AfterLoading>
       )}
-      {snapshot && (
-        <ul className={styles.list}>
-          {issues.map(({ tab, row, problem }) => (
-            <li key={`${tab}-${row}`}>
-              <SheetLink spreadsheetId={snapshot.spreadsheetId} range={{ sheetId: sheetIds[tab]!, row }} className={rowClass}>
-                <RowText title={tab === mainTab ? `Baris ${row}` : `Tab ${tab}, baris ${row}`} problem={problem} />
-                <Chevron />
-              </SheetLink>
-            </li>
-          ))}
-        </ul>
-      )}
-      <div className={styles.spacer} />
-      {failed && (
-        <div className={styles.notice}>
-          <ErrorNotice>Google Sheet tidak bisa dibaca. Periksa internet, lalu coba lagi.</ErrorNotice>
-        </div>
-      )}
-      {snapshot && (
-        <SheetLink spreadsheetId={snapshot.spreadsheetId} className={buttons.primary}>
-          Buka Google Sheet
-        </SheetLink>
-      )}
-      <button className={`${buttons.soft} ${styles.reload}`} type="button" onClick={reload} disabled={reading}>
-        {reading && <LoadingIcon variant="button" />}
-        {reading ? "Memuat" : "Muat ulang"}
-      </button>
     </PocketScreen>
   );
 }

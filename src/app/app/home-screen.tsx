@@ -6,7 +6,8 @@ import { useEffect } from "react";
 import { BottomNav } from "@/components/bottom-nav";
 import buttons from "@/components/button.module.css";
 import { RowText, rowClass } from "@/components/list-row";
-import { Loading } from "@/components/loading";
+import { useFillHold } from "@/components/fill-clock";
+import { AfterLoading, Loading, LoadingEnd } from "@/components/loading";
 import { LoadingIcon } from "@/components/loading-icon";
 import { MoneyText } from "@/components/money-text";
 import { ErrorNotice, warningClass } from "@/components/notice";
@@ -16,6 +17,7 @@ import { TransactionRow } from "@/components/transaction-row";
 import { accountLabel, listAccounts } from "@/domain/account-label";
 import { timeIn, todayIn } from "@/domain/date";
 import { availableMoney, balances, isLiquid, newestFirst, spentOn, type Ledger } from "@/domain/ledger";
+import type { LedgerSnapshot } from "@/domain/ledger-reply";
 import { formatRupiah, speakRupiah } from "@/domain/money";
 import { useLedger } from "@/offline/use-ledger";
 import styles from "./home-screen.module.css";
@@ -67,19 +69,36 @@ export function HomeScreen({ userId, timeZone, fileName }: { userId: string; tim
 
   if (!snapshot) {
     return (
-      <PocketScreen top={<>{wordmark}<p className={styles.label}>Uang yang ada</p></>} nav={nav}>
+      <PocketScreen top={<>{wordmark}<div className={styles.placeholder} /></>} nav={nav}>
         {failed ? (
-          <>
+          <AfterLoading>
             <div className={styles.first} aria-live="polite">
               <ErrorNotice>Google Sheet tidak bisa dibaca. Periksa internet, lalu coba lagi.</ErrorNotice>
             </div>
             <button className={`${buttons.soft} ${styles.retry}`} type="button" onClick={reload}>
               Coba lagi
             </button>
-          </>
+          </AfterLoading>
         ) : (
           <Loading>Membaca Google Sheet</Loading>
         )}
+      </PocketScreen>
+    );
+  }
+
+  return <Overview snapshot={snapshot} timeZone={timeZone} reading={reading} failed={failed} reload={reload} />;
+}
+
+type OverviewProps = { snapshot: LedgerSnapshot; timeZone: string; reading: boolean; failed: boolean; reload: () => void };
+
+function Overview({ snapshot, timeZone, reading, failed, reload }: OverviewProps) {
+  const phase = useFillHold();
+  const nav = <BottomNav />;
+  const wordmark = <p className={styles.wordmark}>sisain</p>;
+  if (phase !== "idle") {
+    return (
+      <PocketScreen top={<>{wordmark}<div className={styles.placeholder} /></>} nav={nav}>
+        <LoadingEnd leaving={phase === "leaving"} />
       </PocketScreen>
     );
   }
@@ -105,8 +124,8 @@ export function HomeScreen({ userId, timeZone, fileName }: { userId: string; tim
       top={
         <>
           {wordmark}
-          <h1 className={styles.label}>Uang yang ada</h1>
-          <p className={`${amountSize(amount)} ${total < 0 ? styles.negative : ""}`}>{amount}</p>
+          <h1 className={`${styles.label} ${styles.reveal}`}>Uang yang ada</h1>
+          <p className={`${styles.reveal} ${amountSize(amount)} ${total < 0 ? styles.negative : ""}`}>{amount}</p>
           <p className={styles.caption} aria-live="polite">
             {reading && <LoadingIcon variant="onPrimary" />}
             {failed ? `Data terakhir ${readTime}` : reading ? `Diperbarui ${readTime}, memuat yang terbaru` : listAccounts(liquid.map(({ name }) => name))}
@@ -127,37 +146,39 @@ export function HomeScreen({ userId, timeZone, fileName }: { userId: string; tim
         </>
       }
     >
-      {failed && (
-        <div className={styles.first}>
-          <ErrorNotice>Google Sheet tidak bisa dibaca. Yang tampil adalah data terakhir pukul {readTime}.</ErrorNotice>
-          <button className={`${buttons.soft} ${styles.retry}`} type="button" onClick={reload}>
-            Coba lagi
-          </button>
-        </div>
-      )}
-      {ledger.issues.length > 0 && (
-        <Link className={`${warningClass} ${styles.issues}`} href="/app/perlu-dicek">
-          {ledger.issues.length} baris di Sheet perlu dicek dan belum dihitung.
-        </Link>
-      )}
-      <ul className={styles.accounts}>
-        {liquid.map(({ name }) => (
-          <li key={name} className={`${rowClass} ${styles.account}`}>
-            <RowText title={accountLabel(name)} />
-            <MoneyText amount={all.get(name)!} />
-          </li>
-        ))}
-      </ul>
-      <h2 className={styles.heading}>Hari ini</h2>
-      {todays.length ? (
-        <ul className={styles.list}>
-          {todays.map((transaction, index) => (
-            <TransactionRow key={transaction.id ?? index} transaction={transaction} />
+      <AfterLoading>
+        {failed && (
+          <div className={styles.first}>
+            <ErrorNotice>Google Sheet tidak bisa dibaca. Yang tampil adalah data terakhir pukul {readTime}.</ErrorNotice>
+            <button className={`${buttons.soft} ${styles.retry}`} type="button" onClick={reload}>
+              Coba lagi
+            </button>
+          </div>
+        )}
+        {ledger.issues.length > 0 && (
+          <Link className={`${warningClass} ${styles.issues}`} href="/app/perlu-dicek">
+            {ledger.issues.length} baris di Sheet perlu dicek dan belum dihitung.
+          </Link>
+        )}
+        <ul className={styles.accounts}>
+          {liquid.map(({ name }) => (
+            <li key={name} className={`${rowClass} ${styles.account}`}>
+              <RowText title={accountLabel(name)} />
+              <MoneyText amount={all.get(name)!} />
+            </li>
           ))}
         </ul>
-      ) : (
-        <p className={styles.empty}>Belum ada transaksi.</p>
-      )}
+        <h2 className={styles.heading}>Hari ini</h2>
+        {todays.length ? (
+          <ul className={styles.list}>
+            {todays.map((transaction, index) => (
+              <TransactionRow key={transaction.id ?? index} transaction={transaction} />
+            ))}
+          </ul>
+        ) : (
+          <p className={styles.empty}>Belum ada transaksi.</p>
+        )}
+      </AfterLoading>
     </PocketScreen>
   );
 }

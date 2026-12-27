@@ -23,6 +23,7 @@
 }
 
 .empty,
+.layer,
 .window,
 .full {
   position: absolute;
@@ -89,11 +90,20 @@
 /* Jendela naik dan isinya turun dengan jarak yang sama, jadi gambarnya diam dan hanya batas isinya yang naik. */
 .window {
   overflow: hidden;
-  animation: rise 1.6s ease-in-out infinite;
+  transform: translateY(100%);
 }
 
 .full {
-  animation: hold 1.6s ease-in-out infinite;
+  transform: translateY(-100%);
+}
+
+/* Lamanya harus sama dengan CYCLE_MS di fill-clock.ts. */
+[data-running] .window {
+  animation: rise 1.65s ease-in-out var(--elapsed, 0ms) infinite;
+}
+
+[data-running] .full {
+  animation: hold 1.65s ease-in-out var(--elapsed, 0ms) infinite;
 }
 
 @keyframes rise {
@@ -102,8 +112,8 @@
     transform: translateY(100%);
   }
 
-  65%,
-  85% {
+  36.4%,
+  90.9% {
     opacity: 1;
     transform: translateY(0);
   }
@@ -119,7 +129,7 @@
     transform: translateY(-100%);
   }
 
-  65%,
+  36.4%,
   100% {
     transform: translateY(0);
   }
@@ -127,7 +137,10 @@
 
 @media (prefers-reduced-motion: reduce) {
   .window,
-  .full {
+  .full,
+  [data-running] .window,
+  [data-running] .full {
     animation: none;
+    transform: none;
   }
 }

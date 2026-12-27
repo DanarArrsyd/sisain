@@ -27,9 +27,12 @@ export function LoadingIcon({ variant = "large" }: { variant?: Variant }) {
       <span className={styles.empty}>
         <Artwork variant={variant} />
       </span>
-      <span className={styles.window}>
-        <span className={styles.full}>
-          <Artwork variant={variant} />
+      {/* Isian varian besar dijalankan oleh Loading. */}
+      <span className={styles.layer} data-running={variant === "large" ? undefined : ""}>
+        <span className={styles.window}>
+          <span className={styles.full}>
+            <Artwork variant={variant} />
+          </span>
         </span>
       </span>
     </span>

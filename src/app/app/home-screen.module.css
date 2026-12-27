@@ -5,6 +5,27 @@
   letter-spacing: -0.055em;
 }
 
+/* Setinggi label, angka, dan keterangan, supaya saku tidak bergeser saat angkanya muncul. */
+.placeholder {
+  height: 118px;
+}
+
+.reveal {
+  animation: reveal 0.32s ease-out;
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    animation: none;
+  }
+}
+
 .label {
   margin-top: 10px;
   font-size: 16px;
@@ -16,7 +37,8 @@
 .heroLong,
 .heroLongest {
   color: var(--lime);
-  font-size: 52px;
+  /* Di bawah lebar 390px angkanya mengecil bersama layar, supaya tidak menyentuh tepi. */
+  font-size: min(52px, 13.33vw);
   line-height: 60px;
   font-weight: 800;
   font-variant-numeric: proportional-nums;
@@ -24,11 +46,11 @@
 }
 
 .heroLong {
-  font-size: 44px;
+  font-size: min(44px, 11.28vw);
 }
 
 .heroLongest {
-  font-size: 34px;
+  font-size: min(34px, 8.71vw);
 }
 
 /* Merah di atas biru tidak terbaca, jadi angka negatif ditaruh di kotak putih. */

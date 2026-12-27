@@ -268,3 +268,20 @@ test("catatan tidak bisa dibaca tanpa login atau dari situs lain", async ({ page
   expect((await request.post("/api/sheet/ledger", { headers: { origin: "http://localhost:3100" } })).status()).toBe(401);
   expect((await page.request.post("/api/sheet/ledger", { headers: { origin: "https://jahat.test" } })).status()).toBe(403);
 });
+
+for (const [amount, text] of [["3000000", "Rp3.000.000"], ["888888888", "Rp888.888.888"], ["8888888888", "Rp8.888.888.888"]] as const) {
+  test(`saldo ${text} muat di dalam margin`, async ({ page }, info) => {
+    await readySheet(page, emailFor(info, `muat${amount.length}`), amount);
+    await hero(page, text);
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of [320, page.viewportSize()!.width]) {
+      await page.setViewportSize({ width, height: 640 });
+      const right = await page.getByRole("heading", { name: "Uang yang ada" }).locator("+ p").evaluate((element) => {
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        return range.getBoundingClientRect().right;
+      });
+      expect(right).toBeLessThanOrEqual(width - 19);
+    }
+  });
+}
