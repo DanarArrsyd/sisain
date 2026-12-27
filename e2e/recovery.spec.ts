@@ -1,5 +1,5 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
-import { connectButton, emailFor, login } from "./helpers";
+import { connectButton, emailFor, expectHome, login, readySheet } from "./helpers";
 
 type File = { id: string; name: string; tables: Record<string, unknown[][]> };
 const fake = "http://127.0.0.1:54999/google";
@@ -10,15 +10,6 @@ const sheetOf = async (request: APIRequestContext, email: string) =>
 const change = (request: APIRequestContext, email: string, kind: string) =>
   request.get(`${fake}/change?email=${encodeURIComponent(email)}&change=${kind}`);
 const heading = (page: Page, name: string) => expect(page.getByRole("heading", { name })).toBeVisible();
-
-async function readySheet(page: Page, email: string) {
-  await login(page, email);
-  await connectButton(page).click();
-  await page.getByRole("link", { name: "Isi saldo awal" }).click({ timeout: 15_000 });
-  await page.getByLabel("M-Banking").fill("3000000");
-  await page.getByRole("button", { name: "Simpan dan mulai" }).click();
-  await expect(page).toHaveURL("/app/akun");
-}
 
 for (const kind of ["trash-file", "trash-folder"]) {
   test(`Sheet di Sampah dipulihkan dengan isi yang sama (${kind})`, async ({ page, request }, info) => {
@@ -34,7 +25,7 @@ for (const kind of ["trash-file", "trash-folder"]) {
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({ path: info.outputPath("sampah.png"), fullPage: true });
     await page.getByRole("button", { name: "Pulihkan Sheet" }).click();
-    await expect(page).toHaveURL("/app/akun");
+    await expectHome(page);
     expect(await sheetOf(request, email)).toEqual(before);
   });
 }
@@ -71,7 +62,7 @@ test("Sheet yang masih ada tidak bisa ditinggalkan lewat API, dan saldo tidak di
   expect(await post("/api/sheet/restore", { action: "start-over" })).toEqual([200, { result: "changed" }]);
   expect(await post("/api/sheet/restore", { action: "hapus" })).toEqual([422, { error: "invalid" }]);
   await page.goto("/app");
-  await expect(page).toHaveURL("/app/akun");
+  await expectHome(page);
 
   await change(request, email, "trash-file");
   expect(await post("/api/sheet/restore", { action: "start-over" })).toEqual([200, { result: "changed" }]);
@@ -91,13 +82,14 @@ test("izin yang dicabut di Google bisa dihubungkan ulang ke Sheet yang sama", as
   await page.goto("/app");
   await heading(page, "Koneksi Google terputus");
   await page.getByRole("button", { name: "Hubungkan ulang" }).click();
-  await expect(page).toHaveURL("/app/akun");
+  await expectHome(page);
   expect(await sheetOf(request, email)).toEqual(before);
 });
 
 test("memutuskan Drive perlu konfirmasi, lalu bisa dihubungkan lagi tanpa Sheet dobel", async ({ page, request }, info) => {
   const email = emailFor(info, "lepas");
   await readySheet(page, email);
+  await page.goto("/app/akun");
   const open = page.getByRole("button", { name: "Putuskan Google Drive" });
   const dialog = page.getByRole("dialog", { name: "Putuskan Google Drive?" });
   await page.evaluate(() => document.fonts.ready);
@@ -120,13 +112,13 @@ test("memutuskan Drive perlu konfirmasi, lalu bisa dihubungkan lagi tanpa Sheet 
 
   await page.getByRole("link", { name: "Hubungkan Google Drive" }).click();
   await connectButton(page).click();
-  await expect(page).toHaveURL("/app/akun", { timeout: 15_000 });
-  await expect(page.getByText("Tersambung", { exact: true })).toBeVisible();
+  await expectHome(page);
   expect(await sheetOf(request, email)).toHaveLength(1);
 });
 
 test("gagal mencabut izin tidak menghapus koneksi", async ({ page }, info) => {
   await readySheet(page, emailFor(info, "macet"));
+  await page.goto("/app/akun");
   await page.getByRole("button", { name: "Putuskan Google Drive" }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("button", { name: "Putuskan" }).click();

@@ -134,6 +134,12 @@ createServer(async (req, res) => {
     else trashed.add(id);
     return json(200, {});
   }
+  // Mengisi tab seperti pengguna yang mengetik langsung di Google Sheet.
+  if (url.pathname === "/google/table") {
+    const file = [...files.values()].find((entry) => entry.owner === `sub-${url.searchParams.get("email")}` && entry.appProperties.sisain === "keuangan");
+    file!.tables[url.searchParams.get("tab")!] = JSON.parse(raw);
+    return json(200, {});
+  }
   if (url.pathname === "/google/revoke") {
     const revokedOwner = (new URLSearchParams(raw).get("token") ?? "").replace("refresh-", "");
     if (revokedOwner.includes("macet") && !failedOnce.has(revokedOwner)) {
@@ -161,6 +167,8 @@ createServer(async (req, res) => {
       return json(200, { files: [...files.values()].filter((file) => file.owner === owner && file.appProperties.sisain === marker && !trashed.has(file.id)) });
     }
     const file: DriveFile = { ...JSON.parse(raw), id: randomUUID(), owner, sheets: [0], batches: 0, tables: {
+      Transaksi: [["id", "tanggal", "jenis", "nominal", "akun_asal", "akun_tujuan", "kategori", "metode", "jam", "kaitan", "grup", "mulai_periode", "catatan", "cek"]],
+      Kategori: [["nama", "arah", "budget"], ["Makan", "keluar"], ["Transport", "keluar"], ["Jualan", "masuk"]],
       Akun: [["nama", "tipe", "saldo_awal", "tanggal_saldo_awal", "ikut_dihitung"]],
       _meta: [["kunci", "nilai"], ["versi_skema", "1"]],
     } };
@@ -174,14 +182,22 @@ createServer(async (req, res) => {
   if (sheet) {
     const file = files.get(sheet[1]!);
     if (!file || file.owner !== owner) return json(404, {});
+    if (!sheet[2] && url.searchParams.get("fields")?.includes("title")) return json(200, { sheets: Object.keys(file.tables).map((title) => ({ properties: { title } })) });
     if (!sheet[2]) return json(200, { sheets: file.sheets.map((sheetId) => ({ properties: { sheetId } })) });
     if (sheet[2] === "/values:batchGet") {
+      if (owner.includes("lambat")) await new Promise((resolve) => setTimeout(resolve, 1_500));
       const titles = url.searchParams.getAll("ranges").map((range) => /'(.+)'/.exec(range)![1]!);
+      if (titles.some((title) => !file.tables[title])) return json(400, {});
       return json(200, { valueRanges: titles.map((title) => ({ values: file.tables[title] })) });
     }
     if (failOnce("gagal")) return json(503, {});
-    const { requests } = JSON.parse(raw) as { requests: { appendCells?: { sheetId: number; rows: { values: { userEnteredValue?: object }[] }[] }; addSheet?: { properties: { sheetId: number } }; deleteSheet?: { sheetId: number } }[] };
-    for (const { addSheet, deleteSheet, appendCells } of requests) {
+    const { requests } = JSON.parse(raw) as { requests: { updateCells?: { start: { sheetId: number; rowIndex: number; columnIndex: number }; rows: { values: { userEnteredValue?: object }[] }[] }; appendCells?: { sheetId: number; rows: { values: { userEnteredValue?: object }[] }[] }; addSheet?: { properties: { sheetId: number } }; deleteSheet?: { sheetId: number } }[] };
+    for (const { addSheet, deleteSheet, appendCells, updateCells } of requests) {
+      if (updateCells?.start.sheetId === 2 && updateCells.start.rowIndex > 0) {
+        const { rowIndex, columnIndex } = updateCells.start;
+        const [cell] = updateCells.rows[0]!.values;
+        file.tables.Transaksi![rowIndex]![columnIndex] = cell?.userEnteredValue ? Object.values(cell.userEnteredValue)[0] : "";
+      }
       if (appendCells) {
         const rows = appendCells.rows.map(({ values }) => values.map(({ userEnteredValue }) => (userEnteredValue ? Object.values(userEnteredValue)[0] : "")));
         file.tables[appendCells.sheetId === 3 ? "Akun" : "_meta"]!.push(...rows);
