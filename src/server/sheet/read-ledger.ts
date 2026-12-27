@@ -14,7 +14,7 @@ import { tabs } from "./schema";
 const needed = [tabs.transactions, tabs.accounts, tabs.categories] as const;
 const url = (spreadsheetId: string) => `${currentEndpoints().sheets}/spreadsheets/${spreadsheetId}`;
 
-async function readTables(token: string, spreadsheetId: string): Promise<LedgerTables | { missing: string[] }> {
+export async function readTables(token: string, spreadsheetId: string): Promise<LedgerTables | { missing: string[] }> {
   try {
     const tables = await readTabs(token, spreadsheetId, needed.map(({ title }) => title));
     const missing = needed.flatMap((tab, index) => missingColumns(tab, tables[index]!).map((name) => `kolom ${name} di tab ${tab.title}`));
@@ -71,5 +71,5 @@ export async function readLedger(user: SessionUser): Promise<LedgerReply> {
     parsed.ledger.transactions = parsed.ledger.transactions.map((entry) => (entry.id && unwritten.has(entry.id) ? { ...entry, id: null } : entry));
   }
   if (!parsed.ledger.accounts.length && !parsed.ledger.issues.length) return { state: "empty" };
-  return { state: "ready", spreadsheetId, ledger: parsed.ledger, readAt: new Date().toISOString() };
+  return { state: "ready", spreadsheetId, ledger: parsed.ledger, readAt: new Date().toISOString(), timeZone };
 }
