@@ -20,7 +20,7 @@ const messages = {
   offline: "Tidak ada internet. Saldo belum tersimpan. Periksa internet, lalu simpan lagi.",
 };
 type Failure = keyof typeof messages;
-type Reply = { saved?: true; invalid?: InitialBalanceField; error?: Failure | "not-ready" };
+type Reply = { saved?: true; invalid?: InitialBalanceField; error?: Failure | "not-ready" | "disconnected" };
 
 export function BalanceForm({ today }: { today: string }) {
   const router = useRouter();
@@ -52,7 +52,7 @@ export function BalanceForm({ today }: { today: string }) {
     try {
       const reply = await send();
       if (reply?.saved) return router.replace("/app/akun");
-      if (!reply || reply.error === "not-ready") return router.replace("/app");
+      if (!reply || reply.error === "not-ready" || reply.error === "disconnected") return router.replace("/app");
       setInvalid(reply.invalid);
       setFailure(reply.error);
     } catch {

@@ -1,6 +1,7 @@
 .primary,
 .success,
 .soft,
+.refuse,
 .neutral {
   display: flex;
   align-items: center;
@@ -32,7 +33,9 @@
   font-size: 17px;
 }
 
-.success:disabled {
+.primary:disabled,
+.success:disabled,
+.refuse:disabled {
   cursor: default;
   opacity: 0.7;
 }
@@ -42,6 +45,14 @@
   border: 0;
   background: var(--primary-soft);
   color: var(--primary-hover);
+  font-size: 16px;
+}
+
+.refuse {
+  height: var(--control-height);
+  border: 0;
+  background: var(--danger-soft);
+  color: var(--danger);
   font-size: 16px;
 }
 

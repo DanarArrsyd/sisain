@@ -1,0 +1,34 @@
+.dialog {
+  width: 100%;
+  max-width: var(--content-max-width);
+  margin: auto auto 0;
+  padding: 24px 20px max(40px, env(safe-area-inset-bottom));
+  border: 0;
+  border-radius: var(--radius-pocket) var(--radius-pocket) 0 0;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.dialog::backdrop {
+  background: color-mix(in srgb, var(--ink) 55%, transparent);
+}
+
+.title {
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.body {
+  margin: 6px 0 20px;
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 20px;
+}
