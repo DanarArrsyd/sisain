@@ -1,5 +1,5 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
-import { emailFor, expectHome, login, readySheet } from "./helpers";
+import { emailFor, expectHome, login, loginAs, loginButton, readySheet } from "./helpers";
 
 const fake = "http://127.0.0.1:54999/google";
 const url = "/api/sheet/entry";
@@ -16,6 +16,12 @@ async function table(request: APIRequestContext, email: string, tab: string): Pr
 }
 const rows = async (request: APIRequestContext, email: string) =>
   (await table(request, email, "Transaksi")).map(([, date, kind, amount, from, to, category, method]) => [date, kind, amount, from, to, category, method]);
+
+/** Mengirim seperti form milik akun yang sedang masuk. */
+async function send(request: APIRequestContext, data: unknown) {
+  const { userId } = await (await request.post("/api/sheet/ledger", { headers })).json();
+  return request.post(url, { headers: { ...headers, "x-sisain-form-owner": userId }, data });
+}
 
 const amount = (page: Page) => page.getByLabel("Nominal");
 const chip = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
@@ -143,7 +149,7 @@ test("kategori tersering tampil di depan, sisanya di balik Lainnya", async ({ pa
   await readySheet(page, email);
   const names = ["Makan", "Transport", "Belanja", "Kos", "Tagihan", "Biaya admin"];
   await request.post(`${fake}/table?email=${encodeURIComponent(email)}&tab=Kategori`, { data: [["nama", "arah", "budget"], ...names.map((name) => [name, "keluar", ""]), ["Gaji", "masuk", ""]] });
-  expect((await page.request.post(url, { headers, data: { ...lunch, category: "Kos" } })).status()).toBe(200);
+  expect((await send(page.request, { ...lunch, category: "Kos" })).status()).toBe(200);
   await page.reload();
   await expect(page.getByRole("listitem").filter({ hasText: "Kos" })).toBeVisible();
   await openRecord(page);
@@ -162,10 +168,10 @@ test("server menolak isian yang salah tanpa menulis apa pun", async ({ page, req
     [{ amount: 0 }, "amount"], [{ amount: 1.5 }, "amount"], [{ category: "" }, "category"], [{ category: "Jualan" }, "category"], [{ from: "Orang lain" }, "from"],
     [{ date: tomorrow }, "date"], [{ date: "2020-01-01" }, "date"], [{ id: "a1" }, "entry"], [{ note: "a".repeat(201) }, "note"],
   ] as const) {
-    const response = await page.request.post(url, { headers, data: { ...lunch, ...change } });
+    const response = await send(page.request, { ...lunch, ...change });
     expect([response.status(), (await response.json()).invalid], JSON.stringify(change)).toEqual([422, field]);
   }
-  expect((await page.request.post(url, { headers, data: "bukan json" })).status()).toBe(422);
+  expect((await send(page.request, "bukan json")).status()).toBe(422);
   expect(await rows(request, email)).toEqual([]);
 });
 
@@ -173,15 +179,15 @@ test("kiriman ulang dan bersamaan tetap satu kejadian, dan isi berbeda ditolak",
   const email = emailFor(info, "ulang");
   await readySheet(page, email);
   await page.waitForLoadState("networkidle");
-  const replies = await Promise.all(Array.from({ length: 5 }, () => page.request.post(url, { headers, data: withdrawal })));
+  const replies = await Promise.all(Array.from({ length: 5 }, () => send(page.request, withdrawal)));
   const statuses = replies.map((reply) => reply.status());
   expect(statuses).toContain(200);
   expect(statuses.every((status) => status === 200 || status === 409)).toBe(true);
-  const again = await page.request.post(url, { headers, data: withdrawal });
+  const again = await send(page.request, withdrawal);
   expect(again.status()).toBe(200);
   expect(again.headers()["cache-control"]).toContain("no-store");
   expect((await again.json()).ledger.transactions).toHaveLength(2);
-  const different = await page.request.post(url, { headers, data: { ...withdrawal, amount: 1 } });
+  const different = await send(page.request, { ...withdrawal, amount: 1 });
   expect([different.status(), (await different.json()).error]).toEqual([409, "conflict"]);
   expect(await rows(request, email)).toHaveLength(2);
 });
@@ -200,7 +206,7 @@ test("ketukan ganda di form hanya menyimpan satu baris", async ({ page, request 
 test("jawaban Google yang hilang setelah tertulis tetap dianggap tersimpan", async ({ page, request }, info) => {
   const email = emailFor(info, "telan");
   await readySheet(page, email);
-  const reply = await page.request.post(url, { headers, data: withdrawal });
+  const reply = await send(page.request, withdrawal);
   expect([reply.status(), (await reply.json()).state]).toEqual([200, "ready"]);
   expect(await rows(request, email)).toHaveLength(2);
 });
@@ -280,20 +286,55 @@ test("dua akun: catatan hanya masuk ke Sheet milik sesi, dan tanpa sesi ditolak"
   await readySheet(otherPage, second, "1000000");
   const target = (await (await request.get(`${fake}/files?email=${encodeURIComponent(first)}`)).json()).find(({ name }: { name: string }) => name === "Keuangan Danar").id;
 
-  const reply = await otherPage.request.post(url, { headers, data: { ...lunch, spreadsheetId: target, userId: "akun-a" } });
+  const reply = await send(otherPage.request, { ...lunch, spreadsheetId: target, userId: "akun-a" });
   const body = await reply.json();
   expect([reply.status(), body.spreadsheetId === target]).toEqual([200, false]);
   expect([(await rows(request, first)).length, (await rows(request, second)).length]).toEqual([0, 1]);
   // ID yang sama di dua akun tidak saling mengganggu.
-  expect((await page.request.post(url, { headers, data: lunch })).status()).toBe(200);
+  expect((await send(page.request, lunch)).status()).toBe(200);
+
+  // Tanpa pemilik form, atau dengan pemilik lain, tidak ada yang ditulis.
+  for (const owner of [undefined, body.userId]) {
+    const refused = await page.request.post(url, { headers: { ...headers, ...(owner && { "x-sisain-form-owner": owner }) }, data: { ...lunch, id: id.replace(/1$/, "2") } });
+    expect([refused.status(), (await refused.json()).error]).toEqual([409, "other-user"]);
+  }
+  expect((await rows(request, first)).length).toBe(1);
 
   expect((await request.post(url, { headers, data: lunch })).status()).toBe(401);
   expect((await page.request.post(url, { headers: { origin: "https://jahat.test" }, data: lunch })).status()).toBe(403);
   await other.close();
 });
 
+test("form di tab lama tidak menulis ke Sheet akun yang baru masuk", async ({ page, context, request }, info) => {
+  const first = emailFor(info, "tab-lama");
+  const second = emailFor(info, "tab-baru");
+  await readySheet(page, second);
+  await page.goto("/app/akun");
+  await page.getByRole("button", { name: "Keluar" }).click();
+  await expect(loginButton(page)).toBeVisible();
+  await readySheet(page, first);
+  await openRecord(page);
+  await chip(page, "10 rb").click();
+  await chip(page, "Makan").click();
+
+  // Sesi berganti tanpa layar masuk, jadi tab lama tidak sempat diberi tahu.
+  const other = await context.browser()!.newContext({ baseURL: info.project.use.baseURL });
+  const otherPage = await other.newPage();
+  await loginAs(other, second);
+  await otherPage.goto("/app");
+  await loginButton(otherPage).click();
+  await expectHome(otherPage);
+  await context.addCookies(await other.cookies());
+
+  await page.getByRole("button", { name: "Simpan belanja" }).click();
+  await expect(page.getByRole("heading", { name: "Catat belanja" })).toHaveCount(0);
+  await expect(recorded(page)).toHaveCount(0);
+  expect([await rows(request, first), await rows(request, second)]).toEqual([[], []]);
+  await other.close();
+});
+
 test("akun tanpa Sheet tidak bisa menyimpan", async ({ page }, info) => {
   await login(page, emailFor(info, "belum"));
-  const reply = await page.request.post(url, { headers, data: lunch });
+  const reply = await send(page.request, lunch);
   expect([reply.status(), (await reply.json()).error]).toEqual([409, "not-ready"]);
 });

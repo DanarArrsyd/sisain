@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
-import type { LedgerReply, LedgerSnapshot, OwnedReply, SaveReply } from "@/domain/ledger-reply";
+import { FORM_OWNER_HEADER, type LedgerReply, type LedgerSnapshot, type OwnedReply, type SaveReply } from "@/domain/ledger-reply";
 import type { Entry, EntryField } from "@/domain/new-entry";
 import { clearSnapshots, deleteSnapshot, loadSnapshot, saveSnapshot } from "./snapshot-store";
 
@@ -119,9 +119,9 @@ export async function saveEntry(entry: Entry): Promise<SaveOutcome> {
   checkedAt = 0;
   try {
     for (let attempt = 1; ; attempt++) {
-      const response = await fetch("/api/sheet/entry", {
+      const response: Response = await fetch("/api/sheet/entry", {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: { "content-type": "application/json", [FORM_OWNER_HEADER]: userId },
         body: JSON.stringify(entry),
         signal: AbortSignal.timeout(60_000),
       });
