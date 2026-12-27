@@ -1,0 +1,73 @@
+.wordmark {
+  font-size: 28px;
+  line-height: 32px;
+  font-weight: 800;
+  letter-spacing: -0.055em;
+}
+
+.tagline {
+  position: relative;
+  z-index: 1;
+  margin-top: 40px;
+  color: var(--lime);
+  font-size: 44px;
+  line-height: 50px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.mascot {
+  position: absolute;
+  right: 28px;
+  bottom: -60px;
+}
+
+.spacer {
+  flex: 1;
+  min-height: 12px;
+}
+
+.error {
+  margin-bottom: 20px;
+  padding: 12px 14px;
+  border-radius: var(--radius-control);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+.intro {
+  font-size: 16px;
+  line-height: 22px;
+}
+
+/* Warna teks dan garis mengikuti pedoman merek Google, bukan token Sisain. */
+.google {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 56px;
+  margin-top: 20px;
+  border: 1px solid #747775;
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: #1f1f1f;
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 700;
+}
+
+.google:active {
+  background: var(--surface-sunken);
+}
+
+.terms {
+  margin-top: 14px;
+  color: var(--ink-muted);
+  font-size: 13px;
+  line-height: 22px;
+}
