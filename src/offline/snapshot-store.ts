@@ -27,5 +27,7 @@ export const loadSnapshot = (userId: string): Promise<LedgerSnapshot | undefined
   withStore<LedgerSnapshot | undefined>("readonly", (store) => store.get(userId)).catch(() => undefined);
 export const saveSnapshot = (userId: string, snapshot: LedgerSnapshot): Promise<void> =>
   withStore("readwrite", (store) => store.put(snapshot, userId)).then(() => {}, () => {});
+/** Dipakai saat tidak ada sesi, jadi data semua akun di HP ini dibersihkan. */
+export const clearSnapshots = (): Promise<void> => withStore("readwrite", (store) => store.clear()).then(() => {}, () => {});
 export const deleteSnapshot = (userId: string): Promise<void> =>
   withStore("readwrite", (store) => store.delete(userId)).then(() => {}, () => {});

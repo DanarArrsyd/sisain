@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
-import type { LedgerReply, LedgerSnapshot } from "@/domain/ledger-reply";
-import { deleteSnapshot, loadSnapshot, saveSnapshot } from "./snapshot-store";
+import type { LedgerReply, LedgerSnapshot, OwnedReply } from "@/domain/ledger-reply";
+import { clearSnapshots, deleteSnapshot, loadSnapshot, saveSnapshot } from "./snapshot-store";
 
 const FRESH_MS = 60_000;
 
@@ -20,6 +20,8 @@ let owner: string | null = null;
 let view = initial;
 let running: Promise<void> | null = null;
 let checkedAt = 0;
+/** Bertambah setiap data dibuang, supaya jawaban yang masih di jalan tidak ditampilkan atau disimpan. */
+let generation = 0;
 const listeners = new Set<() => void>();
 
 function update(changes: Partial<LedgerView>) {
@@ -27,16 +29,29 @@ function update(changes: Partial<LedgerView>) {
   listeners.forEach((listener) => listener());
 }
 
+const CHANNEL = "sisain-session";
+
+/** Sesinya habis, diakhiri, atau sudah berganti akun. Data akun ini tidak boleh tersisa di layar maupun di HP. */
+async function dropUser(userId: string): Promise<void> {
+  generation++;
+  checkedAt = 0;
+  update({ snapshot: null, gate: { state: "signed-out" }, reading: false, failed: false });
+  await deleteSnapshot(userId);
+}
+
 async function read(userId: string): Promise<void> {
+  const started = generation;
+  const outdated = () => owner !== userId || generation !== started;
   update({ reading: true, failed: false });
   if (!view.snapshot) {
     const saved = await loadSnapshot(userId);
-    if (owner === userId && saved && !view.snapshot) update({ snapshot: saved });
+    if (!outdated() && saved && !view.snapshot) update({ snapshot: saved });
   }
   try {
     const response = await fetch("/api/sheet/ledger", { method: "POST", signal: AbortSignal.timeout(60_000) });
-    const reply = response.status === 401 ? { state: "signed-out" as const } : ((await response.json()) as LedgerReply | { error: string });
-    if (owner !== userId) return;
+    const reply = response.status === 401 ? null : ((await response.json()) as OwnedReply | { error: string });
+    if (outdated()) return;
+    if (!reply || ("userId" in reply && reply.userId !== userId)) return await dropUser(userId);
     if ("error" in reply) {
       if (reply.error !== "disconnected") throw new Error(reply.error);
       update({ gate: { state: "disconnected" }, reading: false });
@@ -50,7 +65,7 @@ async function read(userId: string): Promise<void> {
       update({ gate: reply, reading: false });
     }
   } catch {
-    if (owner === userId) update({ reading: false, failed: true });
+    if (!outdated()) update({ reading: false, failed: true });
   }
 }
 
@@ -84,8 +99,11 @@ export function useLedger(userId: string): LedgerView & { reload: () => void } {
     void refresh(userId, false);
     const onVisible = () => document.visibilityState === "visible" && void refresh(userId, false);
     document.addEventListener("visibilitychange", onVisible);
+    const channel = new BroadcastChannel(CHANNEL);
+    channel.onmessage = () => void dropUser(userId);
     return () => {
       document.removeEventListener("visibilitychange", onVisible);
+      channel.close();
       // Keadaan seperti "saldo belum diisi" bisa berubah di layar lain, jadi tidak boleh dipakai lagi saat kembali.
       if (view.gate) view = { ...view, gate: null, reading: true };
       if (!view.snapshot) checkedAt = 0;
@@ -99,5 +117,18 @@ export async function forgetUser(userId: string): Promise<void> {
   owner = null;
   view = initial;
   checkedAt = 0;
+  generation++;
   await deleteSnapshot(userId);
+}
+
+/** Dipanggil layar masuk. Tidak ada sesi, jadi data di HP dibersihkan dan tab lain ikut keluar. */
+export async function forgetEveryone(): Promise<void> {
+  owner = null;
+  view = initial;
+  checkedAt = 0;
+  generation++;
+  await clearSnapshots();
+  const channel = new BroadcastChannel(CHANNEL);
+  channel.postMessage("signed-out");
+  channel.close();
 }

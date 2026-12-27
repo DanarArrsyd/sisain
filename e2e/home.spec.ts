@@ -153,6 +153,66 @@ test("satu HP dua akun: data tidak tercampur, dan dihapus saat keluar", async ({
   expect((await response.json()).ledger.accounts[0].openingBalance).toBe(1_000_000);
 });
 
+type Saved = [userId: string, openingBalance: number];
+async function savedBalances(page: Page): Promise<Saved[]> {
+  return page.evaluate(
+    () =>
+      new Promise<Saved[]>((resolve) => {
+        const open = indexedDB.open("sisain", 1);
+        open.onsuccess = () => {
+          const store = open.result.transaction("snapshots").objectStore("snapshots");
+          const keys = store.getAllKeys();
+          const all = store.getAll();
+          all.onsuccess = () => {
+            open.result.close();
+            resolve(all.result.map((saved, index) => [String(keys.result[index]), saved.ledger.accounts[0].openingBalance]));
+          };
+        };
+      }),
+  );
+}
+
+test("tab lama tidak menampilkan atau menyimpan data akun lain saat sesinya berganti", async ({ page, context, browser }, info) => {
+  await readySheet(page, emailFor(info, "tab-a"), "7000000");
+  await hero(page, "Rp7.000.000");
+  await expect.poll(() => savedUsers(page)).toBe(1);
+  const before = await savedBalances(page);
+  const other = await browser.newContext();
+  await readySheet(await other.newPage(), emailFor(info, "tab-b"), "1000000");
+
+  // Sesi berganti tanpa layar masuk, jadi hanya pemeriksaan pemilik jawaban yang bisa mencegahnya.
+  await context.clearCookies({ name: /^sb-/ });
+  await context.addCookies((await other.cookies()).filter(({ name }) => name.startsWith("sb-")));
+  await page.evaluate(() => {
+    const now = Date.now;
+    Date.now = () => now() + 120_000;
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await hero(page, "Rp1.000.000");
+  await expect(page.getByText("7.000.000")).toHaveCount(0);
+  const { userId } = await (await context.request.post("/api/sheet/ledger", { headers: { origin: "http://localhost:3100" } })).json();
+  expect(userId).not.toBe(before[0]![0]);
+  await expect.poll(() => savedBalances(page)).toEqual([[userId, 1_000_000]]);
+  await other.close();
+});
+
+test("data di HP dihapus saat sesi habis, dan tab lain ikut keluar", async ({ page, context }, info) => {
+  await readySheet(page, emailFor(info, "habis"), "7000000");
+  await expect.poll(() => savedUsers(page)).toBe(1);
+  await context.clearCookies({ name: /^sb-/ });
+  await page.goto("/app");
+  await expect(loginButton(page)).toBeVisible();
+  await expect.poll(() => savedUsers(page)).toBe(0);
+
+  await readySheet(page, emailFor(info, "habis-dua"), "2000000");
+  const second = await context.newPage();
+  await second.goto("/app/akun");
+  await second.getByRole("button", { name: "Keluar" }).click();
+  await expect(loginButton(second)).toBeVisible();
+  await expect(loginButton(page)).toBeVisible();
+  expect(await savedUsers(page)).toBe(0);
+});
+
 test("catatan tidak bisa dibaca tanpa login atau dari situs lain", async ({ page, request }, info) => {
   await readySheet(page, emailFor(info, "tertutup"));
   expect((await request.post("/api/sheet/ledger", { headers: { origin: "http://localhost:3100" } })).status()).toBe(401);
