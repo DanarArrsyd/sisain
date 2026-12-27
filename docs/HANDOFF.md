@@ -9,12 +9,11 @@ Tahap 2, input harian. Rencananya disetujui pemilik dan dipecah menjadi 2a sampa
 - 2a selesai dan masuk ke `main` lewat PR 6, termasuk ikon memuat. 62 test unit dan 108 test alur lulus dengan Google tiruan. Pemilik sudah menguji dengan Google asli dan iPhone 13.
 
 ## In progress
-- 2b ada di PR 7 dan sudah di-deploy ke `sisain-dev` dari commit `f0d660f`. Belum diuji dengan Google asli dan belum di-merge.
+- 2b ada di PR 7 dan sudah di-deploy ke `sisain-dev` dari commit `f0d660f`. Pemilik menyatakan ujinya dengan Google asli dan iPhone 13 sesuai semua. Belum di-merge.
 
 ## Next step
-1. Pemilik mencatat belanja Cash dan QRIS, lalu tarik tunai dengan biaya admin, dari iPhone 13. Cek juga keyboard dan isi Sheet.
-2. Catat bukti di PR 7 dan `docs/PROGRESS.md`. Merge hanya kalau pemilik menyetujui.
-3. Tulis rencana 2c, lalu tunggu persetujuan.
+1. Merge PR 7 setelah pemilik menyetujui.
+2. Tulis rencana 2c, lalu tunggu persetujuan.
 
 ## Decisions
 - Keputusan tahap 1 dan 2 ada di `docs/PROGRESS.md`, aturan uangnya di `docs/RULES.md`.
