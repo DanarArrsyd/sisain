@@ -120,7 +120,8 @@ test("memutuskan Drive perlu konfirmasi, lalu bisa dihubungkan lagi tanpa Sheet 
 
   await page.getByRole("link", { name: "Hubungkan Google Drive" }).click();
   await connectButton(page).click();
-  await expect(page).toHaveURL(/\/app\/(akun|sheet-selesai)$/, { timeout: 15_000 });
+  await expect(page).toHaveURL("/app/akun", { timeout: 15_000 });
+  await expect(page.getByText("Tersambung", { exact: true })).toBeVisible();
   expect(await sheetOf(request, email)).toHaveLength(1);
 });
 
