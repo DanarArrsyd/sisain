@@ -6,14 +6,14 @@ Tahap 2, input harian. Rencananya disetujui pemilik dan dipecah menjadi 2a sampa
 
 ## Done
 - Tahap 1 selesai, PR 1 sampai 5 sudah di-merge ke `main`.
-- Kode 2a di branch `feat/2a-beranda`, PR 6, terbuka dan belum di-merge. 62 test unit dan 96 test alur lulus dengan Google tiruan.
+- Kode 2a di branch `feat/2a-beranda`, PR 6, terbuka dan belum di-merge. 62 test unit dan 108 test alur lulus dengan Google tiruan.
 
 ## In progress
-- 2a dan ikon memuat sudah di-deploy ke `sisain-dev` dari commit `99ce0b2`. Pemilik menyatakan uji 2a dengan Google asli sesuai semua.
-- Ikon memuat lulus test, tetapi belum dilihat pemilik di iPhone 13.
+- 2a dan ikon memuat sudah di-deploy ke `sisain-dev` dari commit `8fd5ba5`. Pemilik menyatakan uji 2a dengan Google asli sesuai semua.
+- Transisi ikon memuat ke isi halaman lulus test, tetapi belum dilihat pemilik di iPhone 13.
 
 ## Next step
-1. Pemilik melihat ikon memuat di iPhone 13.
+1. Pemilik melihat transisi ikon memuat di iPhone 13.
 2. Merge PR 6 hanya kalau pemilik menyetujui.
 3. Mulai 2b, catat belanja dan tarik tunai, di branch baru dari `main`.
 
