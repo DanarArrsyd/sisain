@@ -72,7 +72,8 @@ export function SetupScreen({ fileName, firstStep }: { fileName: string; firstSt
           return router.refresh();
         } else if (result === "done") {
           setStep("done");
-          return router.replace("/app/sheet-selesai");
+          // Sheet bisa saja sudah berisi saldo dari koneksi sebelumnya, jadi server yang menentukan layar berikutnya.
+          return router.refresh();
         } else {
           setStep(result);
         }

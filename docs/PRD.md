@@ -114,12 +114,14 @@ Tahap 1 sampai 5 dipakai sendiri oleh pemilik produk selama 1 sampai 2 bulan seb
 
 ### Tahap 1: Akun dan Sheet otomatis
 
-- [ ] Login Google dan koneksi Drive berjalan dari Safari dan dari ikon Home Screen.
-- [ ] Folder dan Sheet terbentuk di Drive pengguna dengan semua tab, dropdown, dan validasi.
-- [ ] Klik dua kali atau koneksi putus di tengah tidak membuat file dobel.
-- [ ] File yang diganti nama atau dipindahkan tetap terbaca.
-- [ ] File di Sampah, file terhapus, dan izin yang dicabut punya layar pemulihan.
-- [ ] Dua akun test tidak bisa membaca data satu sama lain.
+- [x] Login Google dan koneksi Drive berjalan dari Safari dan dari ikon Home Screen.
+- [x] Folder dan Sheet terbentuk di Drive pengguna dengan semua tab, dropdown, dan validasi.
+- [x] Klik dua kali atau koneksi putus di tengah tidak membuat file dobel.
+- [x] File yang diganti nama atau dipindahkan tetap terbaca.
+- [x] File di Sampah, file terhapus, dan izin yang dicabut punya layar pemulihan.
+- [x] Dua akun test tidak bisa membaca data satu sama lain.
+
+Catatan bukti dan yang belum teruji ada di `docs/PROGRESS.md`.
 
 ### Tahap 2: Input harian
 

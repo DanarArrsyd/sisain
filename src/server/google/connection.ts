@@ -1,9 +1,9 @@
 import "server-only";
-import { createClient } from "@supabase/supabase-js";
 import type { SessionUser } from "@/server/auth/session";
-import { googleClient, supabaseEnv, supabaseSecretKey, tokenEncryptionKey } from "@/server/env";
+import { createAdminClient } from "@/server/admin-client";
+import { googleClient, tokenEncryptionKey } from "@/server/env";
 import type { SetupStep } from "@/server/sheet/setup-step";
-import { GoogleDisconnectedError, requestAccessToken } from "./api";
+import { GoogleDisconnectedError, requestAccessToken, revokeToken } from "./api";
 import { currentEndpoints } from "./endpoints";
 import { decryptToken, encryptToken } from "./token-crypto";
 
@@ -13,12 +13,7 @@ const LOCK_MS = 120_000;
 
 export type Connection = { step: SetupStep; folderId: string | null; spreadsheetId: string | null };
 
-/** Melewati RLS. Setiap query wajib disaring dengan ID dari sesi. */
-function connections() {
-  return createClient(supabaseEnv().url, supabaseSecretKey(), {
-    auth: { persistSession: false, autoRefreshToken: false },
-  }).from("google_connections");
-}
+const connections = () => createAdminClient().from("google_connections");
 
 type Row = { setup_step: SetupStep; folder_id: string | null; spreadsheet_id: string | null };
 const COLUMNS = "setup_step, folder_id, spreadsheet_id";
@@ -51,6 +46,31 @@ export async function saveConnection(user: SessionUser, googleSub: string, refre
   if (error) throw new Error(`Koneksi Google tidak bisa disimpan: ${error.code}`);
 }
 
+/** Koneksi yang pernah ada, tetapi izinnya dicabut dari sisi Google. */
+export async function isInterrupted(user: SessionUser): Promise<boolean> {
+  const { data, error } = await connections().select("status").eq("user_id", user.id).maybeSingle<{ status: string }>();
+  if (error) throw new Error(`Koneksi Google tidak bisa dibaca: ${error.code}`);
+  return data?.status === "disconnected";
+}
+
+async function readRefreshToken(user: SessionUser): Promise<string | null> {
+  const { data, error } = await connections()
+    .select("refresh_token_encrypted")
+    .eq("user_id", user.id)
+    .maybeSingle<{ refresh_token_encrypted: string }>();
+  if (error) throw new Error(`Token Google tidak bisa dibaca: ${error.code}`);
+  return data && decryptToken(data.refresh_token_encrypted, tokenEncryptionKey(), user.id);
+}
+
+/** Izin dicabut di Google dulu. Kalau itu gagal, token tetap disimpan supaya bisa dicoba lagi. */
+export async function disconnect(user: SessionUser): Promise<void> {
+  const refreshToken = await readRefreshToken(user);
+  if (!refreshToken) return;
+  await revokeToken(currentEndpoints().revoke, refreshToken);
+  const { error } = await connections().delete().eq("user_id", user.id);
+  if (error) throw new Error(`Koneksi Google tidak bisa dihapus: ${error.code}`);
+}
+
 async function update(user: SessionUser, values: object): Promise<void> {
   const { error } = await connections()
     .update({ ...values, updated_at: new Date().toISOString() })
@@ -60,15 +80,8 @@ async function update(user: SessionUser, values: object): Promise<void> {
 
 /** Satu-satunya jalan ke Google Drive dan Sheet pengguna. */
 export async function getAccessToken(user: SessionUser): Promise<string> {
-  const { data, error } = await connections()
-    .select("refresh_token_encrypted")
-    .eq("user_id", user.id)
-    .eq("status", "connected")
-    .maybeSingle<{ refresh_token_encrypted: string }>();
-  if (error) throw new Error(`Token Google tidak bisa dibaca: ${error.code}`);
-  if (!data) throw new GoogleDisconnectedError();
-
-  const refreshToken = decryptToken(data.refresh_token_encrypted, tokenEncryptionKey(), user.id);
+  const refreshToken = await readRefreshToken(user);
+  if (!refreshToken) throw new GoogleDisconnectedError();
   try {
     return await requestAccessToken(currentEndpoints().token, googleClient(), refreshToken);
   } catch (cause) {
@@ -79,7 +92,7 @@ export async function getAccessToken(user: SessionUser): Promise<string> {
 
 export type SheetLock = {
   connection: Connection;
-  complete: (values: { next: SetupStep; folderId?: string; spreadsheetId?: string }) => Promise<void>;
+  complete: (values: { next: SetupStep; folderId?: string | null; spreadsheetId?: string | null }) => Promise<void>;
   release: () => Promise<void>;
 };
 
@@ -102,8 +115,8 @@ export async function lockSheet(user: SessionUser): Promise<SheetLock | null> {
     complete: ({ next, folderId, spreadsheetId }) =>
       update(user, {
         setup_step: next,
-        ...(folderId && { folder_id: folderId }),
-        ...(spreadsheetId && { spreadsheet_id: spreadsheetId }),
+        ...(folderId !== undefined && { folder_id: folderId }),
+        ...(spreadsheetId !== undefined && { spreadsheet_id: spreadsheetId }),
       }),
     async release() {
       await connections()

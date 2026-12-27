@@ -3,8 +3,9 @@ import { todayIn } from "@/domain/date";
 import { checkInitialBalance, type InitialBalanceField } from "@/domain/initial-balance";
 import { getProfile, type SessionUser } from "@/server/auth/session";
 import { callGoogle } from "@/server/google/api";
-import { getAccessToken, getConnection, lockSheet } from "@/server/google/connection";
+import { getAccessToken, getConnection, lockSheet, type Connection } from "@/server/google/connection";
 import { currentEndpoints } from "@/server/google/endpoints";
+import { getFileState } from "./file";
 import { initialBalanceRequests } from "./initial-balance-requests";
 import { tabs } from "./schema";
 import { readTable, type Table } from "./table";
@@ -19,12 +20,15 @@ async function readTabs(token: string, spreadsheetId: string, titles: readonly s
   return valueRanges.map(({ values }) => readTable(values));
 }
 
-/** Dibaca dari Sheet, karena daftar akun hanya disimpan di sana. */
-export async function hasAccounts(user: SessionUser): Promise<boolean> {
-  const connection = await getConnection(user);
-  if (connection?.step !== "done" || !connection.spreadsheetId) return false;
-  const [accounts] = await readTabs(await getAccessToken(user), connection.spreadsheetId, [tabs.accounts.title]);
-  return accounts!.rows.length > 0;
+export type SheetStatus = { state: "trashed" | "missing" | "empty" | "ready"; name?: string };
+
+/** Drive ditanya lebih dulu, karena Sheets API masih membuka file di Sampah dan file yang baru dihapus permanen. */
+export async function getSheetStatus(user: SessionUser, connection: Connection): Promise<SheetStatus> {
+  const token = await getAccessToken(user);
+  const { state, name } = await getFileState(token, connection);
+  if (state !== "available") return { state, name };
+  const [accounts] = await readTabs(token, connection.spreadsheetId!, [tabs.accounts.title]);
+  return { state: accounts!.rows.length > 0 ? "ready" : "empty", name };
 }
 
 export type SaveResult = "saved" | "busy" | "not-ready" | "conflict" | { invalid: InitialBalanceField };
@@ -41,6 +45,7 @@ export async function saveInitialBalance(user: SessionUser, input: unknown): Pro
     if (step !== "done" || !spreadsheetId) return "not-ready";
 
     const token = await getAccessToken(user);
+    if ((await getFileState(token, lock.connection)).state !== "available") return "not-ready";
     const [accounts, meta] = await readTabs(token, spreadsheetId, [tabs.accounts.title, tabs.meta.title]);
     const requests = initialBalanceRequests(accounts!, meta!, checked.value, today);
     if (!requests) return "conflict";

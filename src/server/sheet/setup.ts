@@ -1,6 +1,6 @@
 import "server-only";
 import { getProfile, type SessionUser } from "@/server/auth/session";
-import { callGoogle } from "@/server/google/api";
+import { GoogleApiError, callGoogle } from "@/server/google/api";
 import { getAccessToken, lockSheet } from "@/server/google/connection";
 import { currentEndpoints } from "@/server/google/endpoints";
 import { DASHBOARD, tabs } from "./schema";
@@ -71,6 +71,13 @@ export async function runNextSetupStep(user: SessionUser): Promise<SetupStep | n
     await applyOnce(token, spreadsheetId, DASHBOARD.sheetId, dashboardRequests);
     await lock.complete({ next: "done" });
     return "done";
+  } catch (error) {
+    // Folder atau file yang baru dibuat sudah dihapus lagi. Isinya masih kosong, jadi aman diulang dari awal.
+    if (error instanceof GoogleApiError && error.status === 404) {
+      await lock.complete({ next: "folder", folderId: null, spreadsheetId: null });
+      return "folder";
+    }
+    throw error;
   } finally {
     await lock.release();
   }

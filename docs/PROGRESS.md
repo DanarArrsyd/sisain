@@ -2,16 +2,16 @@
 
 Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 
-**Tahap aktif:** 1. Akun dan Sheet otomatis.
-**Langkah berikutnya:** kerjakan 1e (pemulihan dan Akun Google).
-**Terhambat oleh:** tidak ada.
+**Tahap aktif:** 2. Input harian. Belum disetujui untuk dikerjakan.
+**Langkah berikutnya:** tulis rencana tahap 2 dan minta persetujuan pemilik.
+**Terhambat oleh:** akun Google khusus test dari pemilik. Akun yang dipakai di tahap 1 bukan akun khusus test.
 
 ## Tahap
 
 | Tahap | Status | Bukti |
 | --- | --- | --- |
-| 1. Akun dan Sheet otomatis | Berjalan, 1a selesai, 1a sampai 1d selesai, 1e dikerjakan | Lihat catatan sesi |
-| 2. Input harian | Belum mulai | |
+| 1. Akun dan Sheet otomatis | Selesai 2026-12-27 | Tabel potongan dan catatan sesi di bawah |
+| 2. Input harian | Siap direncanakan | |
 | 3. Kewajiban dan periode | Belum mulai | |
 | 4. Rencana pribadi dan Dashboard | Belum mulai | |
 | 5. Rencana bersama | Belum mulai | |
@@ -25,7 +25,20 @@ Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 | 1b | Hubungkan Google Drive | Selesai. Terbukti dengan Google asli di komputer dan iPhone 13 |
 | 1c | Folder dan Sheet otomatis | Selesai. Terbukti dengan Google asli, kecuali putus di tengah yang baru diuji dengan Google tiruan |
 | 1d | Saldo awal | Selesai. Terbukti dari iPhone 13 ke Sheet asli |
-| 1e | Pemulihan dan Akun Google | Belum mulai |
+| 1e | Pemulihan dan Akun Google | Terbukti dengan Google asli, kecuali layar Sheet terhapus permanen |
+
+Belum teruji dengan Google asli, tetapi lulus dengan Google tiruan:
+
+- Pembuatan Sheet yang putus di tengah lalu dilanjutkan.
+- Layar Sheet terhapus permanen dan pembuatan Sheet pengganti.
+- Menghubungkan Drive dari Safari di iPhone. Yang terbukti adalah Safari di Mac dan ikon Home Screen di iPhone 13.
+
+Dibawa ke tahap berikutnya:
+
+- Pembatasan jumlah permintaan belum ada. Wajib sebelum tahap 6.
+- Mengganti zona waktu belum mengubah zona waktu di Sheet. Putuskan sebelum rumus Dashboard dibuat di tahap 4.
+- "Tambah akun lain" di layar saldo awal ditampilkan saat layarnya dibuat di tahap 2.
+- `/app` menuju Akun Google sampai Beranda dibuat di tahap 2.
 
 Keputusan yang disetujui bersama rencana:
 
@@ -39,6 +52,19 @@ Keputusan yang disetujui bersama rencana:
 ## Catatan sesi
 
 Terbaru di atas. Simpan 10 catatan terakhir, sisanya hapus karena riwayat ada di Git.
+
+### 2026-12-27, Claude Code (uji 1e dengan Google asli)
+Selesai: deploy 1e ke `sisain-dev`, lalu pemilik menguji zona waktu, Sampah, dan putuskan Drive.
+Bukti: log mencatat zona waktu, pemulihan, dan pemutusan yang berhasil. Setelah izin dicabut lewat app dan dihubungkan ulang, folder dan Sheet yang tersambung sama persis dengan sebelumnya, masih terbaca, dan tidak ada file baru. Risiko kehilangan akses di catatan sebelumnya tidak terjadi lewat jalur ini.
+Perbaikan: setelah hubungkan ulang, app selalu menampilkan "Sheet sudah jadi" walaupun saldonya sudah ada. Sekarang server yang menentukan layar berikutnya. Test lama menerima dua layar sehingga tidak menangkapnya, dan sudah diperketat.
+Pencabutan dari halaman akun Google juga diuji: token lama ditolak dengan `invalid_grant`, app menampilkan "Koneksi Google terputus", dan setelah dihubungkan ulang app langsung kembali ke Sheet yang sama dengan semua isinya.
+Belum selesai: layar Sheet terhapus permanen belum diuji lewat app dengan Google asli.
+
+### 2026-12-27, Claude Code (kode 1e)
+Selesai: layar Sheet di Sampah, Sheet terhapus permanen, dan Google terputus. Zona waktu dan putuskan Google Drive di Akun Google.
+Bukti: typecheck, lint, dan `npm test` (42 test) lulus. `npm run test:e2e` lulus 68 dari 68 di WebKit dengan Google tiruan. Perilaku Sampah, pulihkan, dan hapus permanen dicek di file sementara di Google asli, lalu filenya dihapus.
+Belum selesai: **menghubungkan ulang setelah izin dicabut belum terbukti dengan Google asli.** Jawaban Google di forum tahun 2015 menyebut app kehilangan akses `drive.file` ke file lama setelah izinnya dicabut. Kalau masih begitu, Sheet yang masih utuh akan tampil sebagai "dihapus permanen", dan app membuat Sheet baru yang kosong. Ini harus dibuktikan sebelum tahap 1 dianggap selesai.
+Perlu diketahui sesi berikutnya: mengganti zona waktu hanya mengubah profil, belum zona waktu di Sheet. Dialog putuskan belum punya gambar acuan dan mengikuti `hapus-akun.png`. "Rencana bersama tidak ikut hilang", jumlah transaksi tertunda, panah kembali, dan "Hapus akun" disembunyikan sampai fiturnya ada. Pembatasan jumlah permintaan belum ada.
 
 ### 2026-12-27, Claude Code (uji 1d di iPhone 13)
 Selesai: deploy 1d ke `sisain-dev`, dan saldo awal diisi pemilik dari iPhone 13.
@@ -90,18 +116,6 @@ Selesai: deploy development di `https://sisain-dev.vercel.app` dan uji login di 
 Bukti: pemilik melaporkan login berhasil dari Safari dan dari ikon Home Screen. Log Supabase mencatat dua login iPhone yang tuntas, tetapi tidak bisa membedakan Safari dan Home Screen. Login email di Supabase sudah mati dan pendaftaran Google terbuka.
 Belum selesai: client secret Google yang lama perlu dinonaktifkan pemilik, kalau belum. Tampilan bagian atas layar dari ikon Home Screen belum dilihat agent.
 Perlu diketahui sesi berikutnya: project Vercel `sisain-dev` tidak tersambung ke GitHub. Deploy ulang memakai `vercel deploy --prod`. Fungsinya berjalan di `dub1` supaya dekat Supabase development. Untuk 1b, tambahkan `https://sisain-dev.vercel.app/api/google/callback` ke OAuth client. Callback ganda yang dicatat di bawah bukan kegagalan login: di komputer ada permintaan kedua dari user agent lain, kemungkinan pratinjau link, dan di iPhone callback tambahannya tidak diawali proses login.
-
-### 2026-12-27, Claude Code (uji login asli)
-Selesai: project Google Cloud `sisain-dev` (Drive API, Sheets API, OAuth client, empat scope non-sensitif) dan migrasi `profiles` di project Supabase `sisain`.
-Bukti: pemilik login dengan dua akun Google lewat `localhost:3000`. Di database, keduanya punya profil dan masing-masing hanya bisa membaca satu profil, miliknya sendiri. Test RLS lulus 6 dari 6 di Postgres project itu. Pemeriksaan keamanan Supabase tidak menemukan masalah. `npm run test:e2e` lulus 12 dari 12.
-Belum selesai: uji dari Safari iPhone 13 dan ikon Home Screen. Pendaftaran lewat email di Supabase masih aktif dan harus dimatikan pemilik. Client secret Google yang lama perlu dinonaktifkan.
-Perlu diketahui sesi berikutnya: project Supabase development ada di `eu-west-1`. Untuk production pilih Singapura. `next dev` menambah isi `AGENTS.md`, jadi `agentRules` dan `agentUpgrade` dimatikan di `next.config.ts`. Satu callback login pernah datang tanpa cookie, ditolak, lalu callback dari browser pemilik berhasil. Asal permintaan pertama itu belum diketahui.
-
-### 2026-12-27, Claude Code
-Selesai: kode 1a. Login Google lewat Supabase Auth, sesi di cookie HttpOnly, keluar, layar masuk beserta pesan batal dan gagal, manifest, dan migrasi `profiles` dengan RLS.
-Bukti: `npm run typecheck`, `npm run lint`, dan `npm test` (2 test) lulus. `npm run test:e2e` lulus 12 dari 12 di WebKit, lebar 390 dan 360, memakai Supabase Auth tiruan, termasuk isolasi dua akun. Beda piksel layar masuk dengan `masuk.png` 2,21%, dari logo Google di tombol.
-Belum selesai: login dengan Google dan Supabase asli, uji di iPhone 13 dari Home Screen, dan test RLS di `supabase/tests/database/`. Migrasi belum pernah dijalankan karena Docker mati dan project Supabase belum ada.
-Perlu diketahui sesi berikutnya: Akun Google baru menampilkan email dan Keluar, bagian lain menyusul di 1b dan 1e. `/` masih mengalihkan ke `/app` sampai landing page dibuat di tahap 6. Pesan login gagal belum punya gambar acuan, gayanya mengikuti `membuat-sheet-gagal.png`. Font tombol Google memakai Plus Jakarta Sans, cek ulang sebelum verifikasi Google di tahap 6. Layar offline butuh service worker yang dikerjakan di tahap 2.
 
 Format:
 

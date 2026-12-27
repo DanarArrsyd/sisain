@@ -1,0 +1,36 @@
+.title {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 22px;
+  line-height: 30px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.heading {
+  margin: 24px 0 8px;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.body {
+  font-size: 15px;
+  line-height: 22px;
+  overflow-wrap: anywhere;
+}
+
+.spacer {
+  flex: 1;
+  min-height: 20px;
+}
+
+.notice {
+  margin-bottom: 20px;
+}
+
+.second {
+  margin-top: 10px;
+}

@@ -86,11 +86,11 @@ test("internet putus menampilkan tombol Lanjutkan", async ({ page, context, requ
   await context.close();
 });
 
-test("izin yang dicabut mengembalikan ke layar Hubungkan", async ({ page, request }, info) => {
+test("izin yang dicabut menampilkan layar terputus", async ({ page, request }, info) => {
   const email = emailFor(info, "dicabut");
   await login(page, email);
   await connectButton(page).click();
-  await expect(connectButton(page)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Koneksi Google terputus" })).toBeVisible();
   expect(await filesOf(request, email)).toEqual([]);
 });
 
