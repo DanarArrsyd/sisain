@@ -1,5 +1,5 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
-import { connectButton, emailFor, expectHome, login, readySheet } from "./helpers";
+import { connectButton, emailFor, expectHome, login, readySheet, send } from "./helpers";
 
 type File = { id: string; name: string; tables: Record<string, unknown[][]> };
 const fake = "http://127.0.0.1:54999/google";
@@ -56,11 +56,10 @@ test("Sheet yang terhapus permanen bisa diganti baru, dan bisa ditunda", async (
 test("Sheet yang masih ada tidak bisa ditinggalkan lewat API, dan saldo tidak ditulis ke Sampah", async ({ page, request }, info) => {
   const email = emailFor(info, "utuh");
   await readySheet(page, email);
-  const post = (path: string, body: object) =>
-    page.evaluate(
-      ([url, value]) => fetch(url!, { method: "POST", body: value }).then(async (r) => [r.status, await r.json()]),
-      [path, JSON.stringify(body)],
-    );
+  const post = async (path: string, body: object) => {
+    const response = await send(page.request, path, body);
+    return [response.status(), await response.json()];
+  };
   expect(await post("/api/sheet/restore", { action: "start-over" })).toEqual([200, { result: "changed" }]);
   expect(await post("/api/sheet/restore", { action: "hapus" })).toEqual([422, { error: "invalid" }]);
   await page.goto("/app");
@@ -158,6 +157,6 @@ test("semua perubahan menolak permintaan tanpa login, dari situs lain, dan isi y
     expect((await request.post(path, { data: {}, headers: { origin: "http://localhost:3100" } })).status(), path).toBe(401);
     expect((await page.request.post(path, { data: {}, headers: { origin: "https://jahat.test" } })).status(), path).toBe(403);
   }
-  const wrong = await page.request.post("/api/profile/time-zone", { data: { timeZone: "Asia/Singapore" }, headers: { origin: "http://localhost:3100" } });
+  const wrong = await send(page.request, "/api/profile/time-zone", { timeZone: "Asia/Singapore" });
   expect(wrong.status()).toBe(422);
 });

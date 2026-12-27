@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { postAs } from "./post-as";
 
 export type ActionFailure = "busy" | "google" | "offline";
 
@@ -12,7 +13,7 @@ export const failureMessages: Record<ActionFailure, string> = {
 };
 
 /** Mengirim satu perubahan, lalu memuat ulang halaman supaya keadaan terbaru dari server yang tampil. */
-export function useAction(url: string, onDone?: () => void) {
+export function useAction(userId: string, url: string, onDone?: () => void) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [failure, setFailure] = useState<ActionFailure>();
@@ -21,13 +22,8 @@ export function useAction(url: string, onDone?: () => void) {
     setPending(true);
     setFailure(undefined);
     try {
-      const response = await fetch(url, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(body),
-        signal: AbortSignal.timeout(60_000),
-      });
-      const reply = response.status === 401 ? {} : ((await response.json()) as { error?: string });
+      const reply = await postAs<{ error?: string }>(userId, url, body);
+      if (!reply) return false;
       if (reply.error && reply.error !== "disconnected") {
         setFailure(reply.error === "busy" ? "busy" : "google");
         return false;

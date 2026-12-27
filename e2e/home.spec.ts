@@ -1,5 +1,5 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
-import { emailFor, expectHome, loginButton, readySheet } from "./helpers";
+import { emailFor, expectHome, loginButton, readySheet, send } from "./helpers";
 
 const fake = "http://127.0.0.1:54999/google";
 const header = ["id", "tanggal", "jenis", "nominal", "akun_asal", "akun_tujuan", "kategori", "metode", "jam", "kaitan", "grup", "mulai_periode", "catatan", "cek"];
@@ -148,7 +148,7 @@ test("satu HP dua akun: data tidak tercampur, dan dihapus saat keluar", async ({
   await hero(page, "Rp1.000.000");
   await expect(page.getByText("7.000.000")).toHaveCount(0);
 
-  const response = await context.request.post("/api/sheet/ledger", { headers: { origin: "http://localhost:3100" } });
+  const response = await send(context.request, "/api/sheet/ledger");
   expect(response.headers()["cache-control"]).toContain("no-store");
   expect((await response.json()).ledger.accounts[0].openingBalance).toBe(1_000_000);
 });
@@ -242,7 +242,7 @@ test("pembacaan yang masih berjalan tidak menyimpan data setelah keluar di tab l
   // Ditahan sampai tab lain selesai keluar, sementara Beranda di tab ini sudah ditinggalkan.
   let release = () => {};
   const held = new Promise<void>((resolve) => (release = resolve));
-  const reply = await context.request.post("/api/sheet/ledger", { headers: { origin: "http://localhost:3100" } });
+  const reply = await send(context.request, "/api/sheet/ledger");
   const body = await reply.json();
   await page.route("**/api/sheet/ledger", async (route) => {
     await held;

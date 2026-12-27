@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 import buttons from "@/components/button.module.css";
 import { AmountInput, DateInput } from "@/components/field";
 import { ErrorNotice } from "@/components/notice";
+import { postAs } from "@/components/post-as";
 import type { InitialBalance, InitialBalanceField } from "@/domain/initial-balance";
 import styles from "./balance-form.module.css";
 
@@ -22,7 +23,7 @@ const messages = {
 type Failure = keyof typeof messages;
 type Reply = { saved?: true; invalid?: InitialBalanceField; error?: Failure | "not-ready" | "disconnected" };
 
-export function BalanceForm({ today }: { today: string }) {
+export function BalanceForm({ userId, today }: { userId: string; today: string }) {
   const router = useRouter();
   const [balance, setBalance] = useState<InitialBalance>({ bank: 0, cash: 0, nextPayday: null });
   const [saving, setSaving] = useState(false);
@@ -34,25 +35,16 @@ export function BalanceForm({ today }: { today: string }) {
     setInvalid(undefined);
   };
 
-  async function send(): Promise<Reply | null> {
-    const response = await fetch("/api/sheet/initial-balance", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(balance),
-      signal: AbortSignal.timeout(60_000),
-    });
-    return response.status === 401 ? null : response.json();
-  }
-
   async function submit(event: FormEvent) {
     event.preventDefault();
     setSaving(true);
     setInvalid(undefined);
     setFailure(undefined);
     try {
-      const reply = await send();
-      if (reply?.saved) return router.replace("/app");
-      if (!reply || reply.error === "not-ready" || reply.error === "disconnected") return router.replace("/app");
+      const reply = await postAs<Reply>(userId, "/api/sheet/initial-balance", balance);
+      if (!reply) return;
+      if (reply.saved) return router.replace("/app");
+      if (reply.error === "not-ready" || reply.error === "disconnected") return router.replace("/app");
       setInvalid(reply.invalid);
       setFailure(reply.error);
     } catch {

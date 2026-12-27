@@ -1,5 +1,5 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
-import { connectButton, emailFor, finishSetup, login } from "./helpers";
+import { connectButton, emailFor, finishSetup, login, send } from "./helpers";
 
 type File = { name: string; appProperties: { sisain: string }; parents?: string[]; id: string; sheets: number[]; batches: number };
 const filesOf = async (request: APIRequestContext, email: string): Promise<File[]> =>
@@ -42,7 +42,7 @@ test("dua tab dan permintaan bersamaan tidak membuat file dobel", async ({ page,
   const second = await context.newPage();
   await Promise.all([
     second.goto("/app"),
-    ...Array.from({ length: 5 }, () => page.evaluate(() => fetch("/api/sheet/setup", { method: "POST" }).then(({ status }) => status))),
+    ...Array.from({ length: 5 }, () => send(page.request, "/api/sheet/setup")),
   ]);
   await ready(page);
   await expectOneSheet(request, email);
@@ -105,7 +105,7 @@ test("Sheet satu akun tidak bisa dibuka atau dibuat oleh akun lain", async ({ br
 
   await pageB.goto("/app/sheet-selesai");
   await expect(connectButton(pageB)).toBeVisible();
-  expect(await pageB.evaluate(() => fetch("/api/sheet/setup", { method: "POST" }).then((response) => response.json()))).toEqual({ error: "disconnected" });
+  expect(await (await send(pageB.request, "/api/sheet/setup")).json()).toEqual({ error: "disconnected" });
   expect(await filesOf(request, emailB)).toEqual([]);
   await expectOneSheet(request, emailA);
 

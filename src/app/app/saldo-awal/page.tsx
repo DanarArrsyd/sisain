@@ -14,7 +14,7 @@ export default async function InitialBalancePage() {
 
   return (
     <PocketScreen top={<StepTitle step={3}>Isi saldo awal</StepTitle>}>
-      <BalanceForm today={todayIn(timeZone, new Date())} />
+      <BalanceForm userId={user.id} today={todayIn(timeZone, new Date())} />
     </PocketScreen>
   );
 }

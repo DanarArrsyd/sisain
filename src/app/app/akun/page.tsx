@@ -21,7 +21,7 @@ export default async function AccountPage() {
     <PocketScreen top={<ScreenTitle back={ready ? "/app/lainnya" : undefined}>Akun Google</ScreenTitle>}>
       <AfterLoading>
         <h2 className={styles.email}>{user.email}</h2>
-        <TimeZoneRow current={timeZone} />
+        <TimeZoneRow userId={user.id} current={timeZone} />
         <div className={rowClass}>
           <RowText title="Google Drive" detail={connection?.folderId ? "Folder Sisain" : undefined} />
           <StatusPill tone={connection ? "success" : "neutral"}>{connection ? "Tersambung" : "Belum tersambung"}</StatusPill>
@@ -32,7 +32,7 @@ export default async function AccountPage() {
             <Chevron />
           </Link>
         )}
-        {connection && <DisconnectRow />}
+        {connection && <DisconnectRow userId={user.id} />}
         <LogoutRow userId={user.id} />
       </AfterLoading>
     </PocketScreen>

@@ -1,5 +1,5 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
-import { emailFor, expectHome, login, loginAs, loginButton, readySheet } from "./helpers";
+import { emailFor, expectHome, login, loginAs, loginButton, readySheet, send as sendTo } from "./helpers";
 
 const fake = "http://127.0.0.1:54999/google";
 const url = "/api/sheet/entry";
@@ -17,11 +17,7 @@ async function table(request: APIRequestContext, email: string, tab: string): Pr
 const rows = async (request: APIRequestContext, email: string) =>
   (await table(request, email, "Transaksi")).map(([, date, kind, amount, from, to, category, method]) => [date, kind, amount, from, to, category, method]);
 
-/** Mengirim seperti form milik akun yang sedang masuk. */
-async function send(request: APIRequestContext, data: unknown) {
-  const { userId } = await (await request.post("/api/sheet/ledger", { headers })).json();
-  return request.post(url, { headers: { ...headers, "x-sisain-form-owner": userId }, data });
-}
+const send = (request: APIRequestContext, data: unknown) => sendTo(request, url, data);
 
 const amount = (page: Page) => page.getByLabel("Nominal");
 const chip = (page: Page, name: string) => page.getByRole("button", { name, exact: true });

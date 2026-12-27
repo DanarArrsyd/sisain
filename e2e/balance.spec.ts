@@ -1,5 +1,5 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
-import { connectButton, emailFor, expectHome, login } from "./helpers";
+import { connectButton, emailFor, expectHome, login, send } from "./helpers";
 
 async function tablesOf(request: APIRequestContext, email: string) {
   const files = await (await request.get(`http://127.0.0.1:54999/google/files?email=${encodeURIComponent(email)}`)).json();
@@ -96,14 +96,10 @@ test("menyimpan lagi setelah jawaban Google hilang tidak membuat akun dobel", as
 test("permintaan bersamaan tidak dobel, dan saldo yang sudah ada tidak ditimpa", async ({ page, request }, info) => {
   const email = emailFor(info, "bareng");
   await openForm(page, email);
-  const post = (amount: unknown) =>
-    page.evaluate(
-      (value) =>
-        fetch("/api/sheet/initial-balance", { method: "POST", body: JSON.stringify({ bank: value, cash: 0, nextPayday: null }) }).then(
-          async (response) => ({ status: response.status, body: await response.json() }),
-        ),
-      amount,
-    );
+  const post = async (amount: unknown) => {
+    const response = await send(page.request, "/api/sheet/initial-balance", { bank: amount, cash: 0, nextPayday: null });
+    return { status: response.status(), body: await response.json() };
+  };
   const replies = await Promise.all(Array.from({ length: 5 }, () => post(3_000_000)));
   expect(replies.some(({ status }) => status === 200)).toBe(true);
   expect((await tablesOf(request, email)).Akun).toHaveLength(3);
