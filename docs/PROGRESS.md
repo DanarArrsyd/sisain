@@ -3,7 +3,7 @@
 Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 
 **Tahap aktif:** 2. Input harian. Rencana disetujui 2026-12-27.
-**Langkah berikutnya:** lihat ikon memuat di iPhone 13, merge PR 2a, lalu mulai 2b. Ringkasan serah terima ada di `docs/HANDOFF.md`.
+**Langkah berikutnya:** tulis rencana 2b dan minta persetujuan pemilik. Ringkasan serah terima ada di `docs/HANDOFF.md`.
 **Terhambat oleh:** tidak ada. Pada 2026-12-27 pemilik menetapkan akun Google dari tahap 1 sebagai akun test, dan akun itu tidak akan dipakai untuk transaksi asli.
 
 ## Tahap
@@ -21,7 +21,7 @@ Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 
 | Potongan | Isi | Status |
 | --- | --- | --- |
-| 2a | Beranda dari Sheet, navigasi, baris bermasalah, Lainnya | Kode selesai di PR 6 yang belum di-merge. Sudah diuji pemilik dengan Google asli. Ikon memuat sudah di-deploy, belum dilihat di iPhone 13 |
+| 2a | Beranda dari Sheet, navigasi, baris bermasalah, Lainnya | Selesai. Diuji pemilik dengan Google asli dan di iPhone 13. Isolasi dua akun baru terbukti dengan Google tiruan |
 | 2b | Catat belanja dan tarik tunai | Belum mulai |
 | 2c | Offline untuk belanja dan tarik tunai | Belum mulai |
 | 2d | Uang masuk, pindah, tambah akun, cocokkan saldo | Belum mulai |
@@ -74,8 +74,8 @@ Terbaru di atas. Simpan 10 catatan terakhir, sisanya hapus karena riwayat ada di
 ### 2026-12-27, Claude Code (uji 2a dengan Google asli dan ikon memuat)
 Selesai: 2a di-deploy ke `sisain-dev` dari commit `5c93743` dan diuji pemilik. Atas permintaan pemilik, ditambah ikon Sisain yang terisi dari kosong sampai penuh warna saat pindah halaman dan mengambil data.
 Bukti: pemilik menyatakan semua langkah uji sesuai: saldo, pengisian ID, baris salah ditandai, sortir, hapus, dan iPhone 13. Log mencatat lima pembacaan Sheet dari pemilik, semuanya berstatus 200. Untuk ikon memuat: typecheck, lint, dan `npm test` (62 test) lulus, `npm run test:e2e` lulus 96 dari 96 di WebKit dengan Google tiruan, dan screenshot di 390 dan 360 sudah dilihat.
-Belum selesai: ikon memuat sudah di-deploy dari commit `99ce0b2`, tetapi belum dilihat di iPhone 13. Agent tidak melihat isi Sheet asli maupun screenshot iPhone dari uji 2a. Isolasi dua akun di 2a baru terbukti dengan Google tiruan.
-Susulan: atas masukan pemilik, ikon sekarang selalu terisi penuh sebelum isi halaman naik dari bawah. `npm run test:e2e` lulus 108 dari 108, termasuk pencatatan isian ikon per frame. Saldo besar di Beranda juga tidak lagi menyentuh tepi kanan di layar sempit. Sudah di-deploy dari commit `8fd5ba5`, belum dilihat di iPhone 13.
+Belum selesai: agent tidak melihat isi Sheet asli maupun screenshot iPhone dari uji 2a. Isolasi dua akun di 2a baru terbukti dengan Google tiruan.
+Susulan: atas masukan pemilik, ikon sekarang selalu terisi penuh sebelum isi halaman naik dari bawah. `npm run test:e2e` lulus 108 dari 108, termasuk pencatatan isian ikon per frame. Saldo besar di Beranda juga tidak lagi menyentuh tepi kanan di layar sempit. Sudah di-deploy dari commit `8fd5ba5`, dan pemilik menyatakan hasilnya pas di iPhone 13.
 Perlu diketahui sesi berikutnya: isi halaman dibungkus `AfterLoading`, supaya menunggu ikon penuh. Setiap halaman baru di `src/app/app/` perlu `loading.tsx` dengan judul yang sama. Tanpa itu, yang tampil adalah layar memuat umum. Karena halamannya sekarang dikirim bertahap, halaman tanpa sesi bisa dialihkan dengan status 200 atau 307. API tetap menjawab 401.
 
 ### 2026-12-27, Claude Code (kode 2a)

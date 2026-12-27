@@ -6,16 +6,14 @@ Tahap 2, input harian. Rencananya disetujui pemilik dan dipecah menjadi 2a sampa
 
 ## Done
 - Tahap 1 selesai, PR 1 sampai 5 sudah di-merge ke `main`.
-- Kode 2a di branch `feat/2a-beranda`, PR 6, terbuka dan belum di-merge. 62 test unit dan 108 test alur lulus dengan Google tiruan.
+- 2a selesai dan masuk ke `main` lewat PR 6, termasuk ikon memuat. 62 test unit dan 108 test alur lulus dengan Google tiruan. Pemilik sudah menguji dengan Google asli dan iPhone 13.
 
 ## In progress
-- 2a dan ikon memuat sudah di-deploy ke `sisain-dev` dari commit `8fd5ba5`. Pemilik menyatakan uji 2a dengan Google asli sesuai semua.
-- Transisi ikon memuat ke isi halaman lulus test, tetapi belum dilihat pemilik di iPhone 13.
+- Tidak ada. 2b belum dimulai.
 
 ## Next step
-1. Pemilik melihat transisi ikon memuat di iPhone 13.
-2. Merge PR 6 hanya kalau pemilik menyetujui.
-3. Mulai 2b, catat belanja dan tarik tunai, di branch baru dari `main`.
+1. Tulis rencana singkat 2b, catat belanja dan tarik tunai, lalu tunggu persetujuan pemilik.
+2. Kerjakan 2b di branch baru dari `main`.
 
 ## Decisions
 - Keputusan tahap 1 dan 2 ada di `docs/PROGRESS.md`, aturan uangnya di `docs/RULES.md`.
@@ -25,7 +23,7 @@ Tahap 2, input harian. Rencananya disetujui pemilik dan dipecah menjadi 2a sampa
 
 ## Open issues / risks
 - Akun test itu juga akun Google sehari-hari pemilik. Hanya sentuh folder dan Sheet yang dibuat Sisain, jangan file lain di Drive-nya.
-- `sisain-dev.vercel.app` menjalankan 2a dari branch, sedangkan `main` masih di tahap 1.
+- `sisain-dev.vercel.app` menjalankan 2a dari commit `8fd5ba5`. Kode app-nya sama dengan `main`.
 - Izin Google habis tiap 7 hari selama OAuth berstatus Testing, jadi akun test perlu dihubungkan ulang.
 - Sheet yang dibuat sebelum 2a belum punya kategori "Biaya admin" dan "Bonus", padahal 2b membutuhkannya.
 - Pembatasan jumlah permintaan belum ada. Wajib sebelum tahap 6.
