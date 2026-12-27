@@ -1,16 +1,13 @@
-import { expect, test, type BrowserContext, type Page } from "@playwright/test";
-
-const loginAs = (context: BrowserContext, email: string) =>
-  context.addCookies([{ name: "login", value: encodeURIComponent(email), domain: "127.0.0.1", path: "/" }]);
-
-const loginButton = (page: Page) => page.getByRole("button", { name: "Lanjutkan dengan Google" });
+import { expect, test } from "@playwright/test";
+import { loginAs, loginButton } from "./helpers";
 
 test("masuk, tetap masuk setelah dimuat ulang, lalu keluar", async ({ page, context }) => {
   await loginAs(context, "a@example.test");
   await page.goto("/app");
   await loginButton(page).click();
+  await expect(page.getByRole("heading", { name: "Hubungkan Google Drive" })).toBeVisible();
+  await page.getByRole("link", { name: "Nanti saja" }).click();
   await expect(page.getByRole("heading", { name: "a@example.test" })).toBeVisible();
-  await expect(page).toHaveURL("/app");
 
   await page.reload();
   await expect(page.getByRole("heading", { name: "a@example.test" })).toBeVisible();
@@ -29,6 +26,7 @@ test("dua akun hanya melihat akunnya sendiri", async ({ browser }) => {
   for (const page of [pageA, pageB]) {
     await page.goto("/app");
     await loginButton(page).click();
+    await page.getByRole("link", { name: "Nanti saja" }).click();
     await expect(page.getByRole("heading", { name: "@example.test" })).toBeVisible();
   }
   await pageA.reload();
@@ -36,7 +34,7 @@ test("dua akun hanya melihat akunnya sendiri", async ({ browser }) => {
   await expect(pageA.getByText("b@example.test")).toHaveCount(0);
   await expect(pageB.getByText("a@example.test")).toHaveCount(0);
 
-  const response = await a.request.get("/app");
+  const response = await a.request.get("/app/akun");
   expect(response.headers()["cache-control"]).toContain("no-store");
   for (const cookie of (await a.cookies()).filter(({ name }) => name.startsWith("sb-"))) {
     expect(cookie.httpOnly, cookie.name).toBe(true);
@@ -61,7 +59,7 @@ test("sesi palsu ditolak dan POST dari situs lain ditolak", async ({ page, conte
   await page.goto("/app");
   await expect(loginButton(page)).toBeVisible();
 
-  for (const path of ["/auth/google", "/auth/logout"]) {
+  for (const path of ["/auth/google", "/auth/logout", "/api/google/connect"]) {
     const response = await request.post(path, { headers: { origin: "https://jahat.test" }, maxRedirects: 0 });
     expect(response.status(), path).toBe(403);
   }
