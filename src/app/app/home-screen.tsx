@@ -9,12 +9,14 @@ import { RowText, rowClass } from "@/components/list-row";
 import { useFillHold } from "@/components/fill-clock";
 import { AfterLoading, Loading, LoadingEnd } from "@/components/loading";
 import { LoadingIcon } from "@/components/loading-icon";
+import { openNumberKeyboard } from "@/components/keyboard";
 import { MoneyText } from "@/components/money-text";
 import { ErrorNotice, warningClass } from "@/components/notice";
 import { PocketScreen } from "@/components/pocket-screen";
 import { SiSisa } from "@/components/si-sisa";
 import { TransactionRow } from "@/components/transaction-row";
 import { accountLabel, listAccounts } from "@/domain/account-label";
+import { canWithdraw } from "@/domain/entry-choices";
 import { timeIn, todayIn } from "@/domain/date";
 import { availableMoney, balances, isLiquid, newestFirst, spentOn, type Ledger } from "@/domain/ledger";
 import type { LedgerSnapshot } from "@/domain/ledger-reply";
@@ -37,11 +39,18 @@ export function HomeScreen({ userId, timeZone, fileName }: { userId: string; tim
   const router = useRouter();
   const { snapshot, gate, reading, failed, reload } = useLedger(userId);
   const gateState = gate?.state;
+  const savedZone = snapshot?.timeZone;
 
   useEffect(() => {
     if (gateState === "empty") router.replace("/app/sheet-selesai");
     else if (gateState === "disconnected" || gateState === "signed-out" || gateState === "not-ready") router.refresh();
   }, [gateState, router]);
+
+  // Zona waktu bisa baru saja diganti di Akun Google, sedangkan form memakai yang tersimpan.
+  useEffect(() => {
+    if (savedZone && savedZone !== timeZone) reload();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [savedZone, timeZone]);
 
   if (gate?.state === "trashed") return <TrashedScreen fileName={gate.fileName ?? fileName} onDone={reload} />;
   if (gate?.state === "missing") return <MissingScreen fileName={gate.fileName ?? fileName} onDone={reload} />;
@@ -158,6 +167,11 @@ function Overview({ snapshot, timeZone, reading, failed, reload }: OverviewProps
         {ledger.issues.length > 0 && (
           <Link className={`${warningClass} ${styles.issues}`} href="/app/perlu-dicek">
             {ledger.issues.length} baris di Sheet perlu dicek dan belum dihitung.
+          </Link>
+        )}
+        {canWithdraw(ledger.accounts) && (
+          <Link className={`${buttons.soft} ${styles.action}`} href="/app/tarik-tunai" onClick={openNumberKeyboard}>
+            Tarik tunai
           </Link>
         )}
         <ul className={styles.accounts}>

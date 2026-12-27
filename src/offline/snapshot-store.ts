@@ -24,7 +24,11 @@ async function withStore<T>(mode: IDBTransactionMode, run: (store: IDBObjectStor
 
 /** Data tersimpan hanya mempercepat tampilan, jadi kegagalannya tidak boleh menghentikan app. */
 export const loadSnapshot = (userId: string): Promise<LedgerSnapshot | undefined> =>
-  withStore<LedgerSnapshot | undefined>("readonly", (store) => store.get(userId)).catch(() => undefined);
+  withStore<LedgerSnapshot | undefined>("readonly", (store) => store.get(userId)).then(
+    // Data dari versi app sebelum zona waktu ikut disimpan dibaca ulang dari Sheet.
+    (saved) => (saved?.timeZone ? saved : undefined),
+    () => undefined,
+  );
 export const saveSnapshot = (userId: string, snapshot: LedgerSnapshot): Promise<void> =>
   withStore("readwrite", (store) => store.put(snapshot, userId)).then(() => {}, () => {});
 /** Dipakai saat tidak ada sesi, jadi data semua akun di HP ini dibersihkan. */

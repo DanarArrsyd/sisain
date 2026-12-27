@@ -52,8 +52,8 @@ export function spentOn(transactions: readonly Transaction[], date: string, cate
     .reduce((sum, { amount }) => sum + amount, 0);
 }
 
-/** Baris tanpa jam ada di paling bawah harinya. */
+/** Baris tanpa jam ada di paling bawah harinya. Di menit yang sama, baris yang lebih bawah di Sheet dianggap lebih baru. */
 export function newestFirst(transactions: readonly Transaction[]): Transaction[] {
   const key = ({ date, time }: Transaction) => `${date} ${time ?? ""}`;
-  return [...transactions].sort((a, b) => (key(a) < key(b) ? 1 : key(a) > key(b) ? -1 : 0));
+  return [...transactions].reverse().sort((a, b) => (key(a) < key(b) ? 1 : key(a) > key(b) ? -1 : 0));
 }

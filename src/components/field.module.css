@@ -51,3 +51,27 @@
   line-height: 20px;
   font-weight: 700;
 }
+
+.select {
+  position: relative;
+  display: block;
+}
+
+.select .input {
+  padding-right: 44px;
+}
+
+.select svg {
+  position: absolute;
+  right: 14px;
+  bottom: 16px;
+  fill: none;
+  stroke: var(--ink);
+  pointer-events: none;
+}
+
+.input::placeholder {
+  color: var(--ink-muted);
+  font-weight: 500;
+  opacity: 1;
+}

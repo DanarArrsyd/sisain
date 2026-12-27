@@ -1,0 +1,42 @@
+.label {
+  margin: 22px 0 10px;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Garisnya digambar di dalam, supaya ukuran tombol tidak berubah saat dipilih. */
+.chip {
+  max-width: 100%;
+  min-height: var(--chip-height);
+  padding: 8px 18px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line-control);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.chip[aria-pressed="true"] {
+  background: var(--lime);
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.error {
+  margin-top: 8px;
+  color: var(--danger);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 700;
+}

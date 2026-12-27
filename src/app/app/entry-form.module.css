@@ -1,0 +1,111 @@
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+}
+
+.title {
+  font-size: 22px;
+  line-height: 30px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.cancel {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--danger);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.cancel:focus-visible {
+  outline-color: var(--on-primary);
+}
+
+.roomy {
+  padding-bottom: 12px;
+}
+
+.problem {
+  margin-top: 14px;
+  color: var(--danger);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 700;
+}
+
+.spacer {
+  flex: 1;
+  min-height: 12px;
+}
+
+/* Tetap terlihat di atas keyboard. Tingginya diisi oleh useKeyboardInset. */
+.footer {
+  position: sticky;
+  bottom: var(--keyboard, 0px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 -20px calc(-1 * max(34px, env(safe-area-inset-bottom)));
+  padding: 10px 20px max(34px, env(safe-area-inset-bottom));
+  background: var(--surface);
+}
+
+.more {
+  align-self: flex-start;
+  min-height: 44px;
+  margin-top: 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--primary);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 700;
+}
+
+.field {
+  margin-top: 14px;
+}
+
+.heading {
+  margin: 20px 0 8px;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.balances {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.balance {
+  min-height: 44px;
+}
+
+.info {
+  margin-top: 14px;
+}
+
+/* Tanda minus tidak boleh terpisah baris dari angkanya. */
+.figure {
+  white-space: nowrap;
+}
+
+/* Input yang aktif tidak boleh berhenti di balik tombol simpan. */
+.field input,
+.field select {
+  scroll-margin-bottom: 170px;
+}

@@ -31,7 +31,7 @@ export async function readySheet(page: Page, email: string, bank = "3000000") {
   await page.getByRole("link", { name: "Isi saldo awal" }).click({ timeout: 15_000 });
   await page.getByLabel("M-Banking").fill(bank);
   await page.getByRole("button", { name: "Simpan dan mulai" }).click();
-  await expect(page.getByRole("list").first().getByText("M-Banking")).toBeVisible();
+  await expect(page.getByRole("list").first().getByText("M-Banking")).toBeVisible({ timeout: 15_000 });
 }
 
 export async function finishSetup(page: Page) {

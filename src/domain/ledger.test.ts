@@ -50,4 +50,6 @@ test("terbaru di atas, dan yang tanpa jam di paling bawah harinya", () => {
   const at = (id: string, date: string, time: string | null) => expense(1, "Cash", "Makan", { id, date, time });
   const sorted = newestFirst([at("a", "2026-12-27", null), at("b", "2026-12-26", "23:00"), at("c", "2026-12-27", "08:10"), at("d", "2026-12-27", "17:35")]);
   assert.deepEqual(sorted.map(({ id }) => id), ["d", "c", "a", "b"]);
+  const sameMinute = newestFirst([at("lama", "2026-12-27", "12:00"), at("baru", "2026-12-27", "12:00")]);
+  assert.deepEqual(sameMinute.map(({ id }) => id), ["baru", "lama"]);
 });

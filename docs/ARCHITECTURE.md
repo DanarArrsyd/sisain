@@ -54,6 +54,7 @@ Ini aturan terpenting di dokumen ini.
 - Semua akses Sheet lewat satu fungsi di `src/server/google/` yang mengambil koneksi berdasarkan sesi. Tidak ada jalan lain.
 - Cache di server memakai kunci yang memuat ID pengguna. Jawaban API pribadi memakai `Cache-Control: private, no-store`.
 - IndexedDB di HP dipisah per ID pengguna, karena satu HP bisa dipakai dua akun. Jawaban server, termasuk yang gagal, menyebut ID pemiliknya, dan app membuang jawaban yang bukan milik akun di layar.
+- Penyimpanan catatan menyebut pemilik form lewat header. Server menolak sebelum menulis kalau pemiliknya bukan pengguna sesi, supaya form di tab lama tidak menulis ke Sheet akun yang baru masuk. Nilai ini hanya syarat tambahan, dan akses tetap ditentukan sesi.
 - Data di HP dihapus saat keluar dan setiap kali layar masuk tampil, karena sesi bisa habis tanpa tombol Keluar. Tab lain ikut diberi tahu di layar mana pun, dan pembacaan yang masih berjalan tidak boleh menyimpan data lagi.
 - Setiap route pribadi punya test: pengguna A tidak bisa membaca atau mengubah milik pengguna B.
 - Tidak ada halaman admin yang menampilkan keuangan pengguna.
@@ -146,6 +147,9 @@ Saat membaca Sheet, server:
 - Kalau jawaban Google tidak jelas, misalnya timeout, baca ulang ID sebelum mencoba lagi.
 - Sebelum mengubah atau menghapus, cari ulang barisnya berdasarkan ID dan bandingkan hash isinya dengan yang terakhir dilihat pengguna.
 - Sheets API tidak bisa mengunci edit manual yang terjadi pada detik yang sama. Setelah mengubah baris, baca kembali ID-nya dan laporkan kalau tidak cocok.
+- ID catatan dibuat sekali di HP dan dipakai lagi saat kiriman diulang. Baris biaya memakai ID yang sama ditambah `-biaya`.
+- Jawaban penyimpanan memuat catatan terbaru, jadi HP tidak membaca Sheet sekali lagi. Pembacaan yang dimulai sebelum penyimpanan selesai diulang, supaya catatan baru tidak hilang dari layar.
+- Kategori "Biaya admin" ditambahkan bersama biaya pertama kalau Sheet belum memilikinya.
 - Teks pengguna ditulis sebagai nilai mentah, supaya isi yang diawali `=` tidak menjadi rumus.
 
 ### Kuota

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import styles from "./pocket-screen.module.css";
 
-type Props = { top: ReactNode; children: ReactNode; variant?: "short" | "home" | "medium" | "tall"; nav?: ReactNode };
+type Props = { top: ReactNode; children: ReactNode; variant?: "short" | "home" | "medium" | "tall" | "fill"; nav?: ReactNode };
 
 /** Kerangka semua layar: bagian atas biru dan saku putih dengan satu garis jahitan. */
 export function PocketScreen({ top, children, variant = "short", nav }: Props) {
