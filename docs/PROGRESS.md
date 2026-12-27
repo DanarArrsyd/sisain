@@ -3,14 +3,14 @@
 Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 
 **Tahap aktif:** 1. Akun dan Sheet otomatis.
-**Langkah berikutnya:** pemilik me-review dan merge PR 1b, lalu mulai 1c (folder dan Sheet otomatis).
-**Terhambat oleh:** tidak ada.
+**Langkah berikutnya:** jalankan migrasi `sheet_setup`, lalu uji 1c lewat app di komputer dan iPhone 13.
+**Terhambat oleh:** izin migrasi dari pemilik.
 
 ## Tahap
 
 | Tahap | Status | Bukti |
 | --- | --- | --- |
-| 1. Akun dan Sheet otomatis | Berjalan, 1a selesai, 1b selesai dan menunggu review | Lihat catatan sesi |
+| 1. Akun dan Sheet otomatis | Berjalan, 1a selesai, 1a dan 1b selesai, 1c menunggu migrasi | Lihat catatan sesi |
 | 2. Input harian | Belum mulai | |
 | 3. Kewajiban dan periode | Belum mulai | |
 | 4. Rencana pribadi dan Dashboard | Belum mulai | |
@@ -23,7 +23,7 @@ Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 | --- | --- | --- |
 | 1a | Login Google, sesi, manifest | Selesai. Login asli lulus di komputer dan iPhone 13 |
 | 1b | Hubungkan Google Drive | Selesai. Terbukti dengan Google asli di komputer dan iPhone 13 |
-| 1c | Folder dan Sheet otomatis | Belum mulai |
+| 1c | Folder dan Sheet otomatis | Kode selesai, template terbukti di Google Sheets asli. Alur lewat app belum diuji |
 | 1d | Saldo awal | Belum mulai |
 | 1e | Pemulihan dan Akun Google | Belum mulai |
 
@@ -39,6 +39,12 @@ Keputusan yang disetujui bersama rencana:
 ## Catatan sesi
 
 Terbaru di atas. Simpan 10 catatan terakhir, sisanya hapus karena riwayat ada di Git.
+
+### 2026-12-27, Claude Code (kode 1c)
+Selesai: template Sheet dari kode (9 tab data dan Dashboard), pembuatan bertahap yang bisa dilanjutkan, kunci per pengguna, layar progres, gagal, dan selesai.
+Bukti: typecheck, lint, dan `npm test` (17 test) lulus. `npm run test:e2e` lulus 36 dari 36 di WebKit dengan Google tiruan, termasuk lima permintaan bersamaan, jawaban yang hilang setelah file jadi, izin dicabut, dan isolasi dua akun. Test yang rawan balapan diulang sampai 36 kali tanpa gagal. Template juga dijalankan langsung ke Google Sheets asli di akun test: semua tab, dropdown, dan validasi diterima. File ujinya sudah dihapus.
+Belum selesai: migrasi `sheet_setup` belum dijalankan, jadi alur lewat app dengan Google asli belum diuji. Branch ini tidak bisa dipakai dengan database development sebelum migrasi itu jalan.
+Perlu diketahui sesi berikutnya: Google menolak dropdown yang merujuk tab yang belum dibuat, jadi semua tab dibuat lebih dulu dalam batch. Rumus validasi ditulis tanpa pemisah argumen karena pemisahnya mengikuti locale. Kolom item di tab Rencana dan kolom tab Rencana Bersama belum ada, karena baru ditentukan di tahap 4 dan 5. Tombol "Akun Google" di layar Sheet sudah jadi hanya sementara sampai "Isi saldo awal" ada di 1d.
 
 ### 2026-12-27, Claude Code (deploy 1b)
 Selesai: 1b di-deploy ke `https://sisain-dev.vercel.app` dengan rahasia dan callback Google terpasang. Koneksi Drive dari uji sebelumnya dihapus dari database development.
