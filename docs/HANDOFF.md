@@ -9,12 +9,12 @@ Tahap 2, input harian. Rencananya disetujui pemilik dan dipecah menjadi 2a sampa
 - 2a selesai dan masuk ke `main` lewat PR 6, termasuk ikon memuat. 62 test unit dan 108 test alur lulus dengan Google tiruan. Pemilik sudah menguji dengan Google asli dan iPhone 13.
 
 ## In progress
-- Kode 2b selesai di branch `feat/2b-catat`. 77 test unit dan 136 test alur lulus dengan Google tiruan. Belum di-deploy. Cek `git status`, karena bisa jadi belum di-commit.
+- 2b ada di PR 7 dan sudah di-deploy ke `sisain-dev` dari commit `f0d660f`. Belum diuji dengan Google asli dan belum di-merge.
 
 ## Next step
-1. Minta izin, lalu commit, push, buka PR, dan deploy 2b ke `sisain-dev`.
-2. Pemilik mencatat belanja Cash dan QRIS, lalu tarik tunai dengan biaya admin, dari iPhone 13. Cek juga keyboard dan isi Sheet.
-3. Catat bukti. Merge hanya kalau pemilik menyetujui, lalu tulis rencana 2c.
+1. Pemilik mencatat belanja Cash dan QRIS, lalu tarik tunai dengan biaya admin, dari iPhone 13. Cek juga keyboard dan isi Sheet.
+2. Catat bukti di PR 7 dan `docs/PROGRESS.md`. Merge hanya kalau pemilik menyetujui.
+3. Tulis rencana 2c, lalu tunggu persetujuan.
 
 ## Decisions
 - Keputusan tahap 1 dan 2 ada di `docs/PROGRESS.md`, aturan uangnya di `docs/RULES.md`.
@@ -24,7 +24,8 @@ Tahap 2, input harian. Rencananya disetujui pemilik dan dipecah menjadi 2a sampa
 
 ## Open issues / risks
 - Akun test itu juga akun Google sehari-hari pemilik. Hanya sentuh folder dan Sheet yang dibuat Sisain, jangan file lain di Drive-nya.
-- `sisain-dev.vercel.app` menjalankan 2a dari commit `8fd5ba5`. Kode app-nya sama dengan `main`, belum memuat 2b.
+- `sisain-dev.vercel.app` menjalankan 2b dari branch, sedangkan `main` masih di 2a.
+- Route saldo awal, zona waktu, dan pemulihan belum memeriksa pemilik form seperti `/api/sheet/entry`. Form di tab lama masih bisa mengenai akun yang baru masuk.
 - Izin Google habis tiap 7 hari selama OAuth berstatus Testing, jadi akun test perlu dihubungkan ulang.
 - Sheet yang dibuat sebelum 2a belum punya kategori "Biaya admin" dan "Bonus". "Biaya admin" ditambahkan app saat biaya pertama dicatat, dan "Bonus" menyusul di 2d dengan cara yang sama.
 - Pembatasan jumlah permintaan belum ada. Wajib sebelum tahap 6.

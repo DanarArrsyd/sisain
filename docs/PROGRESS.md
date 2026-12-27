@@ -3,7 +3,7 @@
 Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 
 **Tahap aktif:** 2. Input harian. Rencana disetujui 2026-12-27.
-**Langkah berikutnya:** deploy 2b setelah disetujui, lalu uji dengan Google asli dan iPhone 13. Ringkasan serah terima ada di `docs/HANDOFF.md`.
+**Langkah berikutnya:** uji 2b di `sisain-dev` dengan Google asli dan iPhone 13. Ringkasan serah terima ada di `docs/HANDOFF.md`.
 **Terhambat oleh:** tidak ada. Pada 2026-12-27 pemilik menetapkan akun Google dari tahap 1 sebagai akun test, dan akun itu tidak akan dipakai untuk transaksi asli.
 
 ## Tahap
@@ -22,7 +22,7 @@ Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 | Potongan | Isi | Status |
 | --- | --- | --- |
 | 2a | Beranda dari Sheet, navigasi, baris bermasalah, Lainnya | Selesai. Diuji pemilik dengan Google asli dan di iPhone 13. Isolasi dua akun baru terbukti dengan Google tiruan |
-| 2b | Catat belanja dan tarik tunai | Kode selesai di branch `feat/2b-catat`. Belum di-deploy dan belum diuji dengan Google asli |
+| 2b | Catat belanja dan tarik tunai | Kode selesai di PR 7 yang belum di-merge. Sudah di-deploy ke `sisain-dev`, belum diuji dengan Google asli |
 | 2c | Offline untuk belanja dan tarik tunai | Belum mulai |
 | 2d | Uang masuk, pindah, tambah akun, cocokkan saldo | Belum mulai |
 | 2e | Riwayat dan filter | Belum mulai |
@@ -75,8 +75,9 @@ Terbaru di atas. Simpan 10 catatan terakhir, sisanya hapus karena riwayat ada di
 
 ### 2026-12-27, Claude Code (kode 2b)
 Selesai: koin Catat, form belanja, form tarik tunai dengan biaya admin, layar Tercatat, dan penulisan ke tab Transaksi lewat `/api/sheet/entry`.
-Bukti: typecheck, lint, dan `npm test` (77 test) lulus. `npm run test:e2e` lulus 136 dari 136 di WebKit dengan Google tiruan. Mencakup angka uji baris 1 sampai 3 lewat app, lima kiriman bersamaan, jawaban Google yang hilang, gagal lalu disimpan lagi, dan isolasi dua akun. Screenshot 390 dan 360 dibandingkan dengan gambar acuan. `npm audit` tanpa temuan.
-Belum selesai: belum di-deploy. Keyboard yang terbuka otomatis, tombol simpan di atas keyboard, dan pemilih tanggal hanya bisa dibuktikan di iPhone 13. Penulisan ke tab Transaksi dan Kategori belum diuji dengan Google asli.
+Bukti: typecheck, lint, dan `npm test` (77 test) lulus. `npm run test:e2e` lulus di WebKit dengan Google tiruan. Mencakup angka uji baris 1 sampai 3 lewat app, lima kiriman bersamaan, jawaban Google yang hilang, gagal lalu disimpan lagi, dan isolasi dua akun. Screenshot 390 dan 360 dibandingkan dengan gambar acuan. `npm audit` tanpa temuan.
+Perbaikan: review keamanan menemukan form di tab lama bisa menulis ke Sheet akun yang baru masuk. Sudah direproduksi dengan test, lalu ditutup dan di-deploy dari commit `f0d660f`. Dari 138 test alur, 137 lulus dalam satu putaran. Satu test "Google lambat" melewati batas waktu saat komputer sibuk, lalu lulus 16 dari 16 saat diulang, dan batas waktunya dilonggarkan.
+Belum selesai: route saldo awal, zona waktu, dan pemulihan belum memeriksa pemilik form seperti ini. Keyboard yang terbuka otomatis, tombol simpan di atas keyboard, dan pemilih tanggal hanya bisa dibuktikan di iPhone 13. Penulisan ke tab Transaksi dan Kategori belum diuji dengan Google asli.
 Beda dari gambar: pemilih tanggal memakai tulisan bawaan HP, kategori belum terpilih saat form dibuka, dan Tarik tunai selebar layar sampai Uang masuk ada di 2d.
 Perlu diketahui sesi berikutnya: isian diperiksa `checkEntry` di HP dan di server, jadi jenis catatan baru ditambahkan di sana. Form memakai data di memori lewat `useSavedLedger`, jadi membuka `/app/catat` langsung akan kembali ke Beranda. Antrean 2c bisa memakai ulang `Entry` beserta ID-nya.
 
