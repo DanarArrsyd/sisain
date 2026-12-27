@@ -3,14 +3,14 @@
 Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 
 **Tahap aktif:** 1. Akun dan Sheet otomatis.
-**Langkah berikutnya:** pemilik me-review dan merge PR 1a, lalu mulai 1b (hubungkan Google Drive).
-**Terhambat oleh:** tidak ada.
+**Langkah berikutnya:** jalankan migrasi `google_connections`, lalu uji 1b dengan Google asli di komputer dan iPhone 13.
+**Terhambat oleh:** izin migrasi dan tiga rahasia di `.env.local` dan Vercel dari pemilik.
 
 ## Tahap
 
 | Tahap | Status | Bukti |
 | --- | --- | --- |
-| 1. Akun dan Sheet otomatis | Berjalan, 1a selesai dan menunggu review | Lihat catatan sesi |
+| 1. Akun dan Sheet otomatis | Berjalan, 1a selesai, 1b menunggu uji dengan Google asli | Lihat catatan sesi |
 | 2. Input harian | Belum mulai | |
 | 3. Kewajiban dan periode | Belum mulai | |
 | 4. Rencana pribadi dan Dashboard | Belum mulai | |
@@ -22,7 +22,7 @@ Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 | Potongan | Isi | Status |
 | --- | --- | --- |
 | 1a | Login Google, sesi, manifest | Selesai. Login asli lulus di komputer dan iPhone 13 |
-| 1b | Hubungkan Google Drive | Belum mulai |
+| 1b | Hubungkan Google Drive | Kode selesai, belum diuji dengan Google asli |
 | 1c | Folder dan Sheet otomatis | Belum mulai |
 | 1d | Saldo awal | Belum mulai |
 | 1e | Pemulihan dan Akun Google | Belum mulai |
@@ -39,6 +39,12 @@ Keputusan yang disetujui bersama rencana:
 ## Catatan sesi
 
 Terbaru di atas. Simpan 10 catatan terakhir, sisanya hapus karena riwayat ada di Git.
+
+### 2026-12-27, Claude Code (kode 1b)
+Selesai: layar Hubungkan Google Drive, OAuth server dengan state dan PKCE, refresh token terenkripsi AES-256-GCM yang terikat ke ID pengguna, pemeriksaan akun Google harus sama dengan akun login, dan status koneksi di Akun Google.
+Bukti: typecheck, lint, dan `npm test` (8 test) lulus. `npm run test:e2e` lulus 22 dari 22 di WebKit memakai Supabase dan Google tiruan, termasuk batal, akun berbeda, izin tidak dicentang, state palsu, dan isolasi dua akun. Tidak ada rahasia di bundle browser.
+Belum selesai: migrasi `google_connections` dan test RLS-nya belum dijalankan. Uji dengan Google asli belum dilakukan.
+Perlu diketahui sesi berikutnya: dokumentasi Google untuk client tipe Web tidak menyebut PKCE, jadi dukungannya perlu dibuktikan saat uji asli. Setelah tersambung, `/app` sementara menuju `/app/akun` sampai 1c. Koneksi berstatus `disconnected` sementara menampilkan layar Hubungkan, layar Google terputus dibuat di 1e. `TEST_GOOGLE_URL` hanya untuk test dan diabaikan di Vercel. Pembatasan permintaan belum ada.
 
 ### 2026-12-27, Claude Code (uji iPhone 13)
 Selesai: deploy development di `https://sisain-dev.vercel.app` dan uji login di iPhone 13.
