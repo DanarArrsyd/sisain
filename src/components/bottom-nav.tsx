@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import styles from "./bottom-nav.module.css";
 
 function Icon({ active, children, face }: { active: boolean; children: ReactNode; face?: ReactNode }) {
@@ -16,9 +16,16 @@ function Icon({ active, children, face }: { active: boolean; children: ReactNode
 
 const corners = [[4, 4], [13.5, 4], [4, 13.5], [13.5, 13.5]] as const;
 
+let shown = false;
+/** Penanda bahwa pengguna sudah punya akses ke menu. Di server dan saat app baru dibuka selalu false. */
+export const navWasShown = () => shown;
+
 /** Menu bertambah mengikuti potongan yang sudah jadi. */
 export function BottomNav() {
   const path = usePathname();
+  useEffect(() => {
+    shown = true;
+  }, []);
   const items = [
     { href: "/app", label: "Beranda", icon: <path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v6a7 7 0 0 1-7 7h-2a7 7 0 0 1-7-7z" />, face: <path d="M8 10h2.5M13.5 10H16" /> },
     { href: "/app/lainnya", label: "Lainnya", icon: corners.map(([x, y]) => <rect key={`${x}-${y}`} x={x} y={y} width="6.5" height="6.5" rx="2" />) },

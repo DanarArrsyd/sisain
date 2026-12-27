@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import buttons from "@/components/button.module.css";
 import { Chevron, RowText, rowClass } from "@/components/list-row";
+import { Loading } from "@/components/loading";
+import { LoadingIcon } from "@/components/loading-icon";
 import { ErrorNotice } from "@/components/notice";
 import { PocketScreen } from "@/components/pocket-screen";
 import { ScreenTitle } from "@/components/screen-title";
@@ -23,13 +25,14 @@ export function IssuesScreen({ userId, sheetIds, mainTab }: { userId: string; sh
 
   return (
     <PocketScreen top={<ScreenTitle back="/app">Perlu dicek</ScreenTitle>}>
-      <p className={styles.intro} aria-live="polite">
-        {!snapshot
-          ? "Membaca Google Sheet"
-          : issues.length
+      {!snapshot && reading && <Loading>Membaca Google Sheet</Loading>}
+      {snapshot && (
+        <p className={styles.intro} aria-live="polite">
+          {issues.length
             ? `${issues.length} baris di Sheet belum dihitung. Perbaiki langsung di Sheet, lalu muat ulang.`
             : "Semua baris di Sheet sudah dihitung."}
-      </p>
+        </p>
+      )}
       {snapshot && (
         <ul className={styles.list}>
           {issues.map(({ tab, row, problem }) => (
@@ -54,6 +57,7 @@ export function IssuesScreen({ userId, sheetIds, mainTab }: { userId: string; sh
         </SheetLink>
       )}
       <button className={`${buttons.soft} ${styles.reload}`} type="button" onClick={reload} disabled={reading}>
+        {reading && <LoadingIcon variant="button" />}
         {reading ? "Memuat" : "Muat ulang"}
       </button>
     </PocketScreen>

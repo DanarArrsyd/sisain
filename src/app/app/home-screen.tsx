@@ -6,6 +6,8 @@ import { useEffect } from "react";
 import { BottomNav } from "@/components/bottom-nav";
 import buttons from "@/components/button.module.css";
 import { RowText, rowClass } from "@/components/list-row";
+import { Loading } from "@/components/loading";
+import { LoadingIcon } from "@/components/loading-icon";
 import { MoneyText } from "@/components/money-text";
 import { ErrorNotice, warningClass } from "@/components/notice";
 import { PocketScreen } from "@/components/pocket-screen";
@@ -66,13 +68,17 @@ export function HomeScreen({ userId, timeZone, fileName }: { userId: string; tim
   if (!snapshot) {
     return (
       <PocketScreen top={<>{wordmark}<p className={styles.label}>Uang yang ada</p></>} nav={nav}>
-        <div className={styles.first} aria-live="polite">
-          {failed ? <ErrorNotice>Google Sheet tidak bisa dibaca. Periksa internet, lalu coba lagi.</ErrorNotice> : <p>Membaca Google Sheet</p>}
-        </div>
-        {failed && (
-          <button className={`${buttons.soft} ${styles.retry}`} type="button" onClick={reload}>
-            Coba lagi
-          </button>
+        {failed ? (
+          <>
+            <div className={styles.first} aria-live="polite">
+              <ErrorNotice>Google Sheet tidak bisa dibaca. Periksa internet, lalu coba lagi.</ErrorNotice>
+            </div>
+            <button className={`${buttons.soft} ${styles.retry}`} type="button" onClick={reload}>
+              Coba lagi
+            </button>
+          </>
+        ) : (
+          <Loading>Membaca Google Sheet</Loading>
         )}
       </PocketScreen>
     );
@@ -102,6 +108,7 @@ export function HomeScreen({ userId, timeZone, fileName }: { userId: string; tim
           <h1 className={styles.label}>Uang yang ada</h1>
           <p className={`${amountSize(amount)} ${total < 0 ? styles.negative : ""}`}>{amount}</p>
           <p className={styles.caption} aria-live="polite">
+            {reading && <LoadingIcon variant="onPrimary" />}
             {failed ? `Data terakhir ${readTime}` : reading ? `Diperbarui ${readTime}, memuat yang terbaru` : listAccounts(liquid.map(({ name }) => name))}
           </p>
           {settled && total > 0 && (
