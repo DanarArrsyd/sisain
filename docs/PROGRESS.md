@@ -3,14 +3,14 @@
 Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 
 **Tahap aktif:** 1. Akun dan Sheet otomatis.
-**Langkah berikutnya:** selesaikan bukti 1a dengan project asli, lalu mulai 1b (hubungkan Google Drive).
-**Terhambat oleh:** project Google Cloud, dua akun test, project Supabase, dan project Vercel development dari pemilik.
+**Langkah berikutnya:** uji 1a di iPhone 13, lalu mulai 1b (hubungkan Google Drive).
+**Terhambat oleh:** project Vercel development dari pemilik, untuk uji di iPhone.
 
 ## Tahap
 
 | Tahap | Status | Bukti |
 | --- | --- | --- |
-| 1. Akun dan Sheet otomatis | Berjalan, 1a menunggu uji dengan project asli | Lihat catatan sesi |
+| 1. Akun dan Sheet otomatis | Berjalan, 1a menunggu uji di iPhone | Lihat catatan sesi |
 | 2. Input harian | Belum mulai | |
 | 3. Kewajiban dan periode | Belum mulai | |
 | 4. Rencana pribadi dan Dashboard | Belum mulai | |
@@ -21,7 +21,7 @@ Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 
 | Potongan | Isi | Status |
 | --- | --- | --- |
-| 1a | Login Google, sesi, manifest | Kode selesai, belum diuji dengan Google dan Supabase asli |
+| 1a | Login Google, sesi, manifest | Login asli lulus dengan dua akun di komputer. Belum diuji di iPhone |
 | 1b | Hubungkan Google Drive | Belum mulai |
 | 1c | Folder dan Sheet otomatis | Belum mulai |
 | 1d | Saldo awal | Belum mulai |
@@ -39,6 +39,12 @@ Keputusan yang disetujui bersama rencana:
 ## Catatan sesi
 
 Terbaru di atas. Simpan 10 catatan terakhir, sisanya hapus karena riwayat ada di Git.
+
+### 2026-12-27, Claude Code (uji login asli)
+Selesai: project Google Cloud `sisain-dev` (Drive API, Sheets API, OAuth client, empat scope non-sensitif) dan migrasi `profiles` di project Supabase `sisain`.
+Bukti: pemilik login dengan dua akun Google lewat `localhost:3000`. Di database, keduanya punya profil dan masing-masing hanya bisa membaca satu profil, miliknya sendiri. Test RLS lulus 6 dari 6 di Postgres project itu. Pemeriksaan keamanan Supabase tidak menemukan masalah. `npm run test:e2e` lulus 12 dari 12.
+Belum selesai: uji dari Safari iPhone 13 dan ikon Home Screen. Pendaftaran lewat email di Supabase masih aktif dan harus dimatikan pemilik. Client secret Google yang lama perlu dinonaktifkan.
+Perlu diketahui sesi berikutnya: project Supabase development ada di `eu-west-1`. Untuk production pilih Singapura. `next dev` menambah isi `AGENTS.md`, jadi `agentRules` dan `agentUpgrade` dimatikan di `next.config.ts`. Satu callback login pernah datang tanpa cookie, ditolak, lalu callback dari browser pemilik berhasil. Asal permintaan pertama itu belum diketahui.
 
 ### 2026-12-27, Claude Code
 Selesai: kode 1a. Login Google lewat Supabase Auth, sesi di cookie HttpOnly, keluar, layar masuk beserta pesan batal dan gagal, manifest, dan migrasi `profiles` dengan RLS.
