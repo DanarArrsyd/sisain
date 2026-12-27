@@ -73,7 +73,8 @@ Terbaru di atas. Simpan 10 catatan terakhir, sisanya hapus karena riwayat ada di
 
 ### 2026-12-27, Claude Code (kode 2a)
 Selesai: perhitungan saldo dan pemeriksaan baris di `src/domain/`, pembacaan Sheet yang mengisi ID dan menandai baris salah, Beranda, navigasi bawah, Lainnya, dan layar Perlu dicek. Data terakhir disimpan di IndexedDB per pengguna dan dihapus saat keluar.
-Bukti: typecheck, lint, dan `npm test` (62 test) lulus. `npm run test:e2e` lulus 84 dari 84 di WebKit dengan Google tiruan. Angka uji baris 1 sampai 3 di `docs/RULES.md` cocok di `src/domain/` dan di Beranda.
+Bukti: typecheck, lint, dan `npm test` (62 test) lulus. `npm run test:e2e` lulus 88 dari 88 di WebKit dengan Google tiruan. Angka uji baris 1 sampai 3 di `docs/RULES.md` cocok di `src/domain/` dan di Beranda.
+Perbaikan: review keamanan menemukan data akun lain bisa tersimpan atas nama akun yang salah kalau sesi berganti di tab lain, dan data tertinggal di HP kalau sesi habis. Keduanya direproduksi dengan test, lalu ditutup.
 Belum selesai: belum diuji dengan Google asli, karena akun yang ada bukan akun khusus test. Belum di-deploy.
 Perlu diketahui sesi berikutnya: `/app` sekarang membuka Beranda, dan status Sampah, terhapus, atau terputus datang dari `/api/sheet/ledger`. Transaksi yang ditambah lewat app harus memanggil `reload` dari `useLedger`. Nomor baris hanya dipakai di dalam kunci, langsung setelah pembacaan. Judul belanja di daftar memakai kategori, dan catatannya masuk keterangan. Sheet yang dibuat sebelum 2a belum punya kategori "Biaya admin" dan "Bonus".
 
