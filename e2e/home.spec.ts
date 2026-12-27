@@ -213,6 +213,56 @@ test("data di HP dihapus saat sesi habis, dan tab lain ikut keluar", async ({ pa
   expect(await savedUsers(page)).toBe(0);
 });
 
+test("jawaban gagal milik sesi lain juga membuang data akun lama", async ({ page, context, browser, request }, info) => {
+  await readySheet(page, emailFor(info, "lama"), "7000000");
+  await expect.poll(() => savedUsers(page)).toBe(1);
+  const other = await browser.newContext();
+  const email = emailFor(info, "tanpa-akses");
+  await readySheet(await other.newPage(), email, "1000000");
+  await request.get(`${fake}/change?email=${encodeURIComponent(email)}&change=revoke`);
+
+  await context.clearCookies({ name: /^sb-/ });
+  await context.addCookies((await other.cookies()).filter(({ name }) => name.startsWith("sb-")));
+  await page.evaluate(() => {
+    const now = Date.now;
+    Date.now = () => now() + 120_000;
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await expect(page.getByRole("heading", { name: "Koneksi Google terputus" })).toBeVisible();
+  await expect.poll(() => savedUsers(page)).toBe(0);
+  await other.close();
+});
+
+test("pembacaan yang masih berjalan tidak menyimpan data setelah keluar di tab lain", async ({ page, context }, info) => {
+  await readySheet(page, emailFor(info, "lambat-keluar"), "7000000");
+  await expect.poll(() => savedUsers(page)).toBe(1);
+  const second = await context.newPage();
+  await second.goto("/app/akun");
+
+  // Ditahan sampai tab lain selesai keluar, sementara Beranda di tab ini sudah ditinggalkan.
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  const reply = await context.request.post("/api/sheet/ledger", { headers: { origin: "http://localhost:3100" } });
+  const body = await reply.json();
+  await page.route("**/api/sheet/ledger", async (route) => {
+    await held;
+    await route.fulfill({ json: body });
+  });
+  await page.reload();
+  await expect(page.getByText(/memuat yang terbaru$/)).toBeVisible();
+  await page.getByRole("link", { name: "Lainnya" }).click();
+  await expect(page.getByRole("heading", { name: "Lainnya" })).toBeVisible();
+
+  await second.getByRole("button", { name: "Keluar" }).click();
+  await expect(loginButton(second)).toBeVisible();
+  await expect.poll(() => savedUsers(second)).toBe(0);
+  const finished = page.waitForResponse("**/api/sheet/ledger");
+  release();
+  await finished;
+  await page.waitForTimeout(500);
+  expect(await savedUsers(second)).toBe(0);
+});
+
 test("catatan tidak bisa dibaca tanpa login atau dari situs lain", async ({ page, request }, info) => {
   await readySheet(page, emailFor(info, "tertutup"));
   expect((await request.post("/api/sheet/ledger", { headers: { origin: "http://localhost:3100" } })).status()).toBe(401);

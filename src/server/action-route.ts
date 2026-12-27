@@ -13,13 +13,14 @@ export function actionRoute(label: string, run: (user: SessionUser, request: Nex
     if (!isSameOrigin(request.headers)) return new NextResponse(null, { status: 403 });
     const user = await getSessionUser();
     if (!user) return new NextResponse(null, { status: 401, headers });
+    // Jawaban gagal juga menyebut pemiliknya, supaya tab lama tahu sesinya sudah berganti.
     try {
       return await run(user, request);
     } catch (error) {
-      if (error instanceof GoogleDisconnectedError) return reply({ error: "disconnected" }, 409);
+      if (error instanceof GoogleDisconnectedError) return reply({ error: "disconnected", userId: user.id }, 409);
       // Hanya jenis dan status. Isi permintaan dan jawaban Google tidak dicatat.
       console.error(`${label} gagal:`, error instanceof GoogleApiError ? error.status : error instanceof Error ? error.name : "tidak dikenal");
-      return reply({ error: "google" }, 502);
+      return reply({ error: "google", userId: user.id }, 502);
     }
   };
 }

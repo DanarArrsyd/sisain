@@ -49,9 +49,9 @@ async function read(userId: string): Promise<void> {
   }
   try {
     const response = await fetch("/api/sheet/ledger", { method: "POST", signal: AbortSignal.timeout(60_000) });
-    const reply = response.status === 401 ? null : ((await response.json()) as OwnedReply | { error: string });
+    const reply = response.status === 401 ? null : ((await response.json()) as OwnedReply);
     if (outdated()) return;
-    if (!reply || ("userId" in reply && reply.userId !== userId)) return await dropUser(userId);
+    if (!reply || reply.userId !== userId) return await dropUser(userId);
     if ("error" in reply) {
       if (reply.error !== "disconnected") throw new Error(reply.error);
       update({ gate: { state: "disconnected" }, reading: false });
@@ -61,12 +61,21 @@ async function read(userId: string): Promise<void> {
       checkedAt = Date.now();
       update({ snapshot, gate: null, reading: false });
       await saveSnapshot(userId, snapshot);
+      // Pengguna bisa keluar di tab lain tepat saat data sedang ditulis.
+      if (outdated()) await deleteSnapshot(userId);
     } else {
       update({ gate: reply, reading: false });
     }
   } catch {
     if (!outdated()) update({ reading: false, failed: true });
   }
+}
+
+// Didengar selama tab hidup, bukan hanya saat Beranda terbuka, karena pembacaan bisa masih berjalan di layar lain.
+if (typeof window !== "undefined") {
+  new BroadcastChannel(CHANNEL).onmessage = () => {
+    if (owner) void dropUser(owner);
+  };
 }
 
 function refresh(userId: string, force: boolean): Promise<void> {
@@ -99,11 +108,8 @@ export function useLedger(userId: string): LedgerView & { reload: () => void } {
     void refresh(userId, false);
     const onVisible = () => document.visibilityState === "visible" && void refresh(userId, false);
     document.addEventListener("visibilitychange", onVisible);
-    const channel = new BroadcastChannel(CHANNEL);
-    channel.onmessage = () => void dropUser(userId);
     return () => {
       document.removeEventListener("visibilitychange", onVisible);
-      channel.close();
       // Keadaan seperti "saldo belum diisi" bisa berubah di layar lain, jadi tidak boleh dipakai lagi saat kembali.
       if (view.gate) view = { ...view, gate: null, reading: true };
       if (!view.snapshot) checkedAt = 0;
