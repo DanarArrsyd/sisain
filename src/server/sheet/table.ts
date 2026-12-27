@@ -1,4 +1,4 @@
-type Cell = string | number | boolean;
+export type Cell = string | number | boolean;
 export type SheetRow = Record<string, Cell | undefined> & { rowIndex: number };
 export type Table = { columns: string[]; rows: SheetRow[] };
 

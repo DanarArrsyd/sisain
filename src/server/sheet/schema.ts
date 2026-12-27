@@ -1,3 +1,6 @@
+import { firstAccountNames } from "../../domain/first-accounts.ts";
+import type { AccountType, Category, TransactionKind } from "../../domain/ledger.ts";
+
 /** Satu-satunya tempat nama tab, kolom, dan pilihan di Google Sheet pengguna. */
 export const SCHEMA_VERSION = 1;
 
@@ -13,6 +16,14 @@ export type Column = {
   managed?: boolean;
 };
 export type Tab = { sheetId: number; title: string; columns: readonly Column[]; managed?: boolean; hidden?: boolean };
+
+export const kinds: Record<string, TransactionKind> = {
+  Masuk: "income", Keluar: "expense", Pindah: "transfer", Refund: "refund", Sisih: "setAside", Lepas: "release",
+};
+export const accountTypes: Record<string, AccountType> = {
+  bank: "bank", tunai: "cash", ewallet: "ewallet", utang: "debt", piutang: "receivable", titipan: "entrusted", dititip: "lent",
+};
+export const directions: Record<string, Category["direction"]> = { masuk: "in", keluar: "out" };
 
 const id: Column = { name: "id", width: 120, type: "text", managed: true };
 const text = (name: string, width = 140): Column => ({ name, width, type: "text" });
@@ -30,7 +41,7 @@ export const tabs = {
     columns: [
       id,
       date("tanggal"),
-      choice("jenis", { list: ["Masuk", "Keluar", "Pindah", "Refund", "Sisih", "Lepas"] }, 110),
+      choice("jenis", { list: Object.keys(kinds) }, 110),
       amount("nominal", true),
       choice("akun_asal", { from: "Akun" }),
       choice("akun_tujuan", { from: "Akun" }),
@@ -49,7 +60,7 @@ export const tabs = {
     title: "Akun",
     columns: [
       text("nama", 180),
-      choice("tipe", { list: ["bank", "tunai", "ewallet", "utang", "piutang", "titipan", "dititip"] }),
+      choice("tipe", { list: Object.keys(accountTypes) }),
       amount("saldo_awal"),
       { ...date("tanggal_saldo_awal"), width: 160 },
       boolean("ikut_dihitung"),
@@ -58,7 +69,7 @@ export const tabs = {
   categories: {
     sheetId: 4,
     title: "Kategori",
-    columns: [text("nama", 180), choice("arah", { list: ["masuk", "keluar"] }), amount("budget")],
+    columns: [text("nama", 180), choice("arah", { list: Object.keys(directions) }), amount("budget")],
   },
   bills: {
     sheetId: 5,
@@ -108,7 +119,10 @@ export const tabs = {
 } as const satisfies Record<string, Tab>;
 
 /** Akun pertama setiap pengguna. Nilainya ditulis sama persis di kolom nama dan tipe. */
-export const firstAccounts = { bank: { nama: "M-Banking", tipe: "bank" }, cash: { nama: "Cash", tipe: "tunai" } } as const;
+export const firstAccounts = {
+  bank: { nama: firstAccountNames.bank, tipe: "bank" },
+  cash: { nama: firstAccountNames.cash, tipe: "tunai" },
+} as const;
 
 export const metaKeys = { schemaVersion: "versi_skema", nextPayday: "perkiraan_gajian" } as const;
 
@@ -118,8 +132,10 @@ export const defaultCategories: readonly (readonly [name: string, direction: "ma
   ["Belanja", "keluar"],
   ["Kos", "keluar"],
   ["Tagihan", "keluar"],
+  ["Biaya admin", "keluar"],
   ["Tidak tercatat", "keluar"],
   ["Gaji", "masuk"],
+  ["Bonus", "masuk"],
   ["Jualan", "masuk"],
   ["Tidak tercatat", "masuk"],
 ];
