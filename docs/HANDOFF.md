@@ -9,11 +9,12 @@ Tahap 2, input harian. Rencananya disetujui pemilik dan dipecah menjadi 2a sampa
 - 2a selesai dan masuk ke `main` lewat PR 6, termasuk ikon memuat. 62 test unit dan 108 test alur lulus dengan Google tiruan. Pemilik sudah menguji dengan Google asli dan iPhone 13.
 
 ## In progress
-- Tidak ada. 2b belum dimulai.
+- Kode 2b selesai di branch `feat/2b-catat`. 77 test unit dan 136 test alur lulus dengan Google tiruan. Belum di-deploy. Cek `git status`, karena bisa jadi belum di-commit.
 
 ## Next step
-1. Tulis rencana singkat 2b, catat belanja dan tarik tunai, lalu tunggu persetujuan pemilik.
-2. Kerjakan 2b di branch baru dari `main`.
+1. Minta izin, lalu commit, push, buka PR, dan deploy 2b ke `sisain-dev`.
+2. Pemilik mencatat belanja Cash dan QRIS, lalu tarik tunai dengan biaya admin, dari iPhone 13. Cek juga keyboard dan isi Sheet.
+3. Catat bukti. Merge hanya kalau pemilik menyetujui, lalu tulis rencana 2c.
 
 ## Decisions
 - Keputusan tahap 1 dan 2 ada di `docs/PROGRESS.md`, aturan uangnya di `docs/RULES.md`.
@@ -23,9 +24,9 @@ Tahap 2, input harian. Rencananya disetujui pemilik dan dipecah menjadi 2a sampa
 
 ## Open issues / risks
 - Akun test itu juga akun Google sehari-hari pemilik. Hanya sentuh folder dan Sheet yang dibuat Sisain, jangan file lain di Drive-nya.
-- `sisain-dev.vercel.app` menjalankan 2a dari commit `8fd5ba5`. Kode app-nya sama dengan `main`.
+- `sisain-dev.vercel.app` menjalankan 2a dari commit `8fd5ba5`. Kode app-nya sama dengan `main`, belum memuat 2b.
 - Izin Google habis tiap 7 hari selama OAuth berstatus Testing, jadi akun test perlu dihubungkan ulang.
-- Sheet yang dibuat sebelum 2a belum punya kategori "Biaya admin" dan "Bonus", padahal 2b membutuhkannya.
+- Sheet yang dibuat sebelum 2a belum punya kategori "Biaya admin" dan "Bonus". "Biaya admin" ditambahkan app saat biaya pertama dicatat, dan "Bonus" menyusul di 2d dengan cara yang sama.
 - Pembatasan jumlah permintaan belum ada. Wajib sebelum tahap 6.
 - Client secret Google yang lama perlu dinonaktifkan pemilik, kalau belum.
 - Server tiruan tidak cukup. Uji ke Google asli berkali-kali menemukan hal yang tidak terlihat di sana, lihat `docs/ARCHITECTURE.md`.

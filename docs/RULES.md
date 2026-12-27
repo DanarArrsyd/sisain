@@ -25,6 +25,7 @@ QRIS dan Debit adalah metode bayar, bukan akun. Keduanya memotong akun bank.
 - Cash memotong akun `tunai`, QRIS dan Debit memotong akun `bank`, E-wallet memotong akun `ewallet`. Kalau akun yang cocok lebih dari satu, pengguna memilihnya.
 - "Uang yang ada" = jumlah saldo semua akun `bank`, `tunai`, dan `ewallet`, termasuk yang "ikut dihitung"-nya FALSE.
 - Transaksi bertanggal sebelum tanggal saldo awal akunnya, atau sesudah hari ini, ditolak di app dan ditandai salah di Sheet. Saldo awal sudah memuat uang sebelum tanggal itu.
+- Belanja dan tarik tunai yang melebihi saldo tetap diterima, dan saldo akunnya menjadi negatif. App hanya mencatat uang yang sudah berpindah.
 
 ## Jenis transaksi
 
@@ -115,7 +116,7 @@ aman_dipakai = jatah_harian - belanja_harian_hari_ini
 - `Pindah` tampil netral tanpa tanda. Kalau salah satu akunnya sedang dipilih, tampilkan `-` untuk akun asal dan `+` untuk akun tujuan.
 - Saldo berjalan dihitung dari semua transaksi akun itu, bukan dari hasil filter. Hanya tampil saat tepat satu akun dipilih.
 - Baris dengan `grup` yang sama, misalnya bayar cicilan dan biayanya, tampil sebagai satu kejadian dan dirinci di detail.
-- Urutan: tanggal terbaru, lalu jam terbaru. Baris dari Sheet tanpa jam diletakkan paling bawah di harinya.
+- Urutan: tanggal terbaru, lalu jam terbaru, lalu baris yang lebih bawah di Sheet. Baris dari Sheet tanpa jam diletakkan paling bawah di harinya.
 - Saldo berjalan baris paling baru harus sama dengan saldo akun di Beranda.
 
 ## Laporan PDF

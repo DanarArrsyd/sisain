@@ -3,7 +3,7 @@
 Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 
 **Tahap aktif:** 2. Input harian. Rencana disetujui 2026-12-27.
-**Langkah berikutnya:** tulis rencana 2b dan minta persetujuan pemilik. Ringkasan serah terima ada di `docs/HANDOFF.md`.
+**Langkah berikutnya:** deploy 2b setelah disetujui, lalu uji dengan Google asli dan iPhone 13. Ringkasan serah terima ada di `docs/HANDOFF.md`.
 **Terhambat oleh:** tidak ada. Pada 2026-12-27 pemilik menetapkan akun Google dari tahap 1 sebagai akun test, dan akun itu tidak akan dipakai untuk transaksi asli.
 
 ## Tahap
@@ -22,7 +22,7 @@ Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 | Potongan | Isi | Status |
 | --- | --- | --- |
 | 2a | Beranda dari Sheet, navigasi, baris bermasalah, Lainnya | Selesai. Diuji pemilik dengan Google asli dan di iPhone 13. Isolasi dua akun baru terbukti dengan Google tiruan |
-| 2b | Catat belanja dan tarik tunai | Belum mulai |
+| 2b | Catat belanja dan tarik tunai | Kode selesai di branch `feat/2b-catat`. Belum di-deploy dan belum diuji dengan Google asli |
 | 2c | Offline untuk belanja dan tarik tunai | Belum mulai |
 | 2d | Uang masuk, pindah, tambah akun, cocokkan saldo | Belum mulai |
 | 2e | Riwayat dan filter | Belum mulai |
@@ -30,6 +30,8 @@ Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 
 Keputusan yang disetujui bersama rencana, selain yang sudah masuk `docs/RULES.md`:
 
+- Kategori kosong saat form belanja dibuka, dan cara bayar mengikuti belanja terakhir.
+- Tarik tunai juga memakai layar Tercatat, dengan saldo Cash sebagai angka besarnya.
 - Kategori bawaan ditambah "Biaya admin" (keluar) dan "Bonus" (masuk). "Bensin" di gambar tetap kategori Transport.
 - Filter Riwayat mengikuti dokumen: ditambah pencarian dan kategori yang tidak ada di gambar.
 - Gaji, Refund, dan rentang "Periode gajian" disembunyikan sampai tahap 3. Gaji sebelum itu diketik langsung di Sheet.
@@ -70,6 +72,13 @@ Keputusan yang disetujui bersama rencana:
 ## Catatan sesi
 
 Terbaru di atas. Simpan 10 catatan terakhir, sisanya hapus karena riwayat ada di Git.
+
+### 2026-12-27, Claude Code (kode 2b)
+Selesai: koin Catat, form belanja, form tarik tunai dengan biaya admin, layar Tercatat, dan penulisan ke tab Transaksi lewat `/api/sheet/entry`.
+Bukti: typecheck, lint, dan `npm test` (77 test) lulus. `npm run test:e2e` lulus 136 dari 136 di WebKit dengan Google tiruan. Mencakup angka uji baris 1 sampai 3 lewat app, lima kiriman bersamaan, jawaban Google yang hilang, gagal lalu disimpan lagi, dan isolasi dua akun. Screenshot 390 dan 360 dibandingkan dengan gambar acuan. `npm audit` tanpa temuan.
+Belum selesai: belum di-deploy. Keyboard yang terbuka otomatis, tombol simpan di atas keyboard, dan pemilih tanggal hanya bisa dibuktikan di iPhone 13. Penulisan ke tab Transaksi dan Kategori belum diuji dengan Google asli.
+Beda dari gambar: pemilih tanggal memakai tulisan bawaan HP, kategori belum terpilih saat form dibuka, dan Tarik tunai selebar layar sampai Uang masuk ada di 2d.
+Perlu diketahui sesi berikutnya: isian diperiksa `checkEntry` di HP dan di server, jadi jenis catatan baru ditambahkan di sana. Form memakai data di memori lewat `useSavedLedger`, jadi membuka `/app/catat` langsung akan kembali ke Beranda. Antrean 2c bisa memakai ulang `Entry` beserta ID-nya.
 
 ### 2026-12-27, Claude Code (uji 2a dengan Google asli dan ikon memuat)
 Selesai: 2a di-deploy ke `sisain-dev` dari commit `5c93743` dan diuji pemilik. Atas permintaan pemilik, ditambah ikon Sisain yang terisi dari kosong sampai penuh warna saat pindah halaman dan mengambil data.
@@ -130,12 +139,6 @@ Bukti: penolakan akun berbeda terbukti dengan Google asli di Safari Mac lewat `l
 Bukti iPhone 13: pemilik menghubungkan Drive dari ikon Home Screen dan mengirim screenshot berstatus Tersambung. Log dan database mencatat login pukul 19.36 dan koneksi pukul 19.37, dan token yang tersimpan berhasil dipakai meminta akses `drive.file`.
 Belum selesai: menghubungkan Drive dari Safari iPhone tidak diuji terpisah. Pembatasan permintaan belum ada.
 Perlu diketahui sesi berikutnya: callback baru di Google Cloud sempat ditolak dengan `redirect_uri_mismatch` di iPhone, lalu diterima sekitar 20 menit kemudian tanpa perubahan. Akun yang tidak terdaftar di Test users kemungkinan ditolak Google dengan `403 access_denied` sebelum kembali ke app.
-
-### 2026-12-27, Claude Code (uji 1b dengan Google asli)
-Selesai: migrasi `google_connections` di Supabase development, dan uji koneksi Drive di komputer.
-Bukti: test RLS lulus 6 dari 6 di Postgres project itu. Pemilik menghubungkan dua akun lewat Safari, dan akun kedua masih melihat layar Hubungkan saat akun pertama sudah tersambung. Token keduanya tersimpan terenkripsi, bisa dibuka untuk pemiliknya, dan gagal dibuka dengan ID akun lain. Token akun kedua berhasil dipakai meminta akses baru dengan scope `drive.file`, `openid`, dan email. Pembatalan izin kembali dengan pesan yang benar tanpa menyimpan koneksi.
-Belum selesai: penolakan akun berbeda baru diuji dengan Google tiruan. Uji iPhone 13 belum dilakukan.
-Perlu diketahui sesi berikutnya: PKCE terbukti diterima Google untuk client tipe Web. Salah satu akun yang tersambung bukan akun khusus test, jadi putuskan dulu sebelum 1c membuat file di Drive. Tombol "Back to safety" di peringatan Google tidak kembali ke app.
 
 Format:
 
