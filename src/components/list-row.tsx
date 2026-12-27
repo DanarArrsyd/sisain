@@ -2,11 +2,12 @@ import type { ReactNode } from "react";
 import styles from "./list-row.module.css";
 
 /** Isi satu baris daftar. Pembungkusnya (div, link, atau tombol) memakai rowClass. */
-export function RowText({ title, detail }: { title: string; detail?: string }) {
+export function RowText({ title, detail, problem }: { title: string; detail?: string; problem?: string }) {
   return (
     <span className={styles.text}>
       <span className={styles.title}>{title}</span>
       {detail && <span className={styles.detail}>{detail}</span>}
+      {problem && <span className={styles.problem}>{problem}</span>}
     </span>
   );
 }

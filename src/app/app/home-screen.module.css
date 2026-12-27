@@ -1,0 +1,144 @@
+.wordmark {
+  font-size: 28px;
+  line-height: 32px;
+  font-weight: 800;
+  letter-spacing: -0.055em;
+}
+
+/* Setinggi label, angka, dan keterangan, supaya saku tidak bergeser saat angkanya muncul. */
+.placeholder {
+  height: 118px;
+}
+
+.reveal {
+  animation: reveal 0.32s ease-out;
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    animation: none;
+  }
+}
+
+.label {
+  margin-top: 10px;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+}
+
+.hero,
+.heroLong,
+.heroLongest {
+  color: var(--lime);
+  /* Di bawah lebar 390px angkanya mengecil bersama layar, supaya tidak menyentuh tepi. */
+  font-size: min(52px, 13.33vw);
+  line-height: 60px;
+  font-weight: 800;
+  font-variant-numeric: proportional-nums;
+  letter-spacing: -0.04em;
+}
+
+.heroLong {
+  font-size: min(44px, 11.28vw);
+}
+
+.heroLongest {
+  font-size: min(34px, 8.71vw);
+}
+
+/* Merah di atas biru tidak terbaca, jadi angka negatif ditaruh di kotak putih. */
+.negative {
+  width: fit-content;
+  padding: 0 12px;
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--danger);
+}
+
+.caption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.mascot {
+  position: absolute;
+  right: 16px;
+  bottom: -40px;
+}
+
+.bubble {
+  position: absolute;
+  bottom: 26px;
+  left: 20px;
+  display: flex;
+  align-items: center;
+  width: calc(100% - 168px);
+  min-height: 56px;
+  padding: 8px 14px;
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 700;
+}
+
+.tail {
+  position: absolute;
+  top: 22px;
+  right: -12px;
+  fill: var(--surface);
+}
+
+.first,
+.issues {
+  margin-top: 14px;
+}
+
+.issues {
+  text-decoration: none;
+}
+
+.retry {
+  margin-top: 10px;
+}
+
+.accounts,
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.accounts {
+  margin-top: 6px;
+}
+
+.account {
+  min-height: 50px;
+}
+
+.heading {
+  margin: 18px 0 8px;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.empty {
+  color: var(--ink-muted);
+  font-size: 15px;
+  line-height: 22px;
+}

@@ -1,0 +1,18 @@
+.heading {
+  margin: 22px 0 2px;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.icon {
+  flex: none;
+  fill: none;
+  stroke: var(--primary-hover);
+}
+
+.value {
+  color: var(--ink-muted);
+  font-size: 14px;
+}

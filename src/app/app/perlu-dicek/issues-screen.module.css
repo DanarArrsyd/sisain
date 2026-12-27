@@ -1,0 +1,25 @@
+.intro {
+  margin-top: 16px;
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.list {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.spacer {
+  flex: 1;
+  min-height: 20px;
+}
+
+.notice {
+  margin-bottom: 20px;
+}
+
+.reload {
+  gap: 10px;
+  margin-top: 10px;
+}

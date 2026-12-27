@@ -1,0 +1,43 @@
+/* Jaraknya dihitung dari atas saku, supaya ikon tidak bergeser saat menu bawah muncul. */
+.loading {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding-top: clamp(56px, 18vh, 160px);
+  color: var(--ink-muted);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+.leaving {
+  opacity: 0;
+  transform: translateY(-12px);
+  transition: opacity 0.16s ease-in, transform 0.16s ease-in;
+}
+
+.enter {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  animation: enter 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .leaving {
+    transition: none;
+  }
+
+  .enter {
+    animation: none;
+  }
+}

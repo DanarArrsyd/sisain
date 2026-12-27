@@ -51,7 +51,7 @@ export function BalanceForm({ today }: { today: string }) {
     setFailure(undefined);
     try {
       const reply = await send();
-      if (reply?.saved) return router.replace("/app/akun");
+      if (reply?.saved) return router.replace("/app");
       if (!reply || reply.error === "not-ready" || reply.error === "disconnected") return router.replace("/app");
       setInvalid(reply.invalid);
       setFailure(reply.error);

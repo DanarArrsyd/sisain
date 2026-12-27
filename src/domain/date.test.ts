@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { isDate, toSheetDate, todayIn } from "./date.ts";
+import { fromSheetDate, fromSheetTime, isDate, timeIn, toSheetDate, todayIn } from "./date.ts";
 
 test("hari ini mengikuti zona waktu pengguna, bukan server", () => {
   const now = new Date("2026-12-27T16:30:00Z");
@@ -20,4 +20,18 @@ test("tanggal diubah ke nomor tanggal Google Sheet", () => {
   assert.equal(toSheetDate("1899-12-30"), 0);
   assert.equal(toSheetDate("2026-12-27"), 46_383);
   assert.equal(toSheetDate("2027-01-31"), 46_418);
+});
+
+test("nomor tanggal dan jam Google Sheet dibaca balik", () => {
+  assert.equal(fromSheetDate(46_383), "2026-12-27");
+  assert.equal(fromSheetDate(46_383.9), "2026-12-27");
+  assert.equal(fromSheetDate(1e12), null);
+  assert.equal(fromSheetTime(0.5277777777777778), "12:40");
+  assert.equal(fromSheetTime(0), "00:00");
+  assert.equal(fromSheetTime(0.99999), "23:59");
+  assert.equal(fromSheetTime(46_151), null);
+});
+
+test("jam mengikuti zona waktu pengguna", () => {
+  assert.equal(timeIn("Asia/Makassar", new Date("2026-12-27T16:05:00Z")), "00:05");
 });

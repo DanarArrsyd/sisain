@@ -14,6 +14,25 @@ export function isDate(value: unknown): value is string {
   return !Number.isNaN(time) && new Date(time).toISOString().startsWith(value);
 }
 
+export function timeIn(timeZone: string, now: Date): string {
+  return new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(now);
+}
+
+/** Null kalau bukan nomor tanggal yang masuk akal. Bagian jamnya, kalau ada, diabaikan. */
+export function fromSheetDate(serial: number): string | null {
+  const time = Date.UTC(1899, 11, 30) + Math.floor(serial) * DAY_MS;
+  if (!Number.isFinite(time) || Math.abs(time) > 8.64e15) return null;
+  const date = new Date(time).toISOString().slice(0, 10);
+  return isDate(date) ? date : null;
+}
+
+/** Google Sheet menyimpan jam sebagai pecahan hari. */
+export function fromSheetTime(fraction: number): string | null {
+  if (!(fraction >= 0 && fraction < 1)) return null;
+  const minutes = Math.min(Math.round(fraction * 1_440), 1_439);
+  return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+}
+
 /** Google Sheet menyimpan tanggal sebagai jumlah hari sejak 30 Desember 1899. */
 export function toSheetDate(date: string): number {
   return (Date.parse(`${date}T00:00:00Z`) - Date.UTC(1899, 11, 30)) / DAY_MS;

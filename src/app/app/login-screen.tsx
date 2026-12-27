@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { ErrorNotice } from "@/components/notice";
 import { PocketScreen } from "@/components/pocket-screen";
+import { ForgetSavedData } from "./forget-saved-data";
 import styles from "./login-screen.module.css";
 
 const messages = {
@@ -24,6 +25,7 @@ export function LoginScreen({ result }: { result?: keyof typeof messages }) {
         </>
       }
     >
+      <ForgetSavedData />
       <div className={styles.spacer} />
       {result && (
         <div className={styles.notice}>

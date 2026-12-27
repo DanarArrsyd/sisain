@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
 import styles from "./pocket-screen.module.css";
 
-type Props = { top: ReactNode; children: ReactNode; variant?: "short" | "medium" | "tall" };
+type Props = { top: ReactNode; children: ReactNode; variant?: "short" | "home" | "medium" | "tall"; nav?: ReactNode };
 
 /** Kerangka semua layar: bagian atas biru dan saku putih dengan satu garis jahitan. */
-export function PocketScreen({ top, children, variant = "short" }: Props) {
-  return (
-    <main className={styles.screen}>
+export function PocketScreen({ top, children, variant = "short", nav }: Props) {
+  const screen = (
+    <main className={nav ? styles.withNav : styles.screen}>
       <div className={`${styles.top} ${styles[variant]}`}>{top}</div>
       <div className={styles.pocket}>
         <svg className={styles.stitch} viewBox="0 0 350 6" aria-hidden="true">
@@ -15,5 +15,12 @@ export function PocketScreen({ top, children, variant = "short" }: Props) {
         {children}
       </div>
     </main>
+  );
+  if (!nav) return screen;
+  return (
+    <div className={styles.frame}>
+      {screen}
+      {nav}
+    </div>
   );
 }

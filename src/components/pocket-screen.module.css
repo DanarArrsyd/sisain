@@ -1,3 +1,19 @@
+.frame {
+  overflow: clip;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.withNav {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+}
+
 .screen {
   display: flex;
   flex-direction: column;
@@ -14,6 +30,10 @@
 
 .short {
   flex: none;
+}
+
+.home {
+  flex: 0 0 330px;
 }
 
 .medium {
@@ -34,6 +54,7 @@
 }
 
 .short + .pocket,
+.home + .pocket,
 .medium + .pocket {
   flex: 1;
 }
@@ -49,4 +70,31 @@
   width: 100%;
   fill: none;
   stroke: var(--primary);
+}
+
+/* Si Sisa muncul dari balik saku yang turun. Sambungannya menutup celah di bawah selama saku masih di atas. */
+.home + .pocket {
+  animation: lower 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.home + .pocket::after {
+  position: absolute;
+  top: calc(100% - 1px);
+  right: 0;
+  left: 0;
+  height: 110px;
+  background: var(--surface);
+  content: "";
+}
+
+@keyframes lower {
+  from {
+    transform: translateY(-110px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home + .pocket {
+    animation: none;
+  }
 }

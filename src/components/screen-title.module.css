@@ -1,0 +1,27 @@
+.bar {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-left: -14px;
+  fill: none;
+  stroke: var(--on-primary);
+}
+
+.back:focus-visible {
+  outline-color: var(--on-primary);
+}
+
+.title {
+  font-size: 22px;
+  line-height: 30px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}

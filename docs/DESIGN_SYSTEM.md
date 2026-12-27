@@ -18,7 +18,7 @@ Brand dan app memakai satu bahasa visual: biru, hijau lime, Si Sisa, dan bentuk 
 - **Nama:** Sisain. Di kalimat ditulis "Sisain", di wordmark huruf kecil semua: `sisain`.
 - **Tagline:** "Jajan boleh, sisain juga."
 - **Wordmark:** Plus Jakarta Sans 800, jarak huruf -0,055em. Warna `ink` di latar terang, putih di latar `primary`.
-- **Ikon dan maskot:** Si Sisa, koin hijau yang mengintip dari saku. Pakai file di `public/icons/`. Jangan menggambar ulang, memutar, mengganti warna, atau menambah mulut dan tangan.
+- **Ikon dan maskot:** Si Sisa, koin hijau yang mengintip dari saku. Pakai file di `public/icons/`. Jangan menggambar ulang, memutar, mengganti warna, atau menambah mulut dan tangan. Satu pengecualian: ikon saat memuat dimulai dari versi pucat, lalu terisi warna aslinya.
 
 | Tempat | Si Sisa |
 | --- | --- |
@@ -307,7 +307,7 @@ Setiap layar yang memuat data wajib punya semuanya.
 | Keadaan | Contoh teks |
 | --- | --- |
 | Kosong | "Belum ada transaksi di periode ini. Catat belanja pertama." |
-| Memuat | Data tersimpan tetap tampil dengan "Diperbarui 14.32" |
+| Memuat | Data tersimpan tetap tampil dengan "Diperbarui 14.32" dan ikon kecil. Tanpa data tersimpan: ikon besar dan "Membaca Google Sheet". Lebih dari 6 detik: "Koneksi lambat, masih memuat" |
 | Gagal | "Google Sheet tidak bisa dibaca. Data terakhir pukul 14.32. Coba lagi" |
 | Offline | "Tersimpan di HP. Dikirim saat online." |
 | Baris bermasalah | "3 baris di Sheet perlu dicek dan belum dihitung." |
@@ -335,9 +335,12 @@ Gerak punya dua tugas: membuat Si Sisa terasa hidup, dan memberi tahu bahwa sesu
 | Bubble muncul | Saat ucapan berganti | 0,38 detik dengan sedikit pantulan |
 | Koin masuk saku | Setelah belanja tersimpan | Sekali, sekitar 1 detik. Tombol langsung bisa ditekan |
 | Si Sisa meluncur di garis progres | Rencana | Sekali saat layar dibuka, 0,9 detik |
+| Ikon Sisain terisi dari kosong sampai penuh warna | Pindah halaman dan mengambil data | Lebarnya 15% layar, dari 48 sampai 60px. Terisi 0,6 detik, bertahan penuh, lalu mengulang tiap 1,65 detik. Selalu disertai teks, dan tidak pernah hilang sebelum penuh |
+| Isi halaman masuk | Setelah ikon memuat penuh | Ikon memudar 0,16 detik, lalu isi saku naik 32px dari bawah selama 0,32 detik |
+| Saku turun | Beranda, saat Si Sisa muncul | Sekali, 0,4 detik |
 | Umpan balik lain | Tombol, pilihan | 120 sampai 150ms |
 
-- Hanya Si Sisa yang boleh bergerak berulang. Bagian lain diam.
+- Hanya Si Sisa dan ikon Sisain saat memuat yang boleh bergerak berulang. Bagian lain diam.
 - Animasi berhenti saat app di latar belakang atau Si Sisa tidak terlihat, supaya hemat baterai.
 - Hanya `transform` dan `opacity`. Tidak memakai library animasi.
 - Angka uang tidak pernah dianimasikan menghitung naik.
@@ -362,7 +365,7 @@ Keputusan ini datang dari design system dan brand pemilik. Catat di Delivery Gat
 | --- | --- | --- |
 | R-21, tema | Satu tema, tanpa toggle | Brand hanya punya satu tema |
 | R-04, ikon | Ikon navigasi buatan sendiri. Lucide stroke 2px untuk ikon lain yang belum ada | Beranda memakai bentuk saku dari brand |
-| R-19, gerak berulang | Hanya Si Sisa | Maskot adalah ciri brand, dan permintaan pemilik |
+| R-19, gerak berulang | Hanya Si Sisa dan ikon Sisain saat memuat | Maskot adalah ciri brand, dan permintaan pemilik |
 | R-29, jumlah warna | Merah, hijau, dan biru dipakai bersama `lime` | Tiap warna punya satu arti tetap, dan permintaan pemilik |
 | R-06, font | Plus Jakarta Sans | Sudah menjadi huruf wordmark, jadi brand dan app menyatu |
 

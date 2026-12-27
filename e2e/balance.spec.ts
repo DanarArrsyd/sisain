@@ -1,5 +1,5 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
-import { connectButton, emailFor, login } from "./helpers";
+import { connectButton, emailFor, expectHome, login } from "./helpers";
 
 async function tablesOf(request: APIRequestContext, email: string) {
   const files = await (await request.get(`http://127.0.0.1:54999/google/files?email=${encodeURIComponent(email)}`)).json();
@@ -18,7 +18,7 @@ const cash = (page: Page) => page.getByLabel("Cash di tangan");
 const payday = (page: Page) => page.getByLabel("Perkiraan gajian berikutnya");
 const save = (page: Page) => page.getByRole("button", { name: "Simpan dan mulai" });
 const inDays = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
-const saved = (page: Page) => expect(page).toHaveURL("/app/akun");
+const saved = expectHome;
 
 test("saldo awal di docs/RULES.md tertulis di Sheet, lalu app langsung terbuka", async ({ page, request }, info) => {
   const email = emailFor(info, "saldo");
@@ -41,6 +41,7 @@ test("saldo awal di docs/RULES.md tertulis di Sheet, lalu app langsung terbuka",
   expect(_meta.slice(2)).toEqual([["perkiraan_gajian", inDays(14)]]);
   await page.goto("/app");
   await saved(page);
+  await expect(page.getByText("Rp3.000.000").first()).toBeVisible();
 });
 
 test("titik ribuan muncul saat mengetik dan kursor tidak melompat", async ({ page }, info) => {

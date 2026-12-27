@@ -12,7 +12,7 @@ export const failureMessages: Record<ActionFailure, string> = {
 };
 
 /** Mengirim satu perubahan, lalu memuat ulang halaman supaya keadaan terbaru dari server yang tampil. */
-export function useAction(url: string) {
+export function useAction(url: string, onDone?: () => void) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [failure, setFailure] = useState<ActionFailure>();
@@ -33,6 +33,7 @@ export function useAction(url: string) {
         return false;
       }
       router.refresh();
+      onDone?.();
       return true;
     } catch {
       setFailure(navigator.onLine ? "google" : "offline");
