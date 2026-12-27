@@ -3,7 +3,7 @@
 Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 
 **Tahap aktif:** 2. Input harian. Rencana disetujui 2026-12-27.
-**Langkah berikutnya:** uji 2a dengan akun Google khusus test, lalu mulai 2b.
+**Langkah berikutnya:** deploy 2a dan uji dengan akun Google khusus test, merge PR 2a, lalu mulai 2b. Ringkasan serah terima ada di `docs/HANDOFF.md`.
 **Terhambat oleh:** akun Google khusus test dari pemilik. Akun yang dipakai di tahap 1 bukan akun khusus test.
 
 ## Tahap
@@ -21,7 +21,7 @@ Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 
 | Potongan | Isi | Status |
 | --- | --- | --- |
-| 2a | Beranda dari Sheet, navigasi, baris bermasalah, Lainnya | Kode selesai, belum diuji dengan Google asli |
+| 2a | Beranda dari Sheet, navigasi, baris bermasalah, Lainnya | Kode selesai di PR 6 yang belum di-merge. Belum di-deploy dan belum diuji dengan Google asli |
 | 2b | Catat belanja dan tarik tunai | Belum mulai |
 | 2c | Offline untuk belanja dan tarik tunai | Belum mulai |
 | 2d | Uang masuk, pindah, tambah akun, cocokkan saldo | Belum mulai |
@@ -43,7 +43,7 @@ Keputusan yang disetujui bersama rencana, selain yang sudah masuk `docs/RULES.md
 | 1b | Hubungkan Google Drive | Selesai. Terbukti dengan Google asli di komputer dan iPhone 13 |
 | 1c | Folder dan Sheet otomatis | Selesai. Terbukti dengan Google asli, kecuali putus di tengah yang baru diuji dengan Google tiruan |
 | 1d | Saldo awal | Selesai. Terbukti dari iPhone 13 ke Sheet asli |
-| 1e | Pemulihan dan Akun Google | Terbukti dengan Google asli, kecuali layar Sheet terhapus permanen |
+| 1e | Pemulihan dan Akun Google | Selesai. Terbukti dengan Google asli, kecuali layar Sheet terhapus permanen |
 
 Belum teruji dengan Google asli, tetapi lulus dengan Google tiruan:
 

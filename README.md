@@ -2,7 +2,7 @@
 
 Money tracker untuk banyak pengguna: input cepat dari HP, data dan analisis di Google Sheet milik masing-masing, dan Rencana (tabungan, iuran, event) yang bisa diisi bersama orang lain.
 
-**Status:** desain disetujui 27 Desember 2026. Tahap 1 sedang dikerjakan. Lihat `docs/PROGRESS.md` untuk posisi terakhir.
+**Status:** desain disetujui 27 Desember 2026. Tahap 1 selesai, tahap 2 sedang dikerjakan. Lihat `docs/PROGRESS.md` untuk posisi terakhir.
 
 ## Peta dokumen
 
@@ -15,6 +15,7 @@ Money tracker untuk banyak pengguna: input cepat dari HP, data dan analisis di G
 | `docs/RULES.md` | Aturan uang dan angka uji | Menyentuh perhitungan apa pun |
 | `docs/DESIGN_SYSTEM.md` | Token, komponen, dan layar | Menyentuh UI |
 | `docs/PROGRESS.md` | Tahap, bukti, dan catatan serah terima | Awal dan akhir sesi |
+| `docs/HANDOFF.md` | Ringkasan posisi terakhir dan langkah berikutnya | Berpindah sesi atau agent |
 | `design/tokens.css` | Token warna, font, dan ukuran Sisain | Menyentuh UI |
 | `design/laporan/` | Contoh PDF dan template acuannya | Mengerjakan Laporan PDF |
 | `design/screens/` | Gambar acuan setiap layar, daftar isinya di `README.md` folder itu | Menyentuh UI |
