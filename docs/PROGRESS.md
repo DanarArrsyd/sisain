@@ -3,14 +3,14 @@
 Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 
 **Tahap aktif:** 1. Akun dan Sheet otomatis.
-**Langkah berikutnya:** jalankan migrasi `google_connections`, lalu uji 1b dengan Google asli di komputer dan iPhone 13.
-**Terhambat oleh:** izin migrasi dan tiga rahasia di `.env.local` dan Vercel dari pemilik.
+**Langkah berikutnya:** uji penolakan akun berbeda dengan Google asli, lalu deploy dan uji 1b di iPhone 13.
+**Terhambat oleh:** rahasia di Vercel dan callback Vercel di Google Cloud dari pemilik.
 
 ## Tahap
 
 | Tahap | Status | Bukti |
 | --- | --- | --- |
-| 1. Akun dan Sheet otomatis | Berjalan, 1a selesai, 1b menunggu uji dengan Google asli | Lihat catatan sesi |
+| 1. Akun dan Sheet otomatis | Berjalan, 1a selesai, 1b menunggu uji di iPhone | Lihat catatan sesi |
 | 2. Input harian | Belum mulai | |
 | 3. Kewajiban dan periode | Belum mulai | |
 | 4. Rencana pribadi dan Dashboard | Belum mulai | |
@@ -22,7 +22,7 @@ Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 | Potongan | Isi | Status |
 | --- | --- | --- |
 | 1a | Login Google, sesi, manifest | Selesai. Login asli lulus di komputer dan iPhone 13 |
-| 1b | Hubungkan Google Drive | Kode selesai, belum diuji dengan Google asli |
+| 1b | Hubungkan Google Drive | Tersambung ke Google asli di komputer. Akun berbeda dan iPhone belum diuji |
 | 1c | Folder dan Sheet otomatis | Belum mulai |
 | 1d | Saldo awal | Belum mulai |
 | 1e | Pemulihan dan Akun Google | Belum mulai |
@@ -39,6 +39,12 @@ Keputusan yang disetujui bersama rencana:
 ## Catatan sesi
 
 Terbaru di atas. Simpan 10 catatan terakhir, sisanya hapus karena riwayat ada di Git.
+
+### 2026-12-27, Claude Code (uji 1b dengan Google asli)
+Selesai: migrasi `google_connections` di Supabase development, dan uji koneksi Drive di komputer.
+Bukti: test RLS lulus 6 dari 6 di Postgres project itu. Pemilik menghubungkan dua akun lewat Safari, dan akun kedua masih melihat layar Hubungkan saat akun pertama sudah tersambung. Token keduanya tersimpan terenkripsi, bisa dibuka untuk pemiliknya, dan gagal dibuka dengan ID akun lain. Token akun kedua berhasil dipakai meminta akses baru dengan scope `drive.file`, `openid`, dan email. Pembatalan izin kembali dengan pesan yang benar tanpa menyimpan koneksi.
+Belum selesai: penolakan akun berbeda baru diuji dengan Google tiruan. Uji iPhone 13 belum dilakukan.
+Perlu diketahui sesi berikutnya: PKCE terbukti diterima Google untuk client tipe Web. Salah satu akun yang tersambung bukan akun khusus test, jadi putuskan dulu sebelum 1c membuat file di Drive. Tombol "Back to safety" di peringatan Google tidak kembali ke app.
 
 ### 2026-12-27, Claude Code (kode 1b)
 Selesai: layar Hubungkan Google Drive, OAuth server dengan state dan PKCE, refresh token terenkripsi AES-256-GCM yang terikat ke ID pengguna, pemeriksaan akun Google harus sama dengan akun login, dan status koneksi di Akun Google.
