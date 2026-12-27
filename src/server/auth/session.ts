@@ -1,4 +1,6 @@
 import "server-only";
+import type { TimeZone } from "@/domain/time-zone";
+import { createAdminClient } from "@/server/admin-client";
 import { createSessionClient } from "./client";
 
 export type SessionUser = { id: string; email: string };
@@ -21,7 +23,13 @@ export async function getLoginGoogleSub(): Promise<string | null> {
   return typeof sub === "string" ? sub : null;
 }
 
-export async function getProfile(user: SessionUser): Promise<{ name: string; timeZone: string }> {
+/** Pengguna tidak punya hak tulis ke profiles, jadi perubahannya lewat server dengan ID dari sesi. */
+export async function saveTimeZone(user: SessionUser, timeZone: TimeZone): Promise<void> {
+  const { error } = await createAdminClient().from("profiles").update({ time_zone: timeZone }).eq("id", user.id);
+  if (error) throw new Error(`Zona waktu tidak bisa disimpan: ${error.code}`);
+}
+
+export async function getProfile(user: SessionUser): Promise<{ name: string; timeZone: TimeZone }> {
   const supabase = await createSessionClient();
   const { data, error } = await supabase.from("profiles").select("name, time_zone").eq("id", user.id).single();
   if (error) throw new Error(`Profil tidak bisa dibaca: ${error.code}`);

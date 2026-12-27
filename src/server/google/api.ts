@@ -32,13 +32,31 @@ export async function requestAccessToken(tokenUrl: string, client: Client, refre
   return body.access_token;
 }
 
+/** Token yang sudah tidak berlaku dianggap berhasil, karena izinnya memang sudah tidak ada. */
+export async function revokeToken(revokeUrl: string, refreshToken: string): Promise<void> {
+  const response = await fetch(revokeUrl, {
+    method: "POST",
+    body: new URLSearchParams({ token: refreshToken }),
+    cache: "no-store",
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (response.ok) return;
+  const { error } = (await response.json().catch(() => ({}))) as { error?: unknown };
+  if (error !== "invalid_token") throw new GoogleApiError(response.status);
+}
+
 const MAX_ATTEMPTS = 3;
 
 /** Hanya 429 yang dicoba ulang, karena saat itu Google pasti belum mengerjakan permintaannya. */
-export async function callGoogle<T>(url: string, accessToken: string, body?: object, baseDelay = 1_000): Promise<T> {
+export async function callGoogle<T>(
+  url: string,
+  accessToken: string,
+  body?: object,
+  { method = body ? "POST" : "GET", baseDelay = 1_000 }: { method?: "GET" | "POST" | "PATCH"; baseDelay?: number } = {},
+): Promise<T> {
   for (let attempt = 1; ; attempt++) {
     const response = await fetch(url, {
-      method: body ? "POST" : "GET",
+      method,
       headers: { authorization: `Bearer ${accessToken}`, ...(body && { "content-type": "application/json" }) },
       body: body && JSON.stringify(body),
       cache: "no-store",

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { test } from "node:test";
-import { GoogleApiError, GoogleDisconnectedError, callGoogle, requestAccessToken } from "./api.ts";
+import { GoogleApiError, GoogleDisconnectedError, callGoogle, requestAccessToken, revokeToken } from "./api.ts";
 
 async function serve(statuses: number[], body: object, run: (url: string, calls: () => number) => Promise<void>) {
   let calls = 0;
@@ -20,19 +20,19 @@ async function serve(statuses: number[], body: object, run: (url: string, calls:
 
 test("429 dicoba ulang sampai berhasil", () =>
   serve([429, 429, 200], { id: "x" }, async (url, calls) => {
-    assert.deepEqual(await callGoogle(url, "t", {}, 1), { id: "x" });
+    assert.deepEqual(await callGoogle(url, "t", {}, { baseDelay: 1 }), { id: "x" });
     assert.equal(calls(), 3);
   }));
 
 test("429 terus-menerus berhenti setelah tiga kali", () =>
   serve([429], {}, async (url, calls) => {
-    await assert.rejects(callGoogle(url, "t", {}, 1), GoogleApiError);
+    await assert.rejects(callGoogle(url, "t", {}, { baseDelay: 1 }), GoogleApiError);
     assert.equal(calls(), 3);
   }));
 
 test("500 tidak diulang, karena filenya mungkin sudah jadi", () =>
   serve([500], {}, async (url, calls) => {
-    await assert.rejects(callGoogle(url, "t", {}, 1), GoogleApiError);
+    await assert.rejects(callGoogle(url, "t", {}, { baseDelay: 1 }), GoogleApiError);
     assert.equal(calls(), 1);
   }));
 
@@ -41,4 +41,10 @@ test("izin yang dicabut dibedakan dari gangguan Google", async () => {
     assert.rejects(requestAccessToken(url, { id: "a", secret: "b" }, "r"), GoogleDisconnectedError));
   await serve([503], {}, (url) =>
     assert.rejects(requestAccessToken(url, { id: "a", secret: "b" }, "r"), GoogleApiError));
+});
+
+test("mencabut izin yang sudah tidak ada dianggap berhasil, gangguan Google tidak", async () => {
+  await serve([200], {}, (url) => revokeToken(url, "r"));
+  await serve([400], { error: "invalid_token" }, (url) => revokeToken(url, "r"));
+  await serve([503], {}, (url) => assert.rejects(revokeToken(url, "r"), GoogleApiError));
 });
