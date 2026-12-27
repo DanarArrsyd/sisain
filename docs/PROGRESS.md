@@ -3,8 +3,8 @@
 Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 
 **Tahap aktif:** 1. Akun dan Sheet otomatis.
-**Langkah berikutnya:** deploy 1e, lalu buktikan apakah Sheet lama masih bisa dibuka setelah izin dicabut dan dihubungkan ulang.
-**Terhambat oleh:** izin deploy dari pemilik.
+**Langkah berikutnya:** uji pencabutan izin dari halaman akun Google, lalu merge PR 1e.
+**Terhambat oleh:** tidak ada.
 
 ## Tahap
 
@@ -25,7 +25,7 @@ Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 | 1b | Hubungkan Google Drive | Selesai. Terbukti dengan Google asli di komputer dan iPhone 13 |
 | 1c | Folder dan Sheet otomatis | Selesai. Terbukti dengan Google asli, kecuali putus di tengah yang baru diuji dengan Google tiruan |
 | 1d | Saldo awal | Selesai. Terbukti dari iPhone 13 ke Sheet asli |
-| 1e | Pemulihan dan Akun Google | Kode selesai. Hubungkan ulang setelah izin dicabut belum terbukti dengan Google asli |
+| 1e | Pemulihan dan Akun Google | Terbukti dengan Google asli, kecuali pencabutan izin dari halaman akun Google dan Sheet terhapus permanen |
 
 Keputusan yang disetujui bersama rencana:
 
@@ -39,6 +39,12 @@ Keputusan yang disetujui bersama rencana:
 ## Catatan sesi
 
 Terbaru di atas. Simpan 10 catatan terakhir, sisanya hapus karena riwayat ada di Git.
+
+### 2026-12-27, Claude Code (uji 1e dengan Google asli)
+Selesai: deploy 1e ke `sisain-dev`, lalu pemilik menguji zona waktu, Sampah, dan putuskan Drive.
+Bukti: log mencatat zona waktu, pemulihan, dan pemutusan yang berhasil. Setelah izin dicabut lewat app dan dihubungkan ulang, folder dan Sheet yang tersambung sama persis dengan sebelumnya, masih terbaca, dan tidak ada file baru. Risiko kehilangan akses di catatan sebelumnya tidak terjadi lewat jalur ini.
+Perbaikan: setelah hubungkan ulang, app selalu menampilkan "Sheet sudah jadi" walaupun saldonya sudah ada. Sekarang server yang menentukan layar berikutnya. Test lama menerima dua layar sehingga tidak menangkapnya, dan sudah diperketat.
+Belum selesai: pencabutan izin dari halaman akun Google dan layar Sheet terhapus permanen belum diuji lewat app dengan Google asli.
 
 ### 2026-12-27, Claude Code (kode 1e)
 Selesai: layar Sheet di Sampah, Sheet terhapus permanen, dan Google terputus. Zona waktu dan putuskan Google Drive di Akun Google.
