@@ -11,6 +11,9 @@ const googleCodes = new Map<string, { sub: string; scope: string; challenge: str
 type DriveFile = { id: string; owner: string; name: string; mimeType: string; appProperties: { sisain: string }; parents?: string[]; sheets: number[]; batches: number; tables: Record<string, unknown[][]> };
 const files = new Map<string, DriveFile>();
 const failedOnce = new Set<string>();
+const trashed = new Set<string>();
+const revoked = new Set<string>();
+const zones = new Map<string, string>();
 
 const cookie = (header: string | undefined, name: string) => {
   const value = new RegExp(`(?:^|; )${name}=([^;]+)`).exec(header ?? "")?.[1];
@@ -87,7 +90,7 @@ createServer(async (req, res) => {
     const form = new URLSearchParams(raw);
     if (form.get("grant_type") === "refresh_token") {
       const owner = (form.get("refresh_token") ?? "").replace("refresh-", "");
-      if (owner.includes("dicabut")) return json(400, { error: "invalid_grant" });
+      if (owner.includes("dicabut") || revoked.has(owner)) return json(400, { error: "invalid_grant" });
       return json(200, { access_token: `akses-${owner}` });
     }
     const code = form.get("code") ?? "";
@@ -120,11 +123,42 @@ createServer(async (req, res) => {
     return json(200, [...files.values()].filter((file) => file.owner === `sub-${url.searchParams.get("email")}`));
   }
 
+  // Mengubah Drive dari luar app, seperti yang dilakukan pengguna di drive.google.com.
+  if (url.pathname === "/google/change") {
+    const email = `sub-${url.searchParams.get("email")}`;
+    const change = url.searchParams.get("change");
+    const own = [...files.values()].filter((file) => file.owner === email);
+    const id = own.find(({ appProperties }) => appProperties.sisain === (change === "trash-folder" ? "folder" : "keuangan"))?.id ?? "";
+    if (change === "revoke") revoked.add(email);
+    else if (change === "delete") files.delete(id);
+    else trashed.add(id);
+    return json(200, {});
+  }
+  if (url.pathname === "/google/revoke") {
+    const revokedOwner = (new URLSearchParams(raw).get("token") ?? "").replace("refresh-", "");
+    if (revokedOwner.includes("macet") && !failedOnce.has(revokedOwner)) {
+      failedOnce.add(revokedOwner);
+      return json(503, {});
+    }
+    revoked.add(revokedOwner);
+    return json(200, {});
+  }
+
+  const single = /^\/google\/drive\/files\/([\w-]+)$/.exec(url.pathname);
+  if (single) {
+    const file = files.get(single[1]!);
+    if (!file || file.owner !== owner) return json(404, {});
+    if (req.method === "PATCH" && JSON.parse(raw).trashed === false) trashed.delete(file.id);
+    const explicitlyTrashed = trashed.has(file.id);
+    // Status "ikut masuk Sampah" sengaja tidak diperbarui, seperti Drive asli di detik-detik pertama.
+    return json(200, { name: file.name, parents: file.parents, trashed: explicitlyTrashed, explicitlyTrashed });
+  }
+
   if (url.pathname === "/google/drive/files") {
     await new Promise((resolve) => setTimeout(resolve, 150));
     if (req.method === "GET") {
       const marker = /value='(\w+)'/.exec(url.searchParams.get("q") ?? "")?.[1];
-      return json(200, { files: [...files.values()].filter((file) => file.owner === owner && file.appProperties.sisain === marker) });
+      return json(200, { files: [...files.values()].filter((file) => file.owner === owner && file.appProperties.sisain === marker && !trashed.has(file.id)) });
     }
     const file: DriveFile = { ...JSON.parse(raw), id: randomUUID(), owner, sheets: [0], batches: 0, tables: {
       Akun: [["nama", "tipe", "saldo_awal", "tanggal_saldo_awal", "ikut_dihitung"]],
@@ -166,8 +200,14 @@ createServer(async (req, res) => {
 
   if (url.pathname === "/rest/v1/google_connections") {
     if (req.headers.apikey !== "test-secret") return json(401, { code: "42501", message: "ditolak" });
+    if (req.method === "DELETE") {
+      connections.delete((url.searchParams.get("user_id") ?? "").replace("eq.", ""));
+      res.writeHead(204);
+      return res.end();
+    }
     if (req.method === "POST") {
       const row = JSON.parse(raw);
+      revoked.delete(row.google_sub);
       connections.set(row.user_id, { setup_step: "folder", folder_id: null, spreadsheet_id: null, setup_locked_until: null, ...connections.get(row.user_id), ...row });
       res.writeHead(201);
       return res.end();
@@ -181,9 +221,15 @@ createServer(async (req, res) => {
     return json(200, match ? [row] : []);
   }
 
+  if (url.pathname === "/rest/v1/profiles" && req.method === "PATCH") {
+    if (req.headers.apikey !== "test-secret") return json(401, { code: "42501", message: "ditolak" });
+    zones.set((url.searchParams.get("id") ?? "").replace("eq.", ""), JSON.parse(raw).time_zone);
+    res.writeHead(204);
+    return res.end();
+  }
   if (url.pathname === "/rest/v1/profiles") {
     const user = users.get((req.headers.authorization ?? "").replace("Bearer ", ""));
-    return user ? json(200, { name: "Danar Arrasyid", time_zone: "Asia/Jakarta" }) : json(406, { code: "PGRST116" });
+    return user ? json(200, { name: "Danar Arrasyid", time_zone: zones.get(user.id) ?? "Asia/Jakarta" }) : json(406, { code: "PGRST116" });
   }
 
   if (url.pathname === "/auth/v1/token") {
