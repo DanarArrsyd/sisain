@@ -192,6 +192,8 @@ createServer(async (req, res) => {
     }
     if (failOnce("gagal")) return json(503, {});
     const { requests } = JSON.parse(raw) as { requests: { updateCells?: { start: { sheetId: number; rowIndex: number; columnIndex: number }; rows: { values: { userEnteredValue?: object }[] }[] }; appendCells?: { sheetId: number; rows: { values: { userEnteredValue?: object }[] }[] }; addSheet?: { properties: { sheetId: number } }; deleteSheet?: { sheetId: number } }[] };
+    const savesEntry = requests.some(({ appendCells }) => appendCells?.sheetId === 2);
+    if (savesEntry && failOnce("tolak")) return json(503, {});
     for (const { addSheet, deleteSheet, appendCells, updateCells } of requests) {
       if (updateCells?.start.sheetId === 2 && updateCells.start.rowIndex > 0) {
         const { rowIndex, columnIndex } = updateCells.start;
@@ -200,7 +202,7 @@ createServer(async (req, res) => {
       }
       if (appendCells) {
         const rows = appendCells.rows.map(({ values }) => values.map(({ userEnteredValue }) => (userEnteredValue ? Object.values(userEnteredValue)[0] : "")));
-        file.tables[appendCells.sheetId === 3 ? "Akun" : "_meta"]!.push(...rows);
+        file.tables[{ 2: "Transaksi", 3: "Akun", 4: "Kategori" }[appendCells.sheetId] ?? "_meta"]!.push(...rows);
       }
       if (addSheet) {
         if (file.sheets.includes(addSheet.properties.sheetId)) return json(400, {});
@@ -211,6 +213,7 @@ createServer(async (req, res) => {
     file.batches++;
     // Saldonya sudah tertulis, tetapi jawabannya tidak sampai ke app.
     if (requests.some(({ appendCells }) => appendCells) && failOnce("hilang")) return json(500, {});
+    if (savesEntry && failOnce("telan")) return json(500, {});
     return json(200, {});
   }
 
