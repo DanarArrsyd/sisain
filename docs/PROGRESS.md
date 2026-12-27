@@ -3,14 +3,14 @@
 Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 
 **Tahap aktif:** 1. Akun dan Sheet otomatis.
-**Langkah berikutnya:** perbarui Sheet test dan deploy ulang, lalu uji ganti nama dan pindah file.
-**Terhambat oleh:** izin pemilik untuk mengubah Sheet test.
+**Langkah berikutnya:** pemilik me-review dan merge PR 1c, lalu mulai 1d (saldo awal).
+**Terhambat oleh:** tidak ada.
 
 ## Tahap
 
 | Tahap | Status | Bukti |
 | --- | --- | --- |
-| 1. Akun dan Sheet otomatis | Berjalan, 1a selesai, 1a dan 1b selesai, 1c menunggu uji ganti nama dan pindah file | Lihat catatan sesi |
+| 1. Akun dan Sheet otomatis | Berjalan, 1a selesai, 1a dan 1b selesai, 1c selesai dan menunggu review | Lihat catatan sesi |
 | 2. Input harian | Belum mulai | |
 | 3. Kewajiban dan periode | Belum mulai | |
 | 4. Rencana pribadi dan Dashboard | Belum mulai | |
@@ -23,7 +23,7 @@ Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 | --- | --- | --- |
 | 1a | Login Google, sesi, manifest | Selesai. Login asli lulus di komputer dan iPhone 13 |
 | 1b | Hubungkan Google Drive | Selesai. Terbukti dengan Google asli di komputer dan iPhone 13 |
-| 1c | Folder dan Sheet otomatis | Sheet asli terbentuk lewat app. Putus di tengah serta ganti nama dan pindah belum diuji dengan Google asli |
+| 1c | Folder dan Sheet otomatis | Selesai. Terbukti dengan Google asli, kecuali putus di tengah yang baru diuji dengan Google tiruan |
 | 1d | Saldo awal | Belum mulai |
 | 1e | Pemulihan dan Akun Google | Belum mulai |
 
@@ -44,7 +44,8 @@ Terbaru di atas. Simpan 10 catatan terakhir, sisanya hapus karena riwayat ada di
 Selesai: migrasi `sheet_setup`, deploy ke `sisain-dev`, dan pembuatan Sheet lewat app di akun test.
 Bukti: dari delapan permintaan kunci bersamaan ke database asli, hanya satu yang dapat. Pemilik membuat Sheet lewat app, dan log mencatat empat langkah selesai dalam 6 detik. Di Drive ada tepat satu folder dan satu file, ID-nya cocok dengan database, dan semua tab, header, kategori awal, serta versi skema sesuai template.
 Perbaikan: kolom kotak centang diganti validasi TRUE atau FALSE, karena Google mengisi FALSE di 1.000 baris dan baris kosong terbaca berisi. Sudah dicek di Google asli, semua tab data sekarang kosong kecuali Kategori.
-Belum selesai: Sheet test yang sudah jadi masih memakai kotak centang, dan versi yang di-deploy masih versi lama. Putus di tengah baru teruji dengan Google tiruan. Ganti nama dan pindah file belum diuji.
+Sheet test dan versi di `sisain-dev` sudah diperbarui. Pemilik mengganti nama file dan memindahkannya ke luar folder Sisain, dan file itu tetap terbaca lengkap dari ID yang tersimpan, tanpa file baru.
+Belum selesai: putus di tengah baru teruji dengan Google tiruan.
 Perlu diketahui sesi berikutnya: validasi TRUE atau FALSE tidak punya dropdown. Hanya `TRUE` dan `FALSE` yang diterima, tidak termasuk `BENAR` atau `1`.
 
 ### 2026-12-27, Claude Code (kode 1c)
