@@ -2,8 +2,8 @@
 
 Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 
-**Tahap aktif:** 2. Input harian. Belum disetujui untuk dikerjakan.
-**Langkah berikutnya:** tulis rencana tahap 2 dan minta persetujuan pemilik.
+**Tahap aktif:** 2. Input harian. Rencana disetujui 2026-12-27.
+**Langkah berikutnya:** uji 2a dengan akun Google khusus test, lalu mulai 2b.
 **Terhambat oleh:** akun Google khusus test dari pemilik. Akun yang dipakai di tahap 1 bukan akun khusus test.
 
 ## Tahap
@@ -11,11 +11,29 @@ Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 | Tahap | Status | Bukti |
 | --- | --- | --- |
 | 1. Akun dan Sheet otomatis | Selesai 2026-12-27 | Tabel potongan dan catatan sesi di bawah |
-| 2. Input harian | Siap direncanakan | |
+| 2. Input harian | Berjalan | |
 | 3. Kewajiban dan periode | Belum mulai | |
 | 4. Rencana pribadi dan Dashboard | Belum mulai | |
 | 5. Rencana bersama | Belum mulai | |
 | 6. Siap dibuka ke umum | Belum mulai | |
+
+## Potongan tahap 2
+
+| Potongan | Isi | Status |
+| --- | --- | --- |
+| 2a | Beranda dari Sheet, navigasi, baris bermasalah, Lainnya | Kode selesai, belum diuji dengan Google asli |
+| 2b | Catat belanja dan tarik tunai | Belum mulai |
+| 2c | Offline untuk belanja dan tarik tunai | Belum mulai |
+| 2d | Uang masuk, pindah, tambah akun, cocokkan saldo | Belum mulai |
+| 2e | Riwayat dan filter | Belum mulai |
+| 2f | Detail, ubah, hapus, konflik | Belum mulai |
+
+Keputusan yang disetujui bersama rencana, selain yang sudah masuk `docs/RULES.md`:
+
+- Kategori bawaan ditambah "Biaya admin" (keluar) dan "Bonus" (masuk). "Bensin" di gambar tetap kategori Transport.
+- Filter Riwayat mengikuti dokumen: ditambah pencarian dan kategori yang tidak ada di gambar.
+- Gaji, Refund, dan rentang "Periode gajian" disembunyikan sampai tahap 3. Gaji sebelum itu diketik langsung di Sheet.
+- Tombol dan menu yang potongannya belum jadi tidak ditampilkan.
 
 ## Potongan tahap 1
 
@@ -52,6 +70,12 @@ Keputusan yang disetujui bersama rencana:
 ## Catatan sesi
 
 Terbaru di atas. Simpan 10 catatan terakhir, sisanya hapus karena riwayat ada di Git.
+
+### 2026-12-27, Claude Code (kode 2a)
+Selesai: perhitungan saldo dan pemeriksaan baris di `src/domain/`, pembacaan Sheet yang mengisi ID dan menandai baris salah, Beranda, navigasi bawah, Lainnya, dan layar Perlu dicek. Data terakhir disimpan di IndexedDB per pengguna dan dihapus saat keluar.
+Bukti: typecheck, lint, dan `npm test` (62 test) lulus. `npm run test:e2e` lulus 84 dari 84 di WebKit dengan Google tiruan. Angka uji baris 1 sampai 3 di `docs/RULES.md` cocok di `src/domain/` dan di Beranda.
+Belum selesai: belum diuji dengan Google asli, karena akun yang ada bukan akun khusus test. Belum di-deploy.
+Perlu diketahui sesi berikutnya: `/app` sekarang membuka Beranda, dan status Sampah, terhapus, atau terputus datang dari `/api/sheet/ledger`. Transaksi yang ditambah lewat app harus memanggil `reload` dari `useLedger`. Nomor baris hanya dipakai di dalam kunci, langsung setelah pembacaan. Judul belanja di daftar memakai kategori, dan catatannya masuk keterangan. Sheet yang dibuat sebelum 2a belum punya kategori "Biaya admin" dan "Bonus".
 
 ### 2026-12-27, Claude Code (uji 1e dengan Google asli)
 Selesai: deploy 1e ke `sisain-dev`, lalu pemilik menguji zona waktu, Sampah, dan putuskan Drive.
@@ -110,12 +134,6 @@ Selesai: layar Hubungkan Google Drive, OAuth server dengan state dan PKCE, refre
 Bukti: typecheck, lint, dan `npm test` (8 test) lulus. `npm run test:e2e` lulus 22 dari 22 di WebKit memakai Supabase dan Google tiruan, termasuk batal, akun berbeda, izin tidak dicentang, state palsu, dan isolasi dua akun. Tidak ada rahasia di bundle browser.
 Belum selesai: migrasi `google_connections` dan test RLS-nya belum dijalankan. Uji dengan Google asli belum dilakukan.
 Perlu diketahui sesi berikutnya: dokumentasi Google untuk client tipe Web tidak menyebut PKCE, jadi dukungannya perlu dibuktikan saat uji asli. Setelah tersambung, `/app` sementara menuju `/app/akun` sampai 1c. Koneksi berstatus `disconnected` sementara menampilkan layar Hubungkan, layar Google terputus dibuat di 1e. `TEST_GOOGLE_URL` hanya untuk test dan diabaikan di Vercel. Pembatasan permintaan belum ada.
-
-### 2026-12-27, Claude Code (uji iPhone 13)
-Selesai: deploy development di `https://sisain-dev.vercel.app` dan uji login di iPhone 13.
-Bukti: pemilik melaporkan login berhasil dari Safari dan dari ikon Home Screen. Log Supabase mencatat dua login iPhone yang tuntas, tetapi tidak bisa membedakan Safari dan Home Screen. Login email di Supabase sudah mati dan pendaftaran Google terbuka.
-Belum selesai: client secret Google yang lama perlu dinonaktifkan pemilik, kalau belum. Tampilan bagian atas layar dari ikon Home Screen belum dilihat agent.
-Perlu diketahui sesi berikutnya: project Vercel `sisain-dev` tidak tersambung ke GitHub. Deploy ulang memakai `vercel deploy --prod`. Fungsinya berjalan di `dub1` supaya dekat Supabase development. Untuk 1b, tambahkan `https://sisain-dev.vercel.app/api/google/callback` ke OAuth client. Callback ganda yang dicatat di bawah bukan kegagalan login: di komputer ada permintaan kedua dari user agent lain, kemungkinan pratinjau link, dan di iPhone callback tambahannya tidak diawali proses login.
 
 Format:
 
