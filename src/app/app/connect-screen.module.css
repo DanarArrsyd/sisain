@@ -1,0 +1,33 @@
+.heading,
+.limits {
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.heading {
+  margin: 20px 0 8px;
+}
+
+.limits {
+  margin: 26px 0 8px;
+}
+
+.body {
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.spacer {
+  flex: 1;
+  min-height: 20px;
+}
+
+.notice {
+  margin-bottom: 20px;
+}
+
+.later {
+  margin-top: 10px;
+}

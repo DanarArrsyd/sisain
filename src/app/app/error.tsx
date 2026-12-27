@@ -1,5 +1,6 @@
 "use client";
 
+import buttons from "@/components/button.module.css";
 import { PocketScreen } from "@/components/pocket-screen";
 import styles from "./error.module.css";
 
@@ -9,7 +10,7 @@ export default function AppError({ reset }: { error: Error; reset: () => void })
       <h2 className={styles.heading}>Halaman belum bisa dibuka</h2>
       <p className={styles.body}>Periksa internet, lalu coba lagi.</p>
       <div className={styles.spacer} />
-      <button className={styles.retry} type="button" onClick={reset}>
+      <button className={buttons.primary} type="button" onClick={reset}>
         Coba lagi
       </button>
     </PocketScreen>
