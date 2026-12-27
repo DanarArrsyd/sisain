@@ -3,14 +3,14 @@
 Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 
 **Tahap aktif:** 1. Akun dan Sheet otomatis.
-**Langkah berikutnya:** pemilik memastikan angka di Sheet test sama dengan yang diketik, me-review dan merge PR 1d, lalu mulai 1e.
+**Langkah berikutnya:** kerjakan 1e (pemulihan dan Akun Google).
 **Terhambat oleh:** tidak ada.
 
 ## Tahap
 
 | Tahap | Status | Bukti |
 | --- | --- | --- |
-| 1. Akun dan Sheet otomatis | Berjalan, 1a selesai, 1a sampai 1c selesai, 1d menunggu review | Lihat catatan sesi |
+| 1. Akun dan Sheet otomatis | Berjalan, 1a selesai, 1a sampai 1d selesai, 1e dikerjakan | Lihat catatan sesi |
 | 2. Input harian | Belum mulai | |
 | 3. Kewajiban dan periode | Belum mulai | |
 | 4. Rencana pribadi dan Dashboard | Belum mulai | |
@@ -24,7 +24,7 @@ Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 | 1a | Login Google, sesi, manifest | Selesai. Login asli lulus di komputer dan iPhone 13 |
 | 1b | Hubungkan Google Drive | Selesai. Terbukti dengan Google asli di komputer dan iPhone 13 |
 | 1c | Folder dan Sheet otomatis | Selesai. Terbukti dengan Google asli, kecuali putus di tengah yang baru diuji dengan Google tiruan |
-| 1d | Saldo awal | Tersimpan dari iPhone 13 ke Sheet asli. Kesesuaian angka menunggu konfirmasi pemilik |
+| 1d | Saldo awal | Selesai. Terbukti dari iPhone 13 ke Sheet asli |
 | 1e | Pemulihan dan Akun Google | Belum mulai |
 
 Keputusan yang disetujui bersama rencana:
@@ -43,7 +43,8 @@ Terbaru di atas. Simpan 10 catatan terakhir, sisanya hapus karena riwayat ada di
 ### 2026-12-27, Claude Code (uji 1d di iPhone 13)
 Selesai: deploy 1d ke `sisain-dev`, dan saldo awal diisi pemilik dari iPhone 13.
 Bukti: log mencatat satu penyimpanan yang berhasil. Di Sheet asli ada tepat dua akun, M-Banking dan Cash, dengan saldo berupa angka bulat, tanggal hari itu, dan `TRUE`. Perkiraan gajian tersimpan di `_meta`. Saat app dibuka lagi, `/app` langsung menuju Akun Google. File yang sudah diganti nama dan dipindahkan tetap menjadi tujuan penulisan.
-Belum selesai: pemilik belum memastikan angka di Sheet sama dengan yang diketik. Agent belum melihat tampilan pemilih tanggal di iPhone.
+Pemilik memastikan angka di Sheet sama dengan yang diketik.
+Belum selesai: agent belum melihat tampilan pemilih tanggal di iPhone.
 
 ### 2026-12-27, Claude Code (kode 1d)
 Selesai: layar Isi saldo awal, input nominal dengan titik ribuan, aturan nominal dan tanggal di `src/domain/`, serta penulisan akun dan perkiraan gajian dalam satu batch.
