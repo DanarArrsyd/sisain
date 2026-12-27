@@ -2,7 +2,7 @@
 
 Money tracker untuk banyak pengguna: input cepat dari HP, data dan analisis di Google Sheet milik masing-masing, dan Rencana (tabungan, iuran, event) yang bisa diisi bersama orang lain.
 
-**Status:** desain disetujui 27 Desember 2026. Belum ada kode. Lihat `docs/PROGRESS.md` untuk posisi terakhir.
+**Status:** desain disetujui 27 Desember 2026. Tahap 1 sedang dikerjakan. Lihat `docs/PROGRESS.md` untuk posisi terakhir.
 
 ## Peta dokumen
 
@@ -40,4 +40,17 @@ Rahasia diisi langsung oleh pemilik di `.env.local` dan Vercel. Jangan ditempel 
 
 ## Menjalankan
 
-Perintah belum ada karena project belum di-scaffold. Isi bagian ini di tahap 1 dengan perintah yang sudah benar-benar dijalankan.
+Butuh Node.js 22.18 atau lebih baru.
+
+```bash
+npm install
+cp .env.example .env.local   # lalu isi nilainya
+npm run dev                  # http://localhost:3000/app
+```
+
+| Perintah | Isi |
+| --- | --- |
+| `npm run typecheck` | Pemeriksaan tipe |
+| `npm run lint` | ESLint |
+| `npm test` | Test unit |
+| `npm run test:e2e` | Alur login di WebKit dengan Supabase Auth tiruan. Jalankan `npx playwright install webkit` satu kali sebelumnya |
