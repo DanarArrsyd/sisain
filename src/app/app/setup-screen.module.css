@@ -1,0 +1,68 @@
+.steps {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  border-bottom: 1px solid var(--line);
+}
+
+.icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-pill);
+}
+
+.icon svg {
+  fill: none;
+  stroke: currentColor;
+}
+
+.finished {
+  background: var(--success);
+  color: var(--on-primary);
+}
+
+.failed {
+  background: var(--danger);
+  color: var(--on-primary);
+  font-weight: 800;
+}
+
+.waiting {
+  border: 2px solid var(--line-control);
+}
+
+/* Diam, karena hanya Si Sisa yang boleh bergerak berulang. */
+.running {
+  border: 4px solid var(--primary-soft);
+  border-top-color: var(--primary);
+}
+
+.notice {
+  margin-top: 20px;
+}
+
+.spacer {
+  flex: 1;
+  min-height: 20px;
+}
+
+.later {
+  margin-top: 10px;
+}
+
+.note {
+  color: var(--ink-muted);
+  font-size: 14px;
+  line-height: 22px;
+}

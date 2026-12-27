@@ -8,6 +8,10 @@ const users = new Map<string, { id: string; email: string; identities: object[] 
 const connections = new Map<string, Record<string, unknown>>();
 const googleCodes = new Map<string, { sub: string; scope: string; challenge: string; redirectUri: string }>();
 
+type DriveFile = { id: string; owner: string; name: string; mimeType: string; appProperties: { sisain: string }; parents?: string[]; sheets: number[]; batches: number };
+const files = new Map<string, DriveFile>();
+const failedOnce = new Set<string>();
+
 const cookie = (header: string | undefined, name: string) => {
   const value = new RegExp(`(?:^|; )${name}=([^;]+)`).exec(header ?? "")?.[1];
   return value && decodeURIComponent(value);
@@ -81,6 +85,11 @@ createServer(async (req, res) => {
 
   if (url.pathname === "/google/token") {
     const form = new URLSearchParams(raw);
+    if (form.get("grant_type") === "refresh_token") {
+      const owner = (form.get("refresh_token") ?? "").replace("refresh-", "");
+      if (owner.includes("dicabut")) return json(400, { error: "invalid_grant" });
+      return json(200, { access_token: `akses-${owner}` });
+    }
     const code = form.get("code") ?? "";
     const entry = googleCodes.get(code);
     googleCodes.delete(code);
@@ -99,21 +108,69 @@ createServer(async (req, res) => {
     });
   }
 
+  // Keadaan Google ditentukan oleh isi email akun test.
+  const owner = (req.headers.authorization ?? "").replace("Bearer akses-", "");
+  const failOnce = (kind: string) => {
+    if (!owner.includes(kind) || failedOnce.has(`${kind}-${owner}`)) return false;
+    failedOnce.add(`${kind}-${owner}`);
+    return true;
+  };
+
+  if (url.pathname === "/google/files") {
+    return json(200, [...files.values()].filter((file) => file.owner === `sub-${url.searchParams.get("email")}`));
+  }
+
+  if (url.pathname === "/google/drive/files") {
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    if (req.method === "GET") {
+      const marker = /value='(\w+)'/.exec(url.searchParams.get("q") ?? "")?.[1];
+      return json(200, { files: [...files.values()].filter((file) => file.owner === owner && file.appProperties.sisain === marker) });
+    }
+    const file: DriveFile = { ...JSON.parse(raw), id: randomUUID(), owner, sheets: [0], batches: 0 };
+    files.set(file.id, file);
+    // Filenya sudah jadi, tetapi jawabannya tidak sampai ke app.
+    if (file.appProperties.sisain === "keuangan" && failOnce("putus")) return json(500, {});
+    return json(200, { id: file.id });
+  }
+
+  const sheet = /^\/google\/sheets\/spreadsheets\/([\w-]+)(:batchUpdate)?$/.exec(url.pathname);
+  if (sheet) {
+    const file = files.get(sheet[1]!);
+    if (!file || file.owner !== owner) return json(404, {});
+    if (!sheet[2]) return json(200, { sheets: file.sheets.map((sheetId) => ({ properties: { sheetId } })) });
+    if (failOnce("gagal")) return json(503, {});
+    const { requests } = JSON.parse(raw) as { requests: { addSheet?: { properties: { sheetId: number } }; deleteSheet?: { sheetId: number } }[] };
+    for (const { addSheet, deleteSheet } of requests) {
+      if (addSheet) {
+        if (file.sheets.includes(addSheet.properties.sheetId)) return json(400, {});
+        file.sheets.push(addSheet.properties.sheetId);
+      }
+      if (deleteSheet) file.sheets = file.sheets.filter((id) => id !== deleteSheet.sheetId);
+    }
+    file.batches++;
+    return json(200, {});
+  }
+
   if (url.pathname === "/rest/v1/google_connections") {
     if (req.headers.apikey !== "test-secret") return json(401, { code: "42501", message: "ditolak" });
     if (req.method === "POST") {
       const row = JSON.parse(raw);
-      connections.set(row.user_id, { ...connections.get(row.user_id), ...row });
+      connections.set(row.user_id, { setup_step: "folder", folder_id: null, spreadsheet_id: null, setup_locked_until: null, ...connections.get(row.user_id), ...row });
       res.writeHead(201);
       return res.end();
     }
     const row = connections.get((url.searchParams.get("user_id") ?? "").replace("eq.", ""));
-    return json(200, row ? [row] : []);
+    const equals = (name: string) => !url.searchParams.has(name) || `eq.${row?.[name]}` === url.searchParams.get(name);
+    const lockedUntil = row?.setup_locked_until as string | null | undefined;
+    const free = !url.searchParams.has("or") || !lockedUntil || Date.parse(lockedUntil) < Date.now();
+    const match = row && equals("status") && equals("setup_locked_until") && free;
+    if (match && req.method === "PATCH") Object.assign(row, JSON.parse(raw));
+    return json(200, match ? [row] : []);
   }
 
   if (url.pathname === "/rest/v1/profiles") {
     const user = users.get((req.headers.authorization ?? "").replace("Bearer ", ""));
-    return json(200, user ? [{ name: "Danar Arrasyid" }] : []);
+    return user ? json(200, { name: "Danar Arrasyid", time_zone: "Asia/Jakarta" }) : json(406, { code: "PGRST116" });
   }
 
   if (url.pathname === "/auth/v1/token") {

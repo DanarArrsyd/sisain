@@ -79,7 +79,8 @@ My Drive
 - Template dibuat dari kode, bukan menyalin file template, karena `drive.file` tidak memberi akses ke file template.
 - Folder dan file diberi `appProperties` berisi penanda app.
 - Pembuatan harus aman diulang: simpan setiap ID begitu jadi, dan sebelum membuat, cari file dengan penanda yang sama. Dua klik atau koneksi putus tidak boleh menghasilkan dua file.
-- Zona waktu dan locale Sheet diisi saat dibuat.
+- Zona waktu dan locale Sheet diisi saat dibuat. Locale-nya `in_ID`. Di locale ini jam diketik `12:40` dan tampil `12.40`, sedangkan `9.05` dibaca Google sebagai tanggal (dicek 2026-12-27).
+- Kolom TRUE atau FALSE tidak memakai kotak centang. Google mengisi kotak centang dengan FALSE di semua baris, sehingga baris kosong terbaca berisi (dicek 2026-12-27).
 
 | Kondisi file | Tindakan |
 | --- | --- |
@@ -152,7 +153,7 @@ Dicek 2026-12-27: Sheets API membatasi baca dan tulis masing-masing 300 perminta
 | Tabel | Isi |
 | --- | --- |
 | `profiles` | Nama, zona waktu |
-| `google_connections` | Refresh token terenkripsi, ID folder, ID spreadsheet, status |
+| `google_connections` | Refresh token terenkripsi, ID folder, ID spreadsheet, status, langkah dan kunci pembuatan Sheet |
 | `plans` | Rencana bersama dan pembuatnya |
 | `plan_members` | Nama, pengguna (kosong untuk penyetor tanpa app), peran, dan status aktif |
 | `plan_items` | Item, estimasi, dan jatuh tempo |

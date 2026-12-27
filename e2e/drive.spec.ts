@@ -1,21 +1,11 @@
-import { expect, test, type Page, type TestInfo } from "@playwright/test";
-import { connectButton, googleReplies, loginAs, loginButton } from "./helpers";
-
-const emailFor = (info: TestInfo, name: string) => `${name}-${info.project.name}-${info.repeatEachIndex}-${info.retry}@example.test`;
-
-async function login(page: Page, email: string) {
-  await loginAs(page.context(), email);
-  await page.goto("/app");
-  await loginButton(page).click();
-  await expect(connectButton(page)).toBeVisible();
-}
+import { expect, test } from "@playwright/test";
+import { connectButton, emailFor, finishSetup, googleReplies, login, loginButton } from "./helpers";
 
 test("menghubungkan Drive, tetap tersambung setelah login ulang", async ({ page }, info) => {
   await login(page, emailFor(info, "hubung"));
   await expect(page.getByText("Keuangan Danar", { exact: true })).toBeVisible();
   await connectButton(page).click();
-  await expect(page.getByText("Tersambung", { exact: true })).toBeVisible();
-  await expect(page).toHaveURL("/app/akun");
+  await finishSetup(page);
   await expect(page.getByRole("link", { name: "Hubungkan Google Drive" })).toHaveCount(0);
 
   await page.getByRole("button", { name: "Keluar" }).click();
@@ -44,7 +34,7 @@ test("koneksi satu akun tidak terlihat di akun lain", async ({ browser }, info) 
   await login(pageA, emailFor(info, "satu"));
   await login(pageB, emailFor(info, "dua"));
   await connectButton(pageA).click();
-  await expect(pageA.getByText("Tersambung", { exact: true })).toBeVisible();
+  await finishSetup(pageA);
   await pageB.goto("/app/akun");
   await expect(pageB.getByText("Belum tersambung")).toBeVisible();
   await Promise.all([a.close(), b.close()]);
@@ -68,7 +58,7 @@ test("tidak ada token yang sampai ke browser, dan layar tidak melebar", async ({
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: info.outputPath("hubungkan.png"), fullPage: true });
   await connectButton(page).click();
-  await expect(page.getByText("Tersambung", { exact: true })).toBeVisible();
+  await finishSetup(page);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
   await page.screenshot({ path: info.outputPath("akun.png"), fullPage: true });
   expect(await page.content()).not.toContain("refresh-");
