@@ -80,6 +80,7 @@ My Drive
 - Folder dan file diberi `appProperties` berisi penanda app.
 - Pembuatan harus aman diulang: simpan setiap ID begitu jadi, dan sebelum membuat, cari file dengan penanda yang sama. Dua klik atau koneksi putus tidak boleh menghasilkan dua file.
 - Zona waktu dan locale Sheet diisi saat dibuat. Locale-nya `in_ID`. Di locale ini jam diketik `12:40` dan tampil `12.40`, sedangkan `9.05` dibaca Google sebagai tanggal (dicek 2026-12-27).
+- Kolom TRUE atau FALSE tidak memakai kotak centang. Google mengisi kotak centang dengan FALSE di semua baris, sehingga baris kosong terbaca berisi (dicek 2026-12-27).
 
 | Kondisi file | Tindakan |
 | --- | --- |

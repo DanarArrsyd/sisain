@@ -3,14 +3,14 @@
 Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 
 **Tahap aktif:** 1. Akun dan Sheet otomatis.
-**Langkah berikutnya:** jalankan migrasi `sheet_setup`, lalu uji 1c lewat app di komputer dan iPhone 13.
-**Terhambat oleh:** izin migrasi dari pemilik.
+**Langkah berikutnya:** perbarui Sheet test dan deploy ulang, lalu uji ganti nama dan pindah file.
+**Terhambat oleh:** izin pemilik untuk mengubah Sheet test.
 
 ## Tahap
 
 | Tahap | Status | Bukti |
 | --- | --- | --- |
-| 1. Akun dan Sheet otomatis | Berjalan, 1a selesai, 1a dan 1b selesai, 1c menunggu migrasi | Lihat catatan sesi |
+| 1. Akun dan Sheet otomatis | Berjalan, 1a selesai, 1a dan 1b selesai, 1c menunggu uji ganti nama dan pindah file | Lihat catatan sesi |
 | 2. Input harian | Belum mulai | |
 | 3. Kewajiban dan periode | Belum mulai | |
 | 4. Rencana pribadi dan Dashboard | Belum mulai | |
@@ -23,7 +23,7 @@ Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 | --- | --- | --- |
 | 1a | Login Google, sesi, manifest | Selesai. Login asli lulus di komputer dan iPhone 13 |
 | 1b | Hubungkan Google Drive | Selesai. Terbukti dengan Google asli di komputer dan iPhone 13 |
-| 1c | Folder dan Sheet otomatis | Kode selesai, template terbukti di Google Sheets asli. Alur lewat app belum diuji |
+| 1c | Folder dan Sheet otomatis | Sheet asli terbentuk lewat app. Putus di tengah serta ganti nama dan pindah belum diuji dengan Google asli |
 | 1d | Saldo awal | Belum mulai |
 | 1e | Pemulihan dan Akun Google | Belum mulai |
 
@@ -39,6 +39,13 @@ Keputusan yang disetujui bersama rencana:
 ## Catatan sesi
 
 Terbaru di atas. Simpan 10 catatan terakhir, sisanya hapus karena riwayat ada di Git.
+
+### 2026-12-27, Claude Code (uji 1c dengan Google asli)
+Selesai: migrasi `sheet_setup`, deploy ke `sisain-dev`, dan pembuatan Sheet lewat app di akun test.
+Bukti: dari delapan permintaan kunci bersamaan ke database asli, hanya satu yang dapat. Pemilik membuat Sheet lewat app, dan log mencatat empat langkah selesai dalam 6 detik. Di Drive ada tepat satu folder dan satu file, ID-nya cocok dengan database, dan semua tab, header, kategori awal, serta versi skema sesuai template.
+Perbaikan: kolom kotak centang diganti validasi TRUE atau FALSE, karena Google mengisi FALSE di 1.000 baris dan baris kosong terbaca berisi. Sudah dicek di Google asli, semua tab data sekarang kosong kecuali Kategori.
+Belum selesai: Sheet test yang sudah jadi masih memakai kotak centang, dan versi yang di-deploy masih versi lama. Putus di tengah baru teruji dengan Google tiruan. Ganti nama dan pindah file belum diuji.
+Perlu diketahui sesi berikutnya: validasi TRUE atau FALSE tidak punya dropdown. Hanya `TRUE` dan `FALSE` yang diterima, tidak termasuk `BENAR` atau `1`.
 
 ### 2026-12-27, Claude Code (kode 1c)
 Selesai: template Sheet dari kode (9 tab data dan Dashboard), pembuatan bertahap yang bisa dilanjutkan, kunci per pengguna, layar progres, gagal, dan selesai.
