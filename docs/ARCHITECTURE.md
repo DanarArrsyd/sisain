@@ -102,7 +102,7 @@ My Drive
 | Rencana | `id`, `nama`, `tipe`, `target`, `tenggat`, `jatah_periode`, dan item |
 | Rencana Bersama | Salinan dari Supabase, hanya untuk dilihat |
 | Dashboard | Rumus dan grafik |
-| `_meta` | Versi skema. Tersembunyi |
+| `_meta` | Versi skema dan perkiraan gajian. Tersembunyi |
 
 - `kaitan` berformat `tagihan:<id>`, `cicilan:<id>`, `rencana:<id>`, atau `orang:<id>`.
 - Baca kolom berdasarkan nama header, bukan urutan.
