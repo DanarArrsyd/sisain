@@ -1,0 +1,19 @@
+.amount {
+  flex: none;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.out {
+  color: var(--money-out);
+}
+
+.in {
+  color: var(--money-in);
+}
+
+.move {
+  color: var(--money-move);
+}

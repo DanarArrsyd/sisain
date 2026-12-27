@@ -1,3 +1,18 @@
+.frame {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.withNav {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+}
+
 .screen {
   display: flex;
   flex-direction: column;
@@ -14,6 +29,10 @@
 
 .short {
   flex: none;
+}
+
+.home {
+  flex: 0 0 330px;
 }
 
 .medium {
@@ -34,6 +53,7 @@
 }
 
 .short + .pocket,
+.home + .pocket,
 .medium + .pocket {
   flex: 1;
 }

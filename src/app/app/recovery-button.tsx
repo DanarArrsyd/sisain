@@ -5,8 +5,8 @@ import { ErrorNotice } from "@/components/notice";
 import { failureMessages, useAction } from "@/components/use-action";
 import styles from "./recovery-screen.module.css";
 
-export function RecoveryButton({ action, children }: { action: "restore" | "start-over"; children: string }) {
-  const { run, pending, failure } = useAction("/api/sheet/restore");
+export function RecoveryButton({ action, children, onDone }: { action: "restore" | "start-over"; children: string; onDone: () => void }) {
+  const { run, pending, failure } = useAction("/api/sheet/restore", onDone);
   return (
     <>
       {failure && (

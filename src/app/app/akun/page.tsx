@@ -2,9 +2,11 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Chevron, RowText, StatusPill, rowClass } from "@/components/list-row";
 import { PocketScreen } from "@/components/pocket-screen";
+import { ScreenTitle } from "@/components/screen-title";
 import { getProfile, getSessionUser } from "@/server/auth/session";
 import { getConnection } from "@/server/google/connection";
 import { DisconnectRow } from "./disconnect-row";
+import { LogoutRow } from "./logout-row";
 import styles from "./page.module.css";
 import { TimeZoneRow } from "./time-zone-row";
 
@@ -15,7 +17,7 @@ export default async function AccountPage() {
   const ready = connection?.step === "done";
 
   return (
-    <PocketScreen top={<h1 className={styles.title}>Akun Google</h1>}>
+    <PocketScreen top={<ScreenTitle back={ready ? "/app/lainnya" : undefined}>Akun Google</ScreenTitle>}>
       <h2 className={styles.email}>{user.email}</h2>
       <TimeZoneRow current={timeZone} />
       <div className={rowClass}>
@@ -29,12 +31,7 @@ export default async function AccountPage() {
         </Link>
       )}
       {connection && <DisconnectRow />}
-      <form action="/auth/logout" method="post">
-        <button className={rowClass} type="submit">
-          <RowText title="Keluar" />
-          <Chevron />
-        </button>
-      </form>
+      <LogoutRow userId={user.id} />
     </PocketScreen>
   );
 }

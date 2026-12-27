@@ -27,11 +27,16 @@
   font-weight: 600;
 }
 
-.detail {
+.detail,
+.problem {
   color: var(--ink-muted);
   font-size: 13px;
   line-height: 18px;
   font-weight: 500;
+}
+
+.problem {
+  color: var(--danger);
 }
 
 .chevron {
