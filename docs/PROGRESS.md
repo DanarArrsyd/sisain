@@ -3,14 +3,14 @@
 Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 
 **Tahap aktif:** 1. Akun dan Sheet otomatis.
-**Langkah berikutnya:** kerjakan 1e (pemulihan dan Akun Google).
-**Terhambat oleh:** tidak ada.
+**Langkah berikutnya:** deploy 1e, lalu buktikan apakah Sheet lama masih bisa dibuka setelah izin dicabut dan dihubungkan ulang.
+**Terhambat oleh:** izin deploy dari pemilik.
 
 ## Tahap
 
 | Tahap | Status | Bukti |
 | --- | --- | --- |
-| 1. Akun dan Sheet otomatis | Berjalan, 1a selesai, 1a sampai 1d selesai, 1e dikerjakan | Lihat catatan sesi |
+| 1. Akun dan Sheet otomatis | Berjalan, 1a selesai, 1a sampai 1d selesai, 1e menunggu uji dengan Google asli | Lihat catatan sesi |
 | 2. Input harian | Belum mulai | |
 | 3. Kewajiban dan periode | Belum mulai | |
 | 4. Rencana pribadi dan Dashboard | Belum mulai | |
@@ -25,7 +25,7 @@ Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 | 1b | Hubungkan Google Drive | Selesai. Terbukti dengan Google asli di komputer dan iPhone 13 |
 | 1c | Folder dan Sheet otomatis | Selesai. Terbukti dengan Google asli, kecuali putus di tengah yang baru diuji dengan Google tiruan |
 | 1d | Saldo awal | Selesai. Terbukti dari iPhone 13 ke Sheet asli |
-| 1e | Pemulihan dan Akun Google | Belum mulai |
+| 1e | Pemulihan dan Akun Google | Kode selesai. Hubungkan ulang setelah izin dicabut belum terbukti dengan Google asli |
 
 Keputusan yang disetujui bersama rencana:
 
@@ -39,6 +39,12 @@ Keputusan yang disetujui bersama rencana:
 ## Catatan sesi
 
 Terbaru di atas. Simpan 10 catatan terakhir, sisanya hapus karena riwayat ada di Git.
+
+### 2026-12-27, Claude Code (kode 1e)
+Selesai: layar Sheet di Sampah, Sheet terhapus permanen, dan Google terputus. Zona waktu dan putuskan Google Drive di Akun Google.
+Bukti: typecheck, lint, dan `npm test` (42 test) lulus. `npm run test:e2e` lulus 68 dari 68 di WebKit dengan Google tiruan. Perilaku Sampah, pulihkan, dan hapus permanen dicek di file sementara di Google asli, lalu filenya dihapus.
+Belum selesai: **menghubungkan ulang setelah izin dicabut belum terbukti dengan Google asli.** Jawaban Google di forum tahun 2015 menyebut app kehilangan akses `drive.file` ke file lama setelah izinnya dicabut. Kalau masih begitu, Sheet yang masih utuh akan tampil sebagai "dihapus permanen", dan app membuat Sheet baru yang kosong. Ini harus dibuktikan sebelum tahap 1 dianggap selesai.
+Perlu diketahui sesi berikutnya: mengganti zona waktu hanya mengubah profil, belum zona waktu di Sheet. Dialog putuskan belum punya gambar acuan dan mengikuti `hapus-akun.png`. "Rencana bersama tidak ikut hilang", jumlah transaksi tertunda, panah kembali, dan "Hapus akun" disembunyikan sampai fiturnya ada. Pembatasan jumlah permintaan belum ada.
 
 ### 2026-12-27, Claude Code (uji 1d di iPhone 13)
 Selesai: deploy 1d ke `sisain-dev`, dan saldo awal diisi pemilik dari iPhone 13.
