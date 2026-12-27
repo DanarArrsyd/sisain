@@ -3,14 +3,14 @@
 Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 
 **Tahap aktif:** 1. Akun dan Sheet otomatis.
-**Langkah berikutnya:** pemilik me-review dan merge PR 1a, lalu mulai 1b (hubungkan Google Drive).
+**Langkah berikutnya:** pemilik me-review dan merge PR 1b, lalu mulai 1c (folder dan Sheet otomatis).
 **Terhambat oleh:** tidak ada.
 
 ## Tahap
 
 | Tahap | Status | Bukti |
 | --- | --- | --- |
-| 1. Akun dan Sheet otomatis | Berjalan, 1a selesai dan menunggu review | Lihat catatan sesi |
+| 1. Akun dan Sheet otomatis | Berjalan, 1a selesai, 1b selesai dan menunggu review | Lihat catatan sesi |
 | 2. Input harian | Belum mulai | |
 | 3. Kewajiban dan periode | Belum mulai | |
 | 4. Rencana pribadi dan Dashboard | Belum mulai | |
@@ -22,7 +22,7 @@ Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 | Potongan | Isi | Status |
 | --- | --- | --- |
 | 1a | Login Google, sesi, manifest | Selesai. Login asli lulus di komputer dan iPhone 13 |
-| 1b | Hubungkan Google Drive | Belum mulai |
+| 1b | Hubungkan Google Drive | Selesai. Terbukti dengan Google asli di komputer dan iPhone 13 |
 | 1c | Folder dan Sheet otomatis | Belum mulai |
 | 1d | Saldo awal | Belum mulai |
 | 1e | Pemulihan dan Akun Google | Belum mulai |
@@ -39,6 +39,25 @@ Keputusan yang disetujui bersama rencana:
 ## Catatan sesi
 
 Terbaru di atas. Simpan 10 catatan terakhir, sisanya hapus karena riwayat ada di Git.
+
+### 2026-12-27, Claude Code (deploy 1b)
+Selesai: 1b di-deploy ke `https://sisain-dev.vercel.app` dengan rahasia dan callback Google terpasang. Koneksi Drive dari uji sebelumnya dihapus dari database development.
+Bukti: penolakan akun berbeda terbukti dengan Google asli di Safari Mac lewat `localhost`. Log menunjukkan callback berakhir di `drive=akun-beda`, dan tidak ada koneksi yang tersimpan.
+Bukti iPhone 13: pemilik menghubungkan Drive dari ikon Home Screen dan mengirim screenshot berstatus Tersambung. Log dan database mencatat login pukul 19.36 dan koneksi pukul 19.37, dan token yang tersimpan berhasil dipakai meminta akses `drive.file`.
+Belum selesai: menghubungkan Drive dari Safari iPhone tidak diuji terpisah. Pembatasan permintaan belum ada.
+Perlu diketahui sesi berikutnya: callback baru di Google Cloud sempat ditolak dengan `redirect_uri_mismatch` di iPhone, lalu diterima sekitar 20 menit kemudian tanpa perubahan. Akun yang tidak terdaftar di Test users kemungkinan ditolak Google dengan `403 access_denied` sebelum kembali ke app.
+
+### 2026-12-27, Claude Code (uji 1b dengan Google asli)
+Selesai: migrasi `google_connections` di Supabase development, dan uji koneksi Drive di komputer.
+Bukti: test RLS lulus 6 dari 6 di Postgres project itu. Pemilik menghubungkan dua akun lewat Safari, dan akun kedua masih melihat layar Hubungkan saat akun pertama sudah tersambung. Token keduanya tersimpan terenkripsi, bisa dibuka untuk pemiliknya, dan gagal dibuka dengan ID akun lain. Token akun kedua berhasil dipakai meminta akses baru dengan scope `drive.file`, `openid`, dan email. Pembatalan izin kembali dengan pesan yang benar tanpa menyimpan koneksi.
+Belum selesai: penolakan akun berbeda baru diuji dengan Google tiruan. Uji iPhone 13 belum dilakukan.
+Perlu diketahui sesi berikutnya: PKCE terbukti diterima Google untuk client tipe Web. Salah satu akun yang tersambung bukan akun khusus test, jadi putuskan dulu sebelum 1c membuat file di Drive. Tombol "Back to safety" di peringatan Google tidak kembali ke app.
+
+### 2026-12-27, Claude Code (kode 1b)
+Selesai: layar Hubungkan Google Drive, OAuth server dengan state dan PKCE, refresh token terenkripsi AES-256-GCM yang terikat ke ID pengguna, pemeriksaan akun Google harus sama dengan akun login, dan status koneksi di Akun Google.
+Bukti: typecheck, lint, dan `npm test` (8 test) lulus. `npm run test:e2e` lulus 22 dari 22 di WebKit memakai Supabase dan Google tiruan, termasuk batal, akun berbeda, izin tidak dicentang, state palsu, dan isolasi dua akun. Tidak ada rahasia di bundle browser.
+Belum selesai: migrasi `google_connections` dan test RLS-nya belum dijalankan. Uji dengan Google asli belum dilakukan.
+Perlu diketahui sesi berikutnya: dokumentasi Google untuk client tipe Web tidak menyebut PKCE, jadi dukungannya perlu dibuktikan saat uji asli. Setelah tersambung, `/app` sementara menuju `/app/akun` sampai 1c. Koneksi berstatus `disconnected` sementara menampilkan layar Hubungkan, layar Google terputus dibuat di 1e. `TEST_GOOGLE_URL` hanya untuk test dan diabaikan di Vercel. Pembatasan permintaan belum ada.
 
 ### 2026-12-27, Claude Code (uji iPhone 13)
 Selesai: deploy development di `https://sisain-dev.vercel.app` dan uji login di iPhone 13.

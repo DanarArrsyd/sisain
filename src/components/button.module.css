@@ -1,0 +1,35 @@
+.primary,
+.neutral {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  border-radius: var(--radius-control);
+  line-height: 24px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.primary {
+  height: 56px;
+  border: 0;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: 17px;
+}
+
+.primary:active {
+  background: var(--primary-hover);
+}
+
+.neutral {
+  height: var(--control-height);
+  border: 1px solid var(--line-control);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 16px;
+}
+
+.neutral:active {
+  background: var(--surface-sunken);
+}

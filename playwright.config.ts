@@ -3,6 +3,11 @@ import { defineConfig, devices } from "@playwright/test";
 const env = {
   NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54999",
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "test-key",
+  SUPABASE_SECRET_KEY: "test-secret",
+  GOOGLE_CLIENT_ID: "test-google-client",
+  GOOGLE_CLIENT_SECRET: "test-google-secret",
+  TOKEN_ENCRYPTION_KEY: Buffer.alloc(32, 7).toString("base64"),
+  TEST_GOOGLE_URL: "http://127.0.0.1:54999",
 };
 
 export default defineConfig({

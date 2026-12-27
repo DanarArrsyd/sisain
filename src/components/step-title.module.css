@@ -1,0 +1,13 @@
+.step {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 700;
+}
+
+.title {
+  margin-top: 4px;
+  font-size: 28px;
+  line-height: 36px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}

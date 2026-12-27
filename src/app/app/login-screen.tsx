@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { ErrorNotice } from "@/components/notice";
 import { PocketScreen } from "@/components/pocket-screen";
 import styles from "./login-screen.module.css";
 
@@ -25,9 +26,9 @@ export function LoginScreen({ result }: { result?: keyof typeof messages }) {
     >
       <div className={styles.spacer} />
       {result && (
-        <p className={styles.error} role="alert">
-          {messages[result]}
-        </p>
+        <div className={styles.notice}>
+          <ErrorNotice>{messages[result]}</ErrorNotice>
+        </div>
       )}
       <p className={styles.intro}>Catat uang dari HP. Datanya tetap di Google Sheet milik sendiri.</p>
       <form action="/auth/google" method="post">
