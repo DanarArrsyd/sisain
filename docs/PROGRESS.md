@@ -3,14 +3,14 @@
 Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 
 **Tahap aktif:** 1. Akun dan Sheet otomatis.
-**Langkah berikutnya:** hubungkan Drive dari iPhone 13 lewat `sisain-dev.vercel.app`, lalu cek koneksinya di database.
+**Langkah berikutnya:** pemilik me-review dan merge PR 1b, lalu mulai 1c (folder dan Sheet otomatis).
 **Terhambat oleh:** tidak ada.
 
 ## Tahap
 
 | Tahap | Status | Bukti |
 | --- | --- | --- |
-| 1. Akun dan Sheet otomatis | Berjalan, 1a selesai, 1b menunggu uji di iPhone | Lihat catatan sesi |
+| 1. Akun dan Sheet otomatis | Berjalan, 1a selesai, 1b selesai dan menunggu review | Lihat catatan sesi |
 | 2. Input harian | Belum mulai | |
 | 3. Kewajiban dan periode | Belum mulai | |
 | 4. Rencana pribadi dan Dashboard | Belum mulai | |
@@ -22,7 +22,7 @@ Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 | Potongan | Isi | Status |
 | --- | --- | --- |
 | 1a | Login Google, sesi, manifest | Selesai. Login asli lulus di komputer dan iPhone 13 |
-| 1b | Hubungkan Google Drive | Tersambung ke Google asli di komputer. iPhone belum terbukti |
+| 1b | Hubungkan Google Drive | Selesai. Terbukti dengan Google asli di komputer dan iPhone 13 |
 | 1c | Folder dan Sheet otomatis | Belum mulai |
 | 1d | Saldo awal | Belum mulai |
 | 1e | Pemulihan dan Akun Google | Belum mulai |
@@ -43,7 +43,8 @@ Terbaru di atas. Simpan 10 catatan terakhir, sisanya hapus karena riwayat ada di
 ### 2026-12-27, Claude Code (deploy 1b)
 Selesai: 1b di-deploy ke `https://sisain-dev.vercel.app` dengan rahasia dan callback Google terpasang. Koneksi Drive dari uji sebelumnya dihapus dari database development.
 Bukti: penolakan akun berbeda terbukti dengan Google asli di Safari Mac lewat `localhost`. Log menunjukkan callback berakhir di `drive=akun-beda`, dan tidak ada koneksi yang tersimpan.
-Belum selesai: menghubungkan Drive dari iPhone 13. Saat dicek pukul 19.35, tidak ada callback Drive dari alamat Vercel di log dan tidak ada koneksi di database.
+Bukti iPhone 13: pemilik menghubungkan Drive dari ikon Home Screen dan mengirim screenshot berstatus Tersambung. Log dan database mencatat login pukul 19.36 dan koneksi pukul 19.37, dan token yang tersimpan berhasil dipakai meminta akses `drive.file`.
+Belum selesai: menghubungkan Drive dari Safari iPhone tidak diuji terpisah. Pembatasan permintaan belum ada.
 Perlu diketahui sesi berikutnya: callback baru di Google Cloud sempat ditolak dengan `redirect_uri_mismatch` di iPhone, lalu diterima sekitar 20 menit kemudian tanpa perubahan. Akun yang tidak terdaftar di Test users kemungkinan ditolak Google dengan `403 access_denied` sebelum kembali ke app.
 
 ### 2026-12-27, Claude Code (uji 1b dengan Google asli)
