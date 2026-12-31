@@ -10,10 +10,10 @@ Tahap 2, input harian, dipecah menjadi 2a sampai 2f. Yang sedang berjalan 2f, de
 - Terakhir: 112 test unit dan 206 test alur dengan Google tiruan. Rincian putaran terakhirnya di `docs/PROGRESS.md`.
 
 ## In progress
-- 2f ada di branch `feat/2f-ubah-hapus`, PR 12, dan sudah di-deploy ke `sisain-dev`. Menunggu uji pemilik.
+- 2f ada di branch `feat/2f-ubah-hapus`, PR 12, dan sudah di-deploy ke `sisain-dev`. Ubah terbukti di log dengan Google asli. Hapus dan konflik belum ada jejaknya di log.
 
 ## Next step
-1. Tunggu hasil uji pemilik: ubah, hapus, dan konflik dengan akun test, serta format, dropdown, dan rumus di Google Sheet asli.
+1. Minta pemilik mengulang uji hapus dan konflik di `sisain-dev`. Di log, hapus tampil sebagai `/api/sheet/entry/delete` berstatus 200, dan konflik berstatus 409.
 2. Cocokkan dengan log, catat di `docs/PROGRESS.md`, lalu merge PR 12 hanya kalau disetujui.
 3. Setelah 2f di-merge, periksa kriteria tahap 2 di `docs/PRD.md`, lalu tulis rencana tahap 3.
 
