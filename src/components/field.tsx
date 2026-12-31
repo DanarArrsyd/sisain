@@ -127,10 +127,10 @@ export function SelectInput({ value, options, onChange, ...field }: FieldProps &
   );
 }
 
-export function TextInput({ value, onChange, placeholder, maxLength, ...field }: FieldProps & { value: string; onChange: (value: string) => void; placeholder?: string; maxLength?: number }) {
+export function TextInput({ value, onChange, placeholder, maxLength, numeric = false, ...field }: FieldProps & { value: string; onChange: (value: string) => void; placeholder?: string; maxLength?: number; /** Keyboard angka di HP. */ numeric?: boolean }) {
   return (
     <Field {...field}>
-      {(props) => <input {...props} type="text" autoComplete="off" placeholder={placeholder} maxLength={maxLength} value={value} onChange={({ currentTarget }) => onChange(currentTarget.value)} />}
+      {(props) => <input {...props} type="text" inputMode={numeric ? "numeric" : undefined} autoComplete="off" placeholder={placeholder} maxLength={maxLength} value={value} onChange={({ currentTarget }) => onChange(currentTarget.value)} />}
     </Field>
   );
 }

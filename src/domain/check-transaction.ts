@@ -1,5 +1,5 @@
 import { SALARY_CATEGORY } from "./entry-choices.ts";
-import type { Account, Category, Transaction, TransactionKind } from "./ledger.ts";
+import type { Account, Bill, Category, Transaction, TransactionKind } from "./ledger.ts";
 import { MAX_AMOUNT } from "./money.ts";
 
 /** Isi sel yang ada, tetapi tidak bisa dibaca sebagai jenis datanya. */
@@ -21,7 +21,7 @@ export type RawTransaction = {
   startsPeriod: boolean | null;
   note: string | null;
 };
-export type CheckContext = { today: string; accounts: readonly Account[]; categories: readonly Category[] };
+export type CheckContext = { today: string; accounts: readonly Account[]; categories: readonly Category[]; /** Hanya dibutuhkan untuk membayar tagihan. */ bills?: readonly Bill[] };
 type Result = { ok: true; transaction: Transaction } | { ok: false; problem: string };
 
 const isUnreadable = (value: unknown): value is Unreadable => typeof value === "object" && value !== null;

@@ -1,0 +1,137 @@
+.placeholder {
+  height: 118px;
+}
+
+.label {
+  margin-top: 10px;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+}
+
+/* Putih, karena lime hanya untuk uang yang masih ada. */
+.amount,
+.amountLong,
+.amountLongest {
+  font-size: min(52px, 13.33vw);
+  line-height: 60px;
+  font-weight: 800;
+  font-variant-numeric: proportional-nums;
+  letter-spacing: -0.04em;
+}
+
+.amountLong {
+  font-size: min(44px, 11.28vw);
+}
+
+.amountLongest {
+  font-size: min(34px, 8.71vw);
+}
+
+.caption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 20px;
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.notice {
+  margin-top: 14px;
+}
+
+.retry {
+  margin-top: 10px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  margin-top: 8px;
+}
+
+.heading {
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.first {
+  margin-top: 18px;
+}
+
+.add {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--primary);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 68px;
+  border-bottom: 1px solid var(--line);
+}
+
+.open {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 52px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.pay {
+  flex: none;
+  height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--success);
+  color: var(--on-primary);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 700;
+}
+
+.settled {
+  display: flex;
+}
+
+.none,
+.empty {
+  color: var(--ink-muted);
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.empty {
+  margin: 6px 0 20px;
+  color: var(--ink);
+}
+
+.empty + a {
+  height: var(--control-height);
+  font-size: 16px;
+}

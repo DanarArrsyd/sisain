@@ -16,8 +16,9 @@ import { PocketScreen } from "@/components/pocket-screen";
 import { SiSisa } from "@/components/si-sisa";
 import { TransactionRow } from "@/components/transaction-row";
 import { accountLabel, listAccounts } from "@/domain/account-label";
+import { billsNow } from "@/domain/bills";
 import { canWithdraw } from "@/domain/entry-choices";
-import { formatReadTime, todayIn } from "@/domain/date";
+import { daysBetween, formatReadTime, formatShortDate, todayIn } from "@/domain/date";
 import { groupEvents } from "@/domain/history";
 import { availableMoney, balances, isLiquid, spentOn, type Ledger } from "@/domain/ledger";
 import type { LedgerSnapshot } from "@/domain/ledger-reply";
@@ -136,6 +137,8 @@ function Overview({ snapshot, userId, timeZone, reading, sending, failed, queue,
   const settled = !reading && failed !== "google";
   const unsent = queue.filter(isUnsent).length;
   const refused = queue.length - unsent;
+  const bills = billsNow(ledger, today);
+  const nearest = bills.overdue[0] ?? bills.upcoming[0];
   const words = settled && total > 0 ? speech(ledger, today) : null;
 
   return (
@@ -225,6 +228,18 @@ function Overview({ snapshot, userId, timeZone, reading, sending, failed, queue,
               </Link>
             </li>
           ))}
+          {nearest && (
+            <li>
+              <Link className={rowClass} href="/app/tagihan">
+                {nearest.date < today ? (
+                  <RowText title={nearest.bill.name} problem={`Lewat ${daysBetween(nearest.date, today)} hari`} />
+                ) : (
+                  <RowText title={nearest.bill.name} due={`Jatuh tempo ${formatShortDate(nearest.date)}`} />
+                )}
+                <MoneyText amount={nearest.bill.amount} />
+              </Link>
+            </li>
+          )}
         </ul>
         <div className={styles.header}>
           <h2 className={styles.heading}>Hari ini</h2>

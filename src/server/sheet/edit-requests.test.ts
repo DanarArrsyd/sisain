@@ -28,7 +28,7 @@ const sheet = () => [
 ];
 const cells = (values: { userEnteredValue?: Record<string, Cell> }[]) => values.map(({ userEnteredValue }) => (userEnteredValue ? Object.values(userEnteredValue)[0]! : ""));
 const read = (rows: Cell[][]) => {
-  const tables = { transactions: readTable(rows), accounts, categories, meta: readTable([["kunci", "nilai"]]) };
+  const tables = { transactions: readTable(rows), accounts, categories, bills: readTable(), meta: readTable([["kunci", "nilai"]]) };
   return { tables, ...parseLedger(tables, "2026-12-27", () => "baru") };
 };
 

@@ -2,7 +2,7 @@ import { firstAccountNames } from "../../domain/first-accounts.ts";
 import type { AccountType, Category, TransactionKind } from "../../domain/ledger.ts";
 
 /** Satu-satunya tempat nama tab, kolom, dan pilihan di Google Sheet pengguna. */
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 type Choice = { list: readonly string[] } | { from: "Akun" | "Kategori" };
 export type Column = {
@@ -14,6 +14,8 @@ export type Column = {
   positive?: boolean;
   /** Diisi app. Mengeditnya memunculkan peringatan. */
   managed?: boolean;
+  /** Versi skema yang menambahkannya. Sheet lama belum memilikinya, jadi sel yang tidak ada harus bisa dibaca sebagai kosong. */
+  since?: number;
 };
 export type Tab = { sheetId: number; title: string; columns: readonly Column[]; managed?: boolean; hidden?: boolean };
 
@@ -74,7 +76,16 @@ export const tabs = {
   bills: {
     sheetId: 5,
     title: "Tagihan",
-    columns: [id, text("nama", 180), amount("nominal", true), { ...date("tanggal_jatuh_tempo"), width: 170 }, boolean("aktif")],
+    columns: [
+      id,
+      text("nama", 180),
+      amount("nominal", true),
+      { ...date("tanggal_jatuh_tempo"), width: 170 },
+      boolean("aktif"),
+      { ...choice("kategori", { from: "Kategori" }), since: 2 },
+      { ...boolean("berulang"), since: 2 },
+      { name: "tiap_tanggal", width: 120, type: "count", since: 2 },
+    ],
   },
   installments: {
     sheetId: 6,

@@ -18,7 +18,7 @@ const typed = (rest: Partial<Transaction>): Transaction => ({ id: "ketikan", ...
 const change = (rows: Transaction[], changes: Partial<EditDraft>) => editedRows(rows, { ...draftOf(rows, accounts)!, ...changes } as EditDraft);
 
 test("angka uji ubah dan hapus di docs/RULES.md", () => {
-  let all = [withdrawal, cashLunch, lunch].flatMap(entryTransactions);
+  let all = [withdrawal, cashLunch, lunch].flatMap((entry) => entryTransactions(entry));
   const eventOf = (id: string) => groupEvents(all).find((rows) => rows.some((row) => row.id === id))!;
   const state = () => {
     const saldo = balances(accounts, all);

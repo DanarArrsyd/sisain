@@ -1,3 +1,4 @@
+import { parseBillLink } from "./bills.ts";
 import type { CheckContext } from "./check-transaction.ts";
 import { formatDate } from "./date.ts";
 import { FEE_CATEGORY, SALARY_CATEGORY, accountsFor, isMethod, type Method } from "./entry-choices.ts";
@@ -23,7 +24,8 @@ export const isEditRequest = (input: unknown): input is { seen: Transaction[]; d
   return Array.isArray(seen) && seen.length > 0 && seen.length <= MAX_ROWS && seen.every((row) => typeof row?.id === "string" && row.id !== "");
 };
 
-export const canDelete = (rows: readonly Transaction[]) => rows.every(({ id, link }) => id !== null && link === null);
+/** Pembayaran tagihan boleh dihapus, karena lunas atau belumnya dihitung dari pembayaran yang ada. */
+export const canDelete = (rows: readonly Transaction[]) => rows.every(({ id, link }) => id !== null && (link === null || parseBillLink(link) !== null));
 
 function methodOf({ method }: Transaction, account: Account): string {
   if (isMethod(method) && accountsFor(method, [account]).length) return method;
@@ -35,7 +37,7 @@ function methodOf({ method }: Transaction, account: Account): string {
 /** Null kalau form app tidak bisa mewakili kejadian ini tanpa kehilangan isinya. */
 export function draftOf(rows: readonly Transaction[], accounts: readonly Account[]): EditDraft | null {
   const [main, fee, ...others] = rows;
-  if (!main || others.length || !canDelete(rows)) return null;
+  if (!main || others.length || rows.some(({ id, link }) => id === null || link !== null)) return null;
   const { amount, date, time, category, note } = main;
   const liquid = (name: string | null) => accounts.find((account) => account.name === name && isLiquid(account));
   const [from, to] = [liquid(main.from), liquid(main.to)];

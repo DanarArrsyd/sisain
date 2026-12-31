@@ -3,6 +3,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { FORM_OWNER_HEADER, type LedgerReply, type LedgerSnapshot, type Mismatch, type OwnedReply, type SaveReply } from "@/domain/ledger-reply";
 import type { DeleteRequest, EditRequest } from "@/domain/edit-entry";
+import type { BillEditRequest, BillField, NewBill } from "@/domain/bills";
 import type { NewAccount, NewAccountField } from "@/domain/new-account";
 import type { Entry, EntryField } from "@/domain/new-entry";
 import { isUnsent, refusal, withQueue, type QueuedEntry } from "@/domain/queue";
@@ -277,6 +278,14 @@ export async function submitOnline(entry: Entry): Promise<SendOutcome | "pending
 
 /** Langsung ke server tanpa antrean, dan tidak bergantung pada catatan yang belum terkirim. */
 export const submitNow = async (entry: Entry): Promise<SendOutcome> => (owner ? send(owner, entry) : "closed");
+/** Tagihannya bisa sudah dibayar atau diubah di tempat lain, jadi penolakan diikuti pembacaan ulang. */
+export async function payBill(entry: Entry): Promise<SendOutcome> {
+  const outcome = await submitNow(entry);
+  if (typeof outcome === "object" && owner) await refresh(owner, true);
+  return outcome;
+}
+export const addBill = async (bill: NewBill): Promise<Outcome<BillField>> => (owner ? add<BillField>(owner, "/api/sheet/bill", bill) : "closed");
+export const editBill = async (body: BillEditRequest): Promise<Outcome<BillField> | { mismatch: Mismatch }> => (owner ? post<BillField>(owner, "/api/sheet/bill/edit", body) : "closed");
 export const savePayday = async (userId: string, date: string): Promise<Outcome<"payday">> => add<"payday">(userId, "/api/sheet/payday", { date });
 
 export type AccountOutcome = Outcome<NewAccountField>;

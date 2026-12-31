@@ -67,6 +67,97 @@ const messages: Partial<Record<Column["type"], string>> = {
   choice: "Pilih salah satu dari daftar.",
 };
 
+/** Lebar, format, dan validasi untuk isi satu kolom. */
+function columnRequests(sheetId: number, column: Column, position: number): Request[] {
+  const body = { sheetId, startRowIndex: 1, startColumnIndex: position, endColumnIndex: position + 1 };
+  const requests: Request[] = [
+    {
+      updateDimensionProperties: {
+        range: { sheetId, dimension: "COLUMNS", startIndex: position, endIndex: position + 1 },
+        properties: { pixelSize: column.width },
+        fields: "pixelSize",
+      },
+    },
+  ];
+  const numberFormat = numberFormats[column.type];
+  if (numberFormat) {
+    requests.push({ repeatCell: { range: body, cell: { userEnteredFormat: { numberFormat } }, fields: "userEnteredFormat.numberFormat" } });
+  }
+  const rule = condition(column, `${columnLetter(position)}2`);
+  if (rule) {
+    requests.push({
+      setDataValidation: {
+        range: body,
+        rule: { condition: rule, strict: true, showCustomUi: true, inputMessage: messages[column.type] },
+      },
+    });
+  }
+  if (column.managed) {
+    requests.push({
+      addProtectedRange: { protectedRange: { range: body, warningOnly: true, description: "Diisi otomatis oleh Sisain" } },
+    });
+  }
+  return requests;
+}
+
+const textFormat = { userEnteredFormat: { textFormat: { fontFamily: FONT, fontSize: 10, foregroundColorStyle: color.ink }, verticalAlignment: "MIDDLE" } };
+
+/** Nama kolom beserta warnanya, mulai dari kolom tertentu. */
+function headerRequests(sheetId: number, columns: readonly Column[], startColumn = 0): Request[] {
+  const cells = (from: number, to: number) => ({ sheetId, startRowIndex: 0, endRowIndex: 1, startColumnIndex: from, endColumnIndex: to });
+  return [
+    {
+      updateCells: {
+        start: { sheetId, rowIndex: 0, columnIndex: startColumn },
+        rows: [{ values: columns.map(({ name }) => textCell(name)) }],
+        fields: "userEnteredValue",
+      },
+    },
+    {
+      repeatCell: {
+        range: cells(startColumn, startColumn + columns.length),
+        cell: {
+          userEnteredFormat: {
+            backgroundColorStyle: color.primary,
+            textFormat: { fontFamily: FONT, fontSize: 10, bold: true, foregroundColorStyle: color.onPrimary },
+            verticalAlignment: "MIDDLE",
+          },
+        },
+        fields: "userEnteredFormat(backgroundColorStyle,textFormat,verticalAlignment)",
+      },
+    },
+    ...columns.flatMap(({ type }, index) =>
+      type === "amount" || type === "count"
+        ? [
+            {
+              repeatCell: {
+                range: cells(startColumn + index, startColumn + index + 1),
+                cell: { userEnteredFormat: { horizontalAlignment: "RIGHT" } },
+                fields: "userEnteredFormat.horizontalAlignment",
+              },
+            },
+          ]
+        : [],
+    ),
+  ];
+}
+
+/** Menambah kolom di kanan semua yang terpakai. Kolom kosong di ujung ikut bertambah, supaya tempatnya pasti ada. */
+export function addColumnsRequests(sheetId: number, columns: readonly Column[], startColumn: number): Request[] {
+  return [
+    { appendDimension: { sheetId, dimension: "COLUMNS", length: columns.length } },
+    {
+      repeatCell: {
+        range: { sheetId, startColumnIndex: startColumn, endColumnIndex: startColumn + columns.length },
+        cell: textFormat,
+        fields: "userEnteredFormat(textFormat,verticalAlignment)",
+      },
+    },
+    ...columns.flatMap((column, index) => columnRequests(sheetId, column, startColumn + index)),
+    ...headerRequests(sheetId, columns, startColumn),
+  ];
+}
+
 function tabRequests(tab: Tab, index: number): Request[] {
   const { sheetId, columns } = tab;
   const requests: Request[] = [
@@ -84,83 +175,23 @@ function tabRequests(tab: Tab, index: number): Request[] {
     {
       repeatCell: {
         range: { sheetId },
-        cell: { userEnteredFormat: { textFormat: { fontFamily: FONT, fontSize: 10, foregroundColorStyle: color.ink }, verticalAlignment: "MIDDLE" } },
+        cell: textFormat,
         fields: "userEnteredFormat(textFormat,verticalAlignment)",
       },
     },
   ];
 
-  columns.forEach((column, position) => {
-    const body = { sheetId, startRowIndex: 1, startColumnIndex: position, endColumnIndex: position + 1 };
-    requests.push({
-      updateDimensionProperties: {
-        range: { sheetId, dimension: "COLUMNS", startIndex: position, endIndex: position + 1 },
-        properties: { pixelSize: column.width },
-        fields: "pixelSize",
-      },
-    });
-
-    const numberFormat = numberFormats[column.type];
-    if (numberFormat) {
-      requests.push({ repeatCell: { range: body, cell: { userEnteredFormat: { numberFormat } }, fields: "userEnteredFormat.numberFormat" } });
-    }
-    const rule = condition(column, `${columnLetter(position)}2`);
-    if (rule) {
-      requests.push({
-        setDataValidation: {
-          range: body,
-          rule: { condition: rule, strict: true, showCustomUi: true, inputMessage: messages[column.type] },
-        },
-      });
-    }
-    if (column.managed) {
-      requests.push({
-        addProtectedRange: { protectedRange: { range: body, warningOnly: true, description: "Diisi otomatis oleh Sisain" } },
-      });
-    }
-  });
+  columns.forEach((column, position) => requests.push(...columnRequests(sheetId, column, position)));
 
   if (columns.length) {
-    requests.push(
-      {
-        updateCells: {
-          start: { sheetId, rowIndex: 0, columnIndex: 0 },
-          rows: [{ values: columns.map(({ name }) => textCell(name)) }],
-          fields: "userEnteredValue",
+    requests.push(...headerRequests(sheetId, columns), {
+      addProtectedRange: {
+        protectedRange: {
+          range: { sheetId, startRowIndex: 0, endRowIndex: 1 },
+          warningOnly: true,
+          description: "Nama kolom dibaca oleh Sisain",
         },
       },
-      {
-        repeatCell: {
-          range: { sheetId, startRowIndex: 0, endRowIndex: 1, endColumnIndex: columns.length },
-          cell: {
-            userEnteredFormat: {
-              backgroundColorStyle: color.primary,
-              textFormat: { fontFamily: FONT, fontSize: 10, bold: true, foregroundColorStyle: color.onPrimary },
-              verticalAlignment: "MIDDLE",
-            },
-          },
-          fields: "userEnteredFormat(backgroundColorStyle,textFormat,verticalAlignment)",
-        },
-      },
-      {
-        addProtectedRange: {
-          protectedRange: {
-            range: { sheetId, startRowIndex: 0, endRowIndex: 1 },
-            warningOnly: true,
-            description: "Nama kolom dibaca oleh Sisain",
-          },
-        },
-      },
-    );
-    columns.forEach((column, position) => {
-      if (column.type !== "amount" && column.type !== "count") return;
-      requests.push({
-        repeatCell: {
-          range: { sheetId, startRowIndex: 0, endRowIndex: 1, startColumnIndex: position, endColumnIndex: position + 1 },
-          cell: { userEnteredFormat: { horizontalAlignment: "RIGHT" } },
-          fields: "userEnteredFormat.horizontalAlignment",
-        },
-      });
     });
   }
   if (tab.managed) {
