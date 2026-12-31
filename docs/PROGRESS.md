@@ -3,7 +3,7 @@
 Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 
 **Tahap aktif:** 2. Input harian. Rencana disetujui 2026-12-27.
-**Langkah berikutnya:** merge PR 12 setelah disetujui pemilik. Lalu periksa kriteria tahap 2 di `docs/PRD.md` dan tulis rencana tahap 3.
+**Langkah berikutnya:** periksa kriteria tahap 2 di `docs/PRD.md` bersama pemilik, lalu tulis rencana tahap 3.
 **Terhambat oleh:** tidak ada. Pada 2026-12-27 pemilik menetapkan akun Google dari tahap 1 sebagai akun test, dan akun itu tidak akan dipakai untuk transaksi asli.
 
 ## Tahap
@@ -26,7 +26,7 @@ Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 | 2c | Offline untuk belanja dan tarik tunai | Selesai, di-merge lewat PR 9. Satu catatan offline dari iPhone 13 terkirim ke Google asli. Beberapa catatan sekaligus dan tarik tunai offline baru terbukti dengan Google tiruan |
 | 2d | Uang masuk, pindah, tambah akun, cocokkan saldo | Selesai, di-merge lewat PR 10. Diuji pemilik dengan Google asli dan iPhone 13. Belanja dengan e-wallet dan isolasi dua akun baru terbukti dengan Google tiruan |
 | 2e | Riwayat dan filter | Selesai, di-merge lewat PR 11. Diuji pemilik dengan Google asli dan iPhone 13. Isolasi dua akun baru terbukti dengan Google tiruan |
-| 2f | Detail, ubah, hapus, konflik | Selesai, menunggu merge PR 12. Diuji pemilik dengan Google asli dan iPhone 13. Konflik saat menghapus dan isolasi dua akun baru terbukti dengan Google tiruan |
+| 2f | Detail, ubah, hapus, konflik | Selesai, di-merge lewat PR 12. Diuji pemilik dengan Google asli dan iPhone 13. Konflik saat menghapus dan isolasi dua akun baru terbukti dengan Google tiruan |
 
 Keputusan yang disetujui bersama rencana, selain yang sudah masuk `docs/RULES.md`:
 

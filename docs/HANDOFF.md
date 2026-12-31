@@ -2,19 +2,19 @@
 Updated: 2027-01-01 oleh Claude Code
 
 ## Goal
-Tahap 2, input harian, dipecah menjadi 2a sampai 2f. Yang sedang berjalan 2f, detail, ubah, hapus, dan konflik. Setelah itu tahap 2 selesai. Status dan bukti ada di `docs/PROGRESS.md`.
+Tahap 2, input harian, dipecah menjadi 2a sampai 2f. Semuanya sudah di-merge. Berikutnya pemeriksaan kriteria tahap 2, lalu tahap 3. Status dan bukti ada di `docs/PROGRESS.md`.
 
 ## Done
 - Tahap 1, lewat PR 1 sampai 5.
-- 2a Beranda (PR 6), 2b belanja dan tarik tunai (PR 7), perbaikan tab lama (PR 8), 2c offline (PR 9), 2d uang masuk serta akun (PR 10), dan 2e Riwayat (PR 11). Semuanya sudah di `main` dan diuji pemilik dengan Google asli serta iPhone 13.
+- 2a Beranda (PR 6), 2b belanja dan tarik tunai (PR 7), perbaikan tab lama (PR 8), 2c offline (PR 9), 2d uang masuk serta akun (PR 10), 2e Riwayat (PR 11), dan 2f ubah serta hapus (PR 12). Semuanya sudah di `main` dan diuji pemilik dengan Google asli serta iPhone 13.
 - Terakhir: 112 test unit dan 206 test alur dengan Google tiruan. Rincian putaran terakhirnya di `docs/PROGRESS.md`.
 
 ## In progress
-- 2f ada di branch `feat/2f-ubah-hapus`, PR 12, dan sudah di-deploy ke `sisain-dev`. Pemilik menyatakan semua uji sesuai, dan log memuat ubah, hapus, serta konflik saat mengubah.
+- Tidak ada kode yang setengah jadi. Semua potongan tahap 2 sudah di `main`, tetapi kriteria tahap 2 di `docs/PRD.md` belum diperiksa dan dicentang.
 
 ## Next step
-1. Merge PR 12 hanya kalau pemilik menyetujui.
-2. Setelah 2f di-merge, periksa kriteria tahap 2 di `docs/PRD.md`, lalu tulis rencana tahap 3.
+1. Cocokkan kriteria tahap 2 di `docs/PRD.md` dengan buktinya, sebutkan yang belum terbukti, lalu minta keputusan pemilik.
+2. Setelah tahap 2 dinyatakan selesai, tulis rencana tahap 3 dan tunggu persetujuan. Jangan menulis kode sebelum itu.
 
 ## Decisions
 - Keputusan tahap 1 dan 2 ada di `docs/PROGRESS.md`, aturan uangnya di `docs/RULES.md`.
@@ -25,7 +25,7 @@ Tahap 2, input harian, dipecah menjadi 2a sampai 2f. Yang sedang berjalan 2f, de
 - Kalau internet putus saat Beranda sudah terbuka, sentuhan pertama ke baris akun atau transaksi membuka Riwayat tanpa pilihan itu. Datanya tetap benar.
 - Kalau Sheet disortir tepat saat app mengubah atau menghapus, baris yang salah bisa kena. App memperingatkan, tetapi tidak memulihkannya.
 - Akun test itu juga akun Google sehari-hari pemilik. Hanya sentuh folder dan Sheet yang dibuat Sisain.
-- `sisain-dev.vercel.app` menjalankan commit `dfa5f27`, yaitu `main` ditambah 2f.
+- `sisain-dev.vercel.app` menjalankan commit `dfa5f27`, dan kode app-nya sama dengan `main`.
 - Belum dicoba dengan Google asli: beberapa catatan offline sekaligus, tarik tunai offline, belanja dengan e-wallet, dan pergantian akun di tab lama.
 - Beranda pemilik kemungkinan masih menampilkan peringatan Perlu dicek. Alasannya belum diketahui.
 - Kalau sinyal sangat lemah tetapi tidak putus, membuka app tetap menunggu server.
