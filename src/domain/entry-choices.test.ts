@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { accountsFor, canWithdraw, expenseCategories, lastChoice, methodsFor } from "./entry-choices.ts";
+import { accountsFor, canWithdraw, expenseCategories, incomeCategories, lastChoice, lastIncomeAccount, methodsFor } from "./entry-choices.ts";
 import type { Account, Category, Transaction } from "./ledger.ts";
 
 const account = (name: string, type: Account["type"]): Account => ({ name, type, openingBalance: 0, openingDate: "2026-12-01", counted: true });
@@ -34,4 +34,13 @@ test("tarik tunai butuh akun bank atau e-wallet, dan akun tunai", () => {
   assert.equal(canWithdraw(accounts), true);
   assert.equal(canWithdraw([accounts[0]!]), false);
   assert.equal(canWithdraw([accounts[1]!]), false);
+});
+
+test("asal uang masuk tanpa Gaji, dengan Bonus walaupun belum ada di Sheet, dan yang otomatis di belakang", () => {
+  const names = (list: string[], transactions: Transaction[] = []) => incomeCategories({ categories: list.map((name) => ({ name, direction: "in" })), transactions });
+  assert.deepEqual(names(["Tidak tercatat", "Gaji", "Jualan"]), ["Bonus", "Jualan", "Tidak tercatat"]);
+  const sale: Transaction = { ...expense("Jualan", null, "2026-12-01"), kind: "income", from: null, to: "Cash" };
+  assert.deepEqual(names(["Gaji", "Bonus", "Jualan"], [sale]), ["Jualan", "Bonus", "Tidak tercatat"]);
+  assert.equal(lastIncomeAccount({ accounts, transactions: [sale] }), "Cash");
+  assert.equal(lastIncomeAccount({ accounts, transactions: [] }), "M-Banking");
 });

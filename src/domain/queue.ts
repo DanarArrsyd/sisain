@@ -16,12 +16,26 @@ export function withQueue(ledger: Ledger, queue: readonly QueuedEntry[]): { ledg
   };
 }
 
+/** Sebutan singkat satu catatan, untuk daftar yang belum bisa membaca barisnya dari Sheet. */
+export function describeEntry(entry: Entry): { name: string; place: string } {
+  switch (entry.kind) {
+    case "expense":
+      return { name: entry.category, place: entry.from };
+    case "income":
+      return { name: entry.category, place: entry.to };
+    case "adjustment":
+      return { name: "Cocokkan saldo", place: entry.account };
+    default:
+      return { name: entry.kind === "withdrawal" ? "Tarik tunai" : "Pindah", place: `${entry.from} ke ${entry.to}` };
+  }
+}
+
 /** Alasan untuk catatan yang form-nya sudah ditutup. Sheet bisa berubah di antara mencatat dan mengirim. */
 export function refusal(entry: Entry, field: EntryField, problem: string): string {
-  if (field === "category" && entry.kind === "expense") return `Kategori "${entry.category}" tidak ada di tab Kategori.`;
-  if (field === "from") {
-    const names = entry.kind === "withdrawal" ? `"${entry.from}" atau "${entry.to}"` : `"${entry.from}"`;
-    return `Akun ${names} tidak ada atau tipenya berubah di tab Akun.`;
+  if (field === "category" && "category" in entry) return `Kategori "${entry.category}" tidak ada di tab Kategori.`;
+  if (field === "from" || field === "to") {
+    const names = [...new Set(["from" in entry ? entry.from : null, "to" in entry ? entry.to : null, "account" in entry ? entry.account : null].filter((name) => name !== null))];
+    return `Akun ${names.map((name) => `"${name}"`).join(" atau ")} tidak ada atau tipenya berubah di tab Akun.`;
   }
   return problem;
 }
