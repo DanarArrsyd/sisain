@@ -3,7 +3,7 @@
 Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 
 **Tahap aktif:** 2. Input harian. Rencana disetujui 2026-12-27.
-**Langkah berikutnya:** merge PR 10 setelah disetujui, lalu tulis rencana 2e. Ringkasan serah terima ada di `docs/HANDOFF.md`.
+**Langkah berikutnya:** tulis rencana 2e dan minta persetujuan pemilik. Ringkasan serah terima ada di `docs/HANDOFF.md`.
 **Terhambat oleh:** tidak ada. Pada 2026-12-27 pemilik menetapkan akun Google dari tahap 1 sebagai akun test, dan akun itu tidak akan dipakai untuk transaksi asli.
 
 ## Tahap
@@ -24,7 +24,7 @@ Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 | 2a | Beranda dari Sheet, navigasi, baris bermasalah, Lainnya | Selesai. Diuji pemilik dengan Google asli dan di iPhone 13. Isolasi dua akun baru terbukti dengan Google tiruan |
 | 2b | Catat belanja dan tarik tunai | Selesai, di-merge lewat PR 7. Diuji pemilik dengan Google asli dan iPhone 13. Isolasi dua akun baru terbukti dengan Google tiruan |
 | 2c | Offline untuk belanja dan tarik tunai | Selesai, di-merge lewat PR 9. Satu catatan offline dari iPhone 13 terkirim ke Google asli. Beberapa catatan sekaligus dan tarik tunai offline baru terbukti dengan Google tiruan |
-| 2d | Uang masuk, pindah, tambah akun, cocokkan saldo | Kode selesai di PR 10 yang belum di-merge. Pemilik menyatakan ujinya dengan Google asli dan iPhone 13 sesuai |
+| 2d | Uang masuk, pindah, tambah akun, cocokkan saldo | Selesai, di-merge lewat PR 10. Diuji pemilik dengan Google asli dan iPhone 13. Belanja dengan e-wallet dan isolasi dua akun baru terbukti dengan Google tiruan |
 | 2e | Riwayat dan filter | Belum mulai |
 | 2f | Detail, ubah, hapus, konflik | Belum mulai |
 
