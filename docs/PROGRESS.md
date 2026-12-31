@@ -3,7 +3,7 @@
 Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 
 **Tahap aktif:** 2. Input harian. Rencana disetujui 2026-12-27.
-**Langkah berikutnya:** pemilik menguji 2f di `sisain-dev` dengan iPhone 13 dan Google Sheet asli. Setelah log dicocokkan, merge PR 12 kalau disetujui.
+**Langkah berikutnya:** merge PR 12 setelah disetujui pemilik. Lalu periksa kriteria tahap 2 di `docs/PRD.md` dan tulis rencana tahap 3.
 **Terhambat oleh:** tidak ada. Pada 2026-12-27 pemilik menetapkan akun Google dari tahap 1 sebagai akun test, dan akun itu tidak akan dipakai untuk transaksi asli.
 
 ## Tahap
@@ -26,7 +26,7 @@ Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 | 2c | Offline untuk belanja dan tarik tunai | Selesai, di-merge lewat PR 9. Satu catatan offline dari iPhone 13 terkirim ke Google asli. Beberapa catatan sekaligus dan tarik tunai offline baru terbukti dengan Google tiruan |
 | 2d | Uang masuk, pindah, tambah akun, cocokkan saldo | Selesai, di-merge lewat PR 10. Diuji pemilik dengan Google asli dan iPhone 13. Belanja dengan e-wallet dan isolasi dua akun baru terbukti dengan Google tiruan |
 | 2e | Riwayat dan filter | Selesai, di-merge lewat PR 11. Diuji pemilik dengan Google asli dan iPhone 13. Isolasi dua akun baru terbukti dengan Google tiruan |
-| 2f | Detail, ubah, hapus, konflik | Di-deploy ke `sisain-dev`, menunggu uji pemilik. PR 12. Baru terbukti dengan Google tiruan |
+| 2f | Detail, ubah, hapus, konflik | Selesai, menunggu merge PR 12. Diuji pemilik dengan Google asli dan iPhone 13. Konflik saat menghapus dan isolasi dua akun baru terbukti dengan Google tiruan |
 
 Keputusan yang disetujui bersama rencana, selain yang sudah masuk `docs/RULES.md`:
 
@@ -80,8 +80,8 @@ Terbaru di atas. Simpan 10 catatan terakhir, sisanya hapus karena riwayat ada di
 Selesai: detail transaksi dari Riwayat dan Beranda, ubah belanja, uang masuk, dan pindah beserta biayanya, hapus satu kejadian utuh, serta lembar konflik.
 Bukti: typecheck, lint, dan `npm test` (112 test) lulus. Dari 206 test alur di WebKit dengan Google tiruan, 204 lulus dalam satu putaran. Dua yang gagal adalah satu test tarik tunai di dua ukuran layar, karena baris "Tarik tunai" di Beranda sekarang juga berupa tautan. Pencariannya diperjelas, lalu `e2e/entry.spec.ts` diulang dan lulus semua. Angka uji ubah dan hapus di `docs/RULES.md` dijalankan lewat app, lalu cocok di Beranda, Riwayat, dan Sheet. Diuji juga: Sheet yang disortir sebelum menyimpan, konflik, baris yang hilang atau menjadi salah, jawaban yang hilang, kiriman ulang, dan dua akun. Screenshot 390 dan 360 dibandingkan dengan gambar acuan. `npm audit` tanpa temuan.
 Di-deploy ke `sisain-dev` dari commit `dfa5f27`. Di versi live, kedua route baru menjawab 401 tanpa sesi dan 403 dari situs lain.
-Uji pemilik: semua langkah dinyatakan sesuai. Log pukul 00.22 sampai 00.25 mencatat dua penyimpanan dan empat perubahan, semuanya berstatus 200.
-Belum selesai: sampai pukul 00.25 log tidak memuat satu pun permintaan hapus dari pemilik, dan tidak ada jawaban 409 yang seharusnya muncul saat konflik. Jadi hapus dan konflik belum terbukti dengan Google asli. Agent tidak melihat isi Sheet, sehingga format, dropdown, dan rumus yang tetap utuh berdasarkan pernyataan pemilik.
+Uji pemilik: semua langkah dinyatakan sesuai. Log pukul 00.22 sampai 00.28 mencatat dua penyimpanan, lima perubahan, dan satu penghapusan yang berstatus 200, tanpa error. Satu perubahan dijawab 409 pukul 00.28.02, lalu berhasil 16 detik kemudian, sesuai dengan konflik yang diselesaikan lewat lembar pilihan. Uji pertama belum memuat hapus dan konflik, jadi keduanya diulang pemilik.
+Belum selesai: konflik saat menghapus tidak ada di log, dan isolasi dua akun baru terbukti dengan Google tiruan. Agent tidak melihat isi Sheet, sehingga baris yang terhapus dengan benar, format, dropdown, dan rumus yang tetap utuh berdasarkan pernyataan pemilik.
 Batasan: kalau Sheet disortir tepat di antara pembacaan dan penulisan, baris yang salah bisa kena. App mendeteksinya setelah menulis dan memperingatkan, tetapi tidak memulihkannya sendiri. Kalau internet putus saat Beranda sudah terbuka, sentuhan pertama ke baris transaksi membuka Riwayat, bukan detailnya.
 Beda dari gambar: Paylater disembunyikan sampai tahap 3, pemilih tanggal memakai tulisan bawaan HP, dan lembar konflik menyebut kolom lain yang berbeda.
 Perlu diketahui sesi berikutnya: ubah dan hapus lewat `src/server/sheet/edit-entry.ts`, dan aturan bisa atau tidaknya diubah ada di `draftOf`. Tahap 3 perlu memperluasnya untuk Gaji, Refund, Paylater, dan patungan. Isi form belanja, uang masuk, dan pindah sekarang dipakai bersama untuk mencatat dan mengubah.
