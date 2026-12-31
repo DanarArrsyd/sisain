@@ -10,11 +10,11 @@ Tahap 2, input harian, dipecah menjadi 2a sampai 2f. Yang sedang berjalan 2f, de
 - Terakhir: 112 test unit dan 206 test alur dengan Google tiruan. Rincian putaran terakhirnya di `docs/PROGRESS.md`.
 
 ## In progress
-- 2f selesai dibangun di branch `feat/2f-ubah-hapus`, tetapi belum di-commit. Semua perubahannya masih di working tree.
+- 2f ada di branch `feat/2f-ubah-hapus`, PR 12, dan sudah di-deploy ke `sisain-dev`. Menunggu uji pemilik.
 
 ## Next step
-1. Tunggu pemilik meninjau 2f. Commit, PR, dan deploy hanya setelah diminta.
-2. Setelah deploy, minta pemilik menguji ubah, hapus, dan konflik dengan akun test, lalu memeriksa format, dropdown, dan rumus di Google Sheet asli.
+1. Tunggu hasil uji pemilik: ubah, hapus, dan konflik dengan akun test, serta format, dropdown, dan rumus di Google Sheet asli.
+2. Cocokkan dengan log, catat di `docs/PROGRESS.md`, lalu merge PR 12 hanya kalau disetujui.
 3. Setelah 2f di-merge, periksa kriteria tahap 2 di `docs/PRD.md`, lalu tulis rencana tahap 3.
 
 ## Decisions
@@ -26,7 +26,7 @@ Tahap 2, input harian, dipecah menjadi 2a sampai 2f. Yang sedang berjalan 2f, de
 - Kalau internet putus saat Beranda sudah terbuka, sentuhan pertama ke baris akun atau transaksi membuka Riwayat tanpa pilihan itu. Datanya tetap benar.
 - Kalau Sheet disortir tepat saat app mengubah atau menghapus, baris yang salah bisa kena. App memperingatkan, tetapi tidak memulihkannya.
 - Akun test itu juga akun Google sehari-hari pemilik. Hanya sentuh folder dan Sheet yang dibuat Sisain.
-- `sisain-dev.vercel.app` menjalankan commit `1dc035a`, sama dengan `main`, dan belum memuat 2f.
+- `sisain-dev.vercel.app` menjalankan commit `dfa5f27`, yaitu `main` ditambah 2f.
 - Belum dicoba dengan Google asli: beberapa catatan offline sekaligus, tarik tunai offline, belanja dengan e-wallet, dan pergantian akun di tab lama.
 - Beranda pemilik kemungkinan masih menampilkan peringatan Perlu dicek. Alasannya belum diketahui.
 - Kalau sinyal sangat lemah tetapi tidak putus, membuka app tetap menunggu server.
