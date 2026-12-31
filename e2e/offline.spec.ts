@@ -89,7 +89,8 @@ test.describe("dengan service worker", () => {
     await home(reopened);
     await expect(reopened.getByText("Sedang offline. 3 transaksi dikirim saat online.")).toBeVisible();
     await hero(reopened, "Rp2.923.500");
-    await expect(unsentRows(reopened)).toHaveCount(4);
+    // Tarik tunai dan biaya adminnya satu kejadian.
+    await expect(unsentRows(reopened)).toHaveCount(3);
     await shoot(reopened, info.outputPath("beranda-offline.png"));
     expect(await reopened.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
     expect(await rows(request, email)).toEqual([]);
