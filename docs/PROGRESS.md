@@ -2,8 +2,8 @@
 
 Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 
-**Tahap aktif:** 2. Input harian. Rencana disetujui 2026-12-27.
-**Langkah berikutnya:** periksa kriteria tahap 2 di `docs/PRD.md` bersama pemilik, lalu tulis rencana tahap 3.
+**Tahap aktif:** 3. Kewajiban dan periode. Rencananya belum ditulis.
+**Langkah berikutnya:** tulis rencana tahap 3 dan minta persetujuan pemilik. Jangan menulis kode sebelum itu.
 **Terhambat oleh:** tidak ada. Pada 2026-12-27 pemilik menetapkan akun Google dari tahap 1 sebagai akun test, dan akun itu tidak akan dipakai untuk transaksi asli.
 
 ## Tahap
@@ -11,7 +11,7 @@ Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 | Tahap | Status | Bukti |
 | --- | --- | --- |
 | 1. Akun dan Sheet otomatis | Selesai 2026-12-27 | Tabel potongan dan catatan sesi di bawah |
-| 2. Input harian | Berjalan | |
+| 2. Input harian | Selesai 2027-01-01 | Tabel potongan, bukti kriteria, dan catatan sesi di bawah |
 | 3. Kewajiban dan periode | Belum mulai | |
 | 4. Rencana pribadi dan Dashboard | Belum mulai | |
 | 5. Rencana bersama | Belum mulai | |
@@ -27,6 +27,19 @@ Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 | 2d | Uang masuk, pindah, tambah akun, cocokkan saldo | Selesai, di-merge lewat PR 10. Diuji pemilik dengan Google asli dan iPhone 13. Belanja dengan e-wallet dan isolasi dua akun baru terbukti dengan Google tiruan |
 | 2e | Riwayat dan filter | Selesai, di-merge lewat PR 11. Diuji pemilik dengan Google asli dan iPhone 13. Isolasi dua akun baru terbukti dengan Google tiruan |
 | 2f | Detail, ubah, hapus, konflik | Selesai, di-merge lewat PR 12. Diuji pemilik dengan Google asli dan iPhone 13. Konflik saat menghapus dan isolasi dua akun baru terbukti dengan Google tiruan |
+
+Bukti kriteria tahap 2. Semuanya lulus dengan Google tiruan. Kolom terakhir adalah yang diuji pemilik di Google asli:
+
+| Kriteria | Google asli |
+| --- | --- |
+| Angka uji sama di Sheet dan `src/domain/` | Tiap kejadian sudah dicoba, tetapi bukan urutan angka yang persis sama |
+| Belanja, tarik tunai, uang masuk, cocokkan saldo | Sesuai menurut pemilik, dan penyimpanannya ada di log |
+| Riwayat, filter, dan saldo berjalan | Sesuai menurut pemilik. Log tidak bisa membuktikan filter |
+| Catatan offline yang dikirim dua kali tetap satu baris | Belum. Baru satu catatan offline yang terkirim, dan hanya sekali |
+| Baris diketik atau di-paste mendapat ID, baris salah ditandai | Pengisian ID dan tanda salah sesuai. Baris salinan dengan ID yang sama baru terbukti di test unit |
+| Edit, sortir, dan hapus di Sheet | Sesuai menurut pemilik |
+
+Belum terbukti dengan Google asli, tetapi bukan kriteria tahap 2: belanja dengan e-wallet, konflik saat menghapus, dan isolasi dua akun untuk fitur tahap 2.
 
 Keputusan yang disetujui bersama rencana, selain yang sudah masuk `docs/RULES.md`:
 

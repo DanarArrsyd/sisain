@@ -125,12 +125,14 @@ Catatan bukti dan yang belum teruji ada di `docs/PROGRESS.md`.
 
 ### Tahap 2: Input harian
 
-- [ ] Urutan angka uji di `docs/RULES.md` untuk kejadian tahap ini sama persis di Sheet dan di `src/domain/`.
-- [ ] Belanja, tarik tunai, uang masuk, dan cocokkan saldo berjalan.
-- [ ] Riwayat dan semua filternya cocok dengan isi Sheet, termasuk saldo berjalan per akun.
-- [ ] Transaksi offline yang dikirim dua kali tetap satu baris.
-- [ ] Baris yang diketik atau di-paste mendapat ID setelah refresh. Baris salah ditandai dan tidak dihitung.
-- [ ] Edit, sortir, dan hapus di Sheet terbaca benar setelah refresh.
+- [x] Urutan angka uji di `docs/RULES.md` untuk kejadian tahap ini sama persis di Sheet dan di `src/domain/`.
+- [x] Belanja, tarik tunai, uang masuk, dan cocokkan saldo berjalan.
+- [x] Riwayat dan semua filternya cocok dengan isi Sheet, termasuk saldo berjalan per akun.
+- [x] Transaksi offline yang dikirim dua kali tetap satu baris.
+- [x] Baris yang diketik atau di-paste mendapat ID setelah refresh. Baris salah ditandai dan tidak dihitung.
+- [x] Edit, sortir, dan hapus di Sheet terbaca benar setelah refresh.
+
+Ditutup pemilik pada 2027-01-01. Kiriman offline ganda dan baris salinan baru terbukti dengan Google tiruan dan test unit. Rinciannya ada di `docs/PROGRESS.md`.
 
 ### Tahap 3: Kewajiban dan periode
 

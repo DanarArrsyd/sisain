@@ -2,7 +2,7 @@
 Updated: 2027-01-01 oleh Claude Code
 
 ## Goal
-Tahap 2, input harian, dipecah menjadi 2a sampai 2f. Semuanya sudah di-merge. Berikutnya pemeriksaan kriteria tahap 2, lalu tahap 3. Status dan bukti ada di `docs/PROGRESS.md`.
+Tahap 3, kewajiban dan periode. Tahap 2 ditutup pemilik pada 2027-01-01. Status dan bukti ada di `docs/PROGRESS.md`.
 
 ## Done
 - Tahap 1, lewat PR 1 sampai 5.
@@ -10,11 +10,12 @@ Tahap 2, input harian, dipecah menjadi 2a sampai 2f. Semuanya sudah di-merge. Be
 - Terakhir: 112 test unit dan 206 test alur dengan Google tiruan. Rincian putaran terakhirnya di `docs/PROGRESS.md`.
 
 ## In progress
-- Tidak ada kode yang setengah jadi. Semua potongan tahap 2 sudah di `main`, tetapi kriteria tahap 2 di `docs/PRD.md` belum diperiksa dan dicentang.
+- Tidak ada kode yang setengah jadi. Semua potongan tahap 2 sudah di `main`.
 
 ## Next step
-1. Cocokkan kriteria tahap 2 di `docs/PRD.md` dengan buktinya, sebutkan yang belum terbukti, lalu minta keputusan pemilik.
-2. Setelah tahap 2 dinyatakan selesai, tulis rencana tahap 3 dan tunggu persetujuan. Jangan menulis kode sebelum itu.
+1. Buat branch baru dari `main`, lalu tulis rencana tahap 3 dan pembagian potongannya. Tunggu persetujuan pemilik sebelum menulis kode.
+2. Baca kriteria tahap 3 di `docs/PRD.md`, aturan Periode dan "Aman dipakai hari ini" di `docs/RULES.md`, serta `design/overview/tahap-3.png`.
+3. Yang ditunda ke tahap 3: Gaji, Refund, Paylater, patungan, utang, "Ikut dihitung", rentang Periode gajian di Riwayat, dan mengubah transaksi jenis itu dari app.
 
 ## Decisions
 - Keputusan tahap 1 dan 2 ada di `docs/PROGRESS.md`, aturan uangnya di `docs/RULES.md`.
@@ -26,7 +27,7 @@ Tahap 2, input harian, dipecah menjadi 2a sampai 2f. Semuanya sudah di-merge. Be
 - Kalau Sheet disortir tepat saat app mengubah atau menghapus, baris yang salah bisa kena. App memperingatkan, tetapi tidak memulihkannya.
 - Akun test itu juga akun Google sehari-hari pemilik. Hanya sentuh folder dan Sheet yang dibuat Sisain.
 - `sisain-dev.vercel.app` menjalankan commit `dfa5f27`, dan kode app-nya sama dengan `main`.
-- Belum dicoba dengan Google asli: beberapa catatan offline sekaligus, tarik tunai offline, belanja dengan e-wallet, dan pergantian akun di tab lama.
+- Belum dicoba dengan Google asli: beberapa catatan offline sekaligus, kiriman offline ganda, tarik tunai offline, baris salinan, belanja dengan e-wallet, konflik saat menghapus, dan pergantian akun di tab lama.
 - Beranda pemilik kemungkinan masih menampilkan peringatan Perlu dicek. Alasannya belum diketahui.
 - Kalau sinyal sangat lemah tetapi tidak putus, membuka app tetap menunggu server.
 - Izin Google habis tiap 7 hari selama OAuth berstatus Testing. Izin dari 27 Desember 2026 perlu dihubungkan ulang sekitar 3 Januari 2027.
