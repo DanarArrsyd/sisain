@@ -8,8 +8,11 @@ export type HistoryFilter = Omit<HistoryQuery, "from" | "to"> & {
   month: string | null;
   /** Menggantikan bulan selama terisi. */
   dates: { from: string; to: string } | null;
+  /** Jumlah kejadian yang sudah dimuat, supaya tetap sama setelah kembali dari detail. */
+  limit: number;
 };
-export const noFilter: HistoryFilter = { ...everything, month: null, dates: null };
+export const PAGE = 50;
+export const noFilter: HistoryFilter = { ...everything, month: null, dates: null, limit: PAGE };
 
 /**
  * Hanya di memori, supaya nama akun dan kata pencarian tidak ikut ke alamat halaman, log server, atau penyimpanan HP.

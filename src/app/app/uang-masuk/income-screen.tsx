@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 import { ChoiceChips } from "@/components/choice-chips";
-import { DateTimeInput, TextInput } from "@/components/field";
+import { TextInput } from "@/components/field";
 import { incomeCategories, isAutomatic, lastIncomeAccount, liquidAccounts } from "@/domain/entry-choices";
 import type { LedgerSnapshot } from "@/domain/ledger-reply";
 import { formatRupiah } from "@/domain/money";
-import { MAX_NOTE } from "@/domain/new-entry";
-import { EntryFrame, EntryScreen, useEntry } from "../entry-form";
+import { MAX_NOTE, type Income } from "@/domain/new-entry";
+import { EntryFrame, EntryScreen, WhenInput, useEntry, type EntryState } from "../entry-form";
 import styles from "../entry-form.module.css";
 import { RecordedScreen } from "../recorded-screen";
 
@@ -18,22 +18,38 @@ export function IncomeScreen() {
 }
 
 function IncomeForm({ snapshot, onRestart }: { snapshot: LedgerSnapshot; onRestart: () => void }) {
-  const { ledger } = snapshot;
   const entry = useEntry(snapshot);
-  // Urutannya tetap selama form terbuka, supaya tombolnya tidak berpindah saat data terbaru datang.
-  const [categories] = useState(() => incomeCategories(ledger));
-  const [allCategories, setAllCategories] = useState(false);
-  const [amount, setAmount] = useState(0);
-  const [category, setCategory] = useState<string | null>(null);
-  const [to, setTo] = useState(() => lastIncomeAccount(ledger));
-  const [note, setNote] = useState("");
-  const shown = categories.filter((name) => !isAutomatic(name)).slice(0, SHOWN_CATEGORIES);
-  const draft = { kind: "income", amount, category: category ?? "", to: to ?? "", note: note || null } as const;
-
   if (entry.saved?.kind === "income") {
     const { saved } = entry;
     return <RecordedScreen snapshot={snapshot} text={`${saved.category} ${formatRupiah(saved.amount)} masuk ke ${saved.to}`} queued={entry.queued} account={saved.to} onRestart={onRestart} />;
   }
+  return <IncomeFields snapshot={snapshot} entry={entry} title="Uang masuk" submit="Simpan uang masuk" onSubmit={(draft) => entry.save(draft)} />;
+}
+
+export type IncomeDraft = Omit<Income, "id" | "date" | "time">;
+type FieldsProps = {
+  snapshot: LedgerSnapshot;
+  entry: EntryState;
+  /** Isi transaksi yang sedang diubah. */
+  initial?: IncomeDraft;
+  title: string;
+  submit: string;
+  back?: string;
+  onSubmit: (draft: IncomeDraft) => void;
+};
+
+export function IncomeFields({ snapshot, entry, initial, title, submit, back, onSubmit }: FieldsProps) {
+  const { ledger } = snapshot;
+  // Urutannya tetap selama form terbuka, supaya tombolnya tidak berpindah saat data terbaru datang.
+  const [categories] = useState(() => incomeCategories(ledger));
+  const shown = categories.filter((name) => !isAutomatic(name)).slice(0, SHOWN_CATEGORIES);
+  // Kategori yang sudah terpilih harus terlihat.
+  const [allCategories, setAllCategories] = useState(initial !== undefined && !shown.includes(initial.category));
+  const [amount, setAmount] = useState(initial?.amount ?? 0);
+  const [category, setCategory] = useState<string | null>(initial?.category ?? null);
+  const [to, setTo] = useState(() => initial?.to ?? lastIncomeAccount(ledger));
+  const [note, setNote] = useState(initial?.note ?? "");
+  const draft = { kind: "income", amount, category: category ?? "", to: to ?? "", note: note || null } as const satisfies IncomeDraft;
 
   const change = <T,>(set: (value: T) => void) => (value: T) => {
     set(value);
@@ -41,7 +57,7 @@ function IncomeForm({ snapshot, onRestart }: { snapshot: LedgerSnapshot; onResta
   };
 
   return (
-    <EntryFrame title="Uang masuk" submit="Simpan uang masuk" amount={amount} onAmount={change(setAmount)} entry={entry} onSubmit={() => entry.save(draft)}>
+    <EntryFrame title={title} submit={submit} back={back} amount={amount} onAmount={change(setAmount)} entry={entry} onSubmit={() => onSubmit(draft)}>
       <ChoiceChips
         label="Dari mana"
         options={allCategories ? categories : shown}
@@ -51,9 +67,7 @@ function IncomeForm({ snapshot, onRestart }: { snapshot: LedgerSnapshot; onResta
         error={entry.problem("category")}
       />
       <ChoiceChips label="Masuk ke" options={liquidAccounts(ledger.accounts)} value={to} onChange={change(setTo)} />
-      <div className={styles.field}>
-        <DateTimeInput label="Tanggal dan jam" value={entry.when ?? entry.now()} max={entry.now()} onChange={change(entry.setWhen)} error={entry.problem("date")} />
-      </div>
+      <WhenInput entry={entry} onChange={change(entry.setWhen)} />
       <div className={styles.field}>
         <TextInput label="Catatan" placeholder="Contoh: jual barang bekas" maxLength={MAX_NOTE} value={note} onChange={change(setNote)} error={entry.problem("note")} />
       </div>

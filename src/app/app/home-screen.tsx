@@ -29,6 +29,7 @@ import styles from "./home-screen.module.css";
 import { MissingScreen, TrashedScreen } from "./recovery-screen";
 import { startHistory } from "./riwayat/history-filter";
 import { SheetLink } from "./sheet-link";
+import { ReturnScroll, openTransaction } from "./transaksi/opened";
 
 /** Hanya ucapan yang datanya ada. Yang membutuhkan "Aman dipakai" menyusul di tahap 3. */
 function speech({ transactions }: Ledger, today: string): string | null {
@@ -167,6 +168,7 @@ function Overview({ snapshot, userId, timeZone, reading, sending, failed, queue,
       }
     >
       <AfterLoading>
+        <ReturnScroll to="/app" />
         {failed === "offline" && (
           <p className={`${warningClass} ${styles.first}`} role="status">
             {unsent ? `Sedang offline. ${unsent} transaksi dikirim saat online.` : `Sedang offline. Yang tampil adalah data terakhir pukul ${readTime}.`}
@@ -235,7 +237,7 @@ function Overview({ snapshot, userId, timeZone, reading, sending, failed, queue,
         {todays.length ? (
           <ul className={styles.list}>
             {todays.map((rows, index) => (
-              <TransactionRow key={rows[0]!.id ?? index} event={{ rows, balance: null }} pending={pending} />
+              <TransactionRow key={rows[0]!.id ?? index} event={{ rows, balance: null }} pending={pending} onOpen={(id) => openTransaction(snapshot, id, "/app")} />
             ))}
           </ul>
         ) : (

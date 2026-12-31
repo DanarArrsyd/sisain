@@ -1,0 +1,85 @@
+.name {
+  margin-top: 10px;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.hero {
+  container-type: inline-size;
+}
+
+/* Warna uang tidak terbaca di atas biru, jadi nominalnya di kotak putih. Yang panjang mengecil sampai muat. */
+.amount {
+  width: fit-content;
+  margin-top: 6px;
+  padding: 2px 18px;
+  border-radius: var(--radius-pocket);
+  background: var(--surface);
+}
+
+.amount > span {
+  font-size: min(44px, calc((100cqw - 36px) / (var(--length) * 0.6)));
+  line-height: 52px;
+  font-weight: 800;
+  font-variant-numeric: proportional-nums;
+  letter-spacing: -0.04em;
+}
+
+.notice {
+  margin-top: 14px;
+}
+
+.fields {
+  margin: 10px 0 0;
+}
+
+.fields > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 44px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.fields dt {
+  flex: none;
+  max-width: 60%;
+}
+
+.fields dd {
+  min-width: 0;
+  margin: 0;
+  font-weight: 700;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.spacer {
+  flex: 1;
+  min-height: 20px;
+}
+
+.failure {
+  margin-bottom: 12px;
+}
+
+.actions,
+.single {
+  display: grid;
+  gap: 12px;
+}
+
+.actions {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.actions > * {
+  height: var(--control-height);
+  font-size: 16px;
+}

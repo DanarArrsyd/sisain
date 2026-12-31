@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import buttons from "@/components/button.module.css";
-import { HeroAmountInput } from "@/components/field";
+import { DateInput, DateTimeInput, HeroAmountInput } from "@/components/field";
 import { useKeyboardInset } from "@/components/keyboard";
 import { ErrorNotice, warningClass } from "@/components/notice";
 import { PocketScreen } from "@/components/pocket-screen";
@@ -110,6 +110,27 @@ export function useEntry(snapshot: LedgerSnapshot) {
   };
 }
 
+/** Yang dibutuhkan isi form, baik saat mencatat maupun saat mengubah. */
+export type EntryState = Pick<ReturnType<typeof useEntry>, "when" | "setWhen" | "now" | "saving" | "failure" | "problem" | "clearProblem" | "after"> & {
+  /** Baris Sheet yang jamnya kosong tetap tanpa jam setelah diubah. */
+  dateOnly?: boolean;
+};
+export type Failure = keyof typeof failures;
+
+export function WhenInput({ entry, onChange }: { entry: EntryState; onChange: (value: string) => void }) {
+  const value = entry.when ?? entry.now();
+  const error = entry.problem("date");
+  return (
+    <div className={styles.field}>
+      {entry.dateOnly ? (
+        <DateInput label="Tanggal" value={value} max={entry.now().slice(0, 10)} onChange={onChange} error={error} />
+      ) : (
+        <DateTimeInput label="Tanggal dan jam" value={value} max={entry.now()} onChange={onChange} error={error} />
+      )}
+    </div>
+  );
+}
+
 type FrameProps = {
   title: string;
   submit: string;
@@ -121,7 +142,7 @@ type FrameProps = {
   onAmount: (amount: number) => void;
   presets?: readonly { label: string; amount: number }[];
   roomy?: boolean;
-  entry: ReturnType<typeof useEntry>;
+  entry: EntryState;
   /** Akun yang uangnya keluar, dengan saldonya setelah disimpan. */
   source?: { name: string; balance: number };
   onSubmit: () => void;

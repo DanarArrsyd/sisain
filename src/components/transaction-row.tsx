@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { transactionTitle, type HistoryEvent } from "@/domain/history";
 import type { Transaction } from "@/domain/ledger";
 import { formatRupiah } from "@/domain/money";
@@ -15,19 +16,29 @@ function describe([main, ...others]: readonly [Transaction, ...Transaction[]]): 
   return [extra, place, ...rest, time?.replace(":", ".")].filter(Boolean).join(", ");
 }
 
-type Props = { event: HistoryEvent; pending: ReadonlySet<string>; /** Akun yang sedang dipilih di Riwayat. */ account?: string | null };
+type Props = { event: HistoryEvent; pending: ReadonlySet<string>; /** Akun yang sedang dipilih di Riwayat. */ account?: string | null; onOpen: (id: string) => void };
 
 /** Satu kejadian. Baris Sheet dengan grup yang sama, misalnya biaya admin, disebut di keterangannya. */
-export function TransactionRow({ event: { rows, balance }, pending, account = null }: Props) {
+export function TransactionRow({ event: { rows, balance }, pending, account = null, onOpen }: Props) {
   const main = rows[0]!;
-  return (
-    <li className={rowClass}>
+  const { id } = main;
+  const content = (
+    <>
       <RowText title={transactionTitle(main)} detail={describe([main, ...rows.slice(1)])} />
       <span className={styles.amount}>
         <MoneyText amount={main.amount} kind={main.kind} side={account === null ? undefined : main.from === account ? "from" : "to"} />
         {balance !== null && <span className={styles.note}>Saldo {formatRupiah(balance)}</span>}
         {rows.some(({ id }) => id !== null && pending.has(id)) && <span className={styles.note}>Belum terkirim</span>}
       </span>
+    </>
+  );
+  // ID-nya belum sempat ditulis ke Sheet, jadi barisnya belum bisa dicari lagi.
+  if (id === null) return <li><div className={rowClass}>{content}</div></li>;
+  return (
+    <li>
+      <Link className={rowClass} href="/app/transaksi" onClick={() => onOpen(id)}>
+        {content}
+      </Link>
     </li>
   );
 }

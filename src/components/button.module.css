@@ -3,6 +3,7 @@
 .soft,
 .income,
 .refuse,
+.danger,
 .neutral {
   display: flex;
   align-items: center;
@@ -36,7 +37,8 @@
 
 .primary:disabled,
 .success:disabled,
-.refuse:disabled {
+.refuse:disabled,
+.danger:disabled {
   cursor: default;
   opacity: 0.7;
 }
@@ -62,6 +64,14 @@
   border: 0;
   background: var(--danger-soft);
   color: var(--danger);
+  font-size: 16px;
+}
+
+.danger {
+  height: var(--control-height);
+  border: 0;
+  background: var(--danger);
+  color: var(--on-primary);
   font-size: 16px;
 }
 
