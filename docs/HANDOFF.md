@@ -12,12 +12,11 @@ Tahap 2, input harian. Rencananya disetujui pemilik dan dipecah menjadi 2a sampa
 - 2a selesai dan masuk ke `main` lewat PR 6, termasuk ikon memuat. 62 test unit dan 108 test alur lulus dengan Google tiruan. Pemilik sudah menguji dengan Google asli dan iPhone 13.
 
 ## In progress
-- Kode 2d selesai di branch `feat/2d-akun`. 89 test unit dan 178 test alur lulus dengan Google tiruan. Belum di-deploy. Cek `git status`, karena bisa jadi belum di-commit.
+- 2d ada di PR 10 dan sudah di-deploy ke `sisain-dev` dari commit `1c7042d`. Belum diuji dengan Google asli dan belum di-merge.
 
 ## Next step
-1. Minta izin, lalu commit, push, buka PR, dan deploy 2d ke `sisain-dev`.
-2. Pemilik menguji di iPhone 13: tambah e-wallet, uang masuk, pindah dengan biaya, lalu cocokkan Cash. Cek Sheet, termasuk dropdown akun di tab Transaksi.
-3. Catat bukti. Merge hanya kalau pemilik menyetujui, lalu tulis rencana 2e.
+1. Pemilik menguji di iPhone 13: tambah e-wallet, uang masuk, pindah dengan biaya, lalu cocokkan Cash. Cek Sheet, termasuk dropdown akun di tab Transaksi.
+2. Catat bukti di PR 10 dan `docs/PROGRESS.md`. Merge hanya kalau pemilik menyetujui, lalu tulis rencana 2e.
 
 ## Decisions
 - Keputusan tahap 1 dan 2 ada di `docs/PROGRESS.md`, aturan uangnya di `docs/RULES.md`.
@@ -27,7 +26,8 @@ Tahap 2, input harian. Rencananya disetujui pemilik dan dipecah menjadi 2a sampa
 
 ## Open issues / risks
 - Akun test itu juga akun Google sehari-hari pemilik. Hanya sentuh folder dan Sheet yang dibuat Sisain, jangan file lain di Drive-nya.
-- `sisain-dev.vercel.app` menjalankan commit `5e004b7`. Kode app-nya sama dengan `main`, belum memuat 2d.
+- `sisain-dev.vercel.app` menjalankan 2d dari branch, sedangkan `main` masih di 2c.
+- `vercel deploy` dua kali menjawab "Not authorized" di percobaan pertama, lalu berhasil saat diulang.
 - Beberapa catatan sekaligus dan tarik tunai offline belum dicoba dengan Google asli.
 - Izin Google habis tiap 7 hari selama OAuth berstatus Testing, jadi akun test perlu dihubungkan ulang.
 - Sheet yang dibuat sebelum 2a belum punya kategori "Biaya admin" dan "Bonus". App menambahkannya saat pertama dipakai.

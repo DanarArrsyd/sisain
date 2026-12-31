@@ -3,7 +3,7 @@
 Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 
 **Tahap aktif:** 2. Input harian. Rencana disetujui 2026-12-27.
-**Langkah berikutnya:** deploy 2d setelah disetujui, lalu uji dengan Google asli dan iPhone 13. Ringkasan serah terima ada di `docs/HANDOFF.md`.
+**Langkah berikutnya:** uji 2d di `sisain-dev` dengan Google asli dan iPhone 13. Ringkasan serah terima ada di `docs/HANDOFF.md`.
 **Terhambat oleh:** tidak ada. Pada 2026-12-27 pemilik menetapkan akun Google dari tahap 1 sebagai akun test, dan akun itu tidak akan dipakai untuk transaksi asli.
 
 ## Tahap
@@ -24,7 +24,7 @@ Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 | 2a | Beranda dari Sheet, navigasi, baris bermasalah, Lainnya | Selesai. Diuji pemilik dengan Google asli dan di iPhone 13. Isolasi dua akun baru terbukti dengan Google tiruan |
 | 2b | Catat belanja dan tarik tunai | Selesai, di-merge lewat PR 7. Diuji pemilik dengan Google asli dan iPhone 13. Isolasi dua akun baru terbukti dengan Google tiruan |
 | 2c | Offline untuk belanja dan tarik tunai | Selesai, di-merge lewat PR 9. Satu catatan offline dari iPhone 13 terkirim ke Google asli. Beberapa catatan sekaligus dan tarik tunai offline baru terbukti dengan Google tiruan |
-| 2d | Uang masuk, pindah, tambah akun, cocokkan saldo | Kode selesai di branch `feat/2d-akun`. Belum di-deploy dan belum diuji dengan Google asli |
+| 2d | Uang masuk, pindah, tambah akun, cocokkan saldo | Kode selesai di PR 10 yang belum di-merge. Sudah di-deploy ke `sisain-dev`, belum diuji dengan Google asli |
 | 2e | Riwayat dan filter | Belum mulai |
 | 2f | Detail, ubah, hapus, konflik | Belum mulai |
 
@@ -79,7 +79,8 @@ Terbaru di atas. Simpan 10 catatan terakhir, sisanya hapus karena riwayat ada di
 ### 2026-12-31, Claude Code (kode 2d)
 Selesai: uang masuk, pindah antar akun, Akun dan saldo, tambah akun, cocokkan saldo, dan "Tambah akun lain" di saldo awal. Lainnya bisa dibuka offline.
 Bukti: typecheck, lint, dan `npm test` (89 test) lulus. `npm run test:e2e` lulus 178 dari 178 di WebKit dengan Google tiruan. Angka uji lanjutan di `docs/RULES.md` dijalankan berurutan lewat app, lalu cocok di Beranda dan di Sheet. Screenshot 390 dan 360 dibandingkan dengan gambar acuan. `npm audit` tanpa temuan.
-Belum selesai: belum di-deploy. Dropdown akun di tab Transaksi belum dicek mengenali akun baru di Google asli.
+Di-deploy ke `sisain-dev` dari commit `1c7042d`.
+Belum selesai: dropdown akun di tab Transaksi belum dicek mengenali akun baru di Google asli.
 Beda dari gambar: kolom Akun di Cocokkan saldo, "Tanggal dan jam" di Uang masuk, dan baris akun tanpa panah sampai Riwayat ada di 2e. Gaji, Refund, Paylater, utang, dan "Ikut dihitung" menyusul di tahap 3.
 Perlu diketahui sesi berikutnya: penulisan baru ke Sheet memakai `changeLedger`. Form yang bergantung pada saldo terbaru memakai `submitOnline`, sedangkan pencatatan biasa memakai `submitEntry`.
 
