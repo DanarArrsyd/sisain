@@ -59,7 +59,6 @@ test("biaya bisa ditambah, diubah, dan dihapus tanpa mengganti ID", () => {
 test("yang tidak bisa diwakili form tidak bisa diubah, dan yang punya kaitan tidak bisa dihapus", () => {
   const transfer = typed({ kind: "transfer", from: "M-Banking", to: "Cash", group: "g" });
   const outside: Transaction[][] = [
-    [typed({ kind: "income", to: "Cash", category: "Gaji" })],
     [typed({ kind: "refund", to: "Cash", category: "Makan" })],
     [typed({ kind: "setAside", from: "Cash" })],
     [typed({ from: "Paylater", category: "Makan" })],
@@ -69,7 +68,7 @@ test("yang tidak bisa diwakili form tidak bisa diubah, dan yang punya kaitan tid
     [typed({ id: null, from: "Cash", category: "Makan" })],
   ];
   assert.deepEqual(outside.map((rows) => draftOf(rows, accounts)), outside.map(() => null));
-  assert.deepEqual(outside.map(canDelete), [true, true, true, true, false, true, true, false]);
+  assert.deepEqual(outside.map(canDelete), [true, true, true, false, true, true, false]);
 });
 
 test("belanja tanpa metode: cash dan e-wallet terisi dari akunnya, bank harus dipilih", () => {

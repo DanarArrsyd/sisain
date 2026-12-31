@@ -8,7 +8,7 @@ export const isMethod = (value: unknown): value is Method => typeof value === "s
 export const FEE_CATEGORY = "Biaya admin";
 export const UNTRACKED_CATEGORY = "Tidak tercatat";
 export const BONUS_CATEGORY = "Bonus";
-/** Gaji memulai periode baru, jadi baru bisa dicatat dari app di tahap 3. */
+/** Punya jenis catatan sendiri, karena bisa memulai periode baru. */
 export const SALARY_CATEGORY = "Gaji";
 /** Diisi app, jadi jarang dipilih sendiri. */
 const automaticCategories = [FEE_CATEGORY, UNTRACKED_CATEGORY];
@@ -29,11 +29,12 @@ export function expenseCategories({ categories, transactions }: Pick<Ledger, "ca
   return byUse(names, "expense", transactions);
 }
 
-/** Bonus tetap ditawarkan di Sheet lama yang belum memilikinya, dan kategorinya dibuat saat pertama dipakai. */
+/** Gaji selalu di depan. Bonus tetap ditawarkan di Sheet lama yang belum memilikinya, dan kategorinya dibuat saat pertama dipakai. */
 export function incomeCategories({ categories, transactions }: Pick<Ledger, "categories" | "transactions">): string[] {
   const names = categories.filter(({ direction }) => direction === "in").map(({ name }) => name);
   const missing = names.includes(BONUS_CATEGORY) ? [] : [BONUS_CATEGORY];
-  return byUse([...new Set([...missing, ...names, UNTRACKED_CATEGORY])].filter((name) => name !== SALARY_CATEGORY), "income", transactions);
+  const others = [...new Set([...missing, ...names, UNTRACKED_CATEGORY])].filter((name) => name !== SALARY_CATEGORY);
+  return [SALARY_CATEGORY, ...byUse(others, "income", transactions)];
 }
 
 /** Null kalau tidak ada akun yang bisa menerima uang. */

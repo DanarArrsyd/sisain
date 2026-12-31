@@ -3,11 +3,12 @@ import { fromSheetDate, fromSheetTime } from "../../domain/date.ts";
 import type { Account, Category, Ledger, RowIssue, Transaction } from "../../domain/ledger.ts";
 import { isDate } from "../../domain/date.ts";
 import { MAX_AMOUNT } from "../../domain/money.ts";
+import { readPayday } from "./meta-rows.ts";
 import { accountTypes, directions, kinds, tabs, type Tab } from "./schema.ts";
 import type { Cell, SheetRow, Table } from "./table.ts";
 
 export type RowFix = { rowIndex: number; id?: string; check?: string };
-export type LedgerTables = { transactions: Table; accounts: Table; categories: Table };
+export type LedgerTables = { transactions: Table; accounts: Table; categories: Table; meta: Table };
 
 const text = (cell: Cell | undefined): string | null => (cell === undefined || String(cell).trim() === "" ? null : String(cell).trim());
 const unreadable = (cell: Cell): Unreadable => ({ unreadable: String(cell) });
@@ -94,7 +95,7 @@ function readCategories(table: Table) {
 const hasContent = (row: SheetRow) =>
   Object.entries(row).some(([name, cell]) => !["id", "cek", "rowIndex"].includes(name) && text(cell) !== null);
 
-/** Membaca tiga tab menjadi catatan yang bisa dihitung, beserta sel yang perlu diperbaiki app dan letak setiap ID, termasuk baris yang salah. */
+/** Membaca tab-tab yang dibutuhkan menjadi catatan yang bisa dihitung, beserta sel yang perlu diperbaiki app dan letak setiap ID, termasuk baris yang salah. */
 export function parseLedger(tables: LedgerTables, today: string, createId: () => string): { ledger: Ledger; fixes: RowFix[]; rowIndexes: Map<string, number> } {
   const { accounts, issues: accountIssues } = readAccounts(tables.accounts);
   const { categories, issues: categoryIssues } = readCategories(tables.categories);
@@ -123,7 +124,7 @@ export function parseLedger(tables: LedgerTables, today: string, createId: () =>
   }
 
   return {
-    ledger: { accounts, categories, transactions, issues: [...accountIssues, ...categoryIssues, ...transactionIssues] },
+    ledger: { accounts, categories, transactions, issues: [...accountIssues, ...categoryIssues, ...transactionIssues], nextPayday: readPayday(tables.meta) },
     fixes,
     rowIndexes,
   };

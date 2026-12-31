@@ -5,7 +5,7 @@ import { entryTransactions, type Entry } from "./new-entry.ts";
 import { describeEntry, refusal, withQueue, type QueuedEntry } from "./queue.ts";
 
 const account = (name: string, type: Account["type"], openingBalance = 0): Account => ({ name, type, openingBalance, openingDate: "2026-12-01", counted: true });
-const empty: Ledger = { accounts: [account("M-Banking", "bank", 3_000_000), account("Cash", "cash")], categories: [], transactions: [], issues: [] };
+const empty: Ledger = { accounts: [account("M-Banking", "bank", 3_000_000), account("Cash", "cash")], categories: [], transactions: [], issues: [], nextPayday: null };
 const id = (digit: number) => `00000000-0000-4000-8000-00000000000${digit}`;
 const withdrawal: Entry = { kind: "withdrawal", id: id(1), date: "2026-12-27", time: "09:00", amount: 500_000, from: "M-Banking", to: "Cash", fee: 6_500 };
 const lunch: Entry = { kind: "expense", id: id(2), date: "2026-12-27", time: "12:00", amount: 25_000, category: "Makan", method: "Cash", from: "Cash", note: null };

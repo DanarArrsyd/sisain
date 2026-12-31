@@ -5,7 +5,8 @@ import { withStore } from "./database";
 export const loadSnapshot = (userId: string): Promise<LedgerSnapshot | undefined> =>
   withStore<LedgerSnapshot | undefined>("snapshots", "readonly", (store) => store.get(userId)).then(
     // Data dari versi app sebelum zona waktu ikut disimpan dibaca ulang dari Sheet.
-    (saved) => (saved?.timeZone ? saved : undefined),
+    // Perkiraan gajian belum ada di data dari versi app sebelum tahap 3.
+    (saved) => (saved?.timeZone ? { ...saved, ledger: { ...saved.ledger, nextPayday: saved.ledger.nextPayday ?? null } } : undefined),
     () => undefined,
   );
 export const saveSnapshot = (userId: string, snapshot: LedgerSnapshot): Promise<void> =>

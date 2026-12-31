@@ -17,7 +17,7 @@ const categories = readTable([["nama", "arah", "budget"], ...defaultCategories.m
 const sheet = (rows: Row[], columns: string[] = header) => readTable([columns, ...rows.map((row) => columns.map((name) => row[name] ?? ""))]);
 const parse = (rows: Row[], columns?: string[], overrides = {}) => {
   let next = 0;
-  return parseLedger({ transactions: sheet(rows, columns), accounts, categories, ...overrides }, "2026-12-27", () => `baru-${++next}`);
+  return parseLedger({ transactions: sheet(rows, columns), accounts, categories, meta: readTable([["kunci", "nilai"]]), ...overrides }, "2026-12-27", () => `baru-${++next}`);
 };
 const withdraw: Row = { id: "1", tanggal: day, jenis: "Pindah", nominal: 500_000, akun_asal: "M-Banking", akun_tujuan: "Cash", jam: 0.5, catatan: "Tarik tunai" };
 const lunch: Row = { id: "2", tanggal: day, jenis: "Keluar", nominal: 25_000, akun_asal: "Cash", kategori: "Makan", metode: "Cash" };

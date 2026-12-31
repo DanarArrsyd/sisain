@@ -1,3 +1,4 @@
+import { SALARY_CATEGORY } from "./entry-choices.ts";
 import type { Account, Category, Transaction, TransactionKind } from "./ledger.ts";
 import { MAX_AMOUNT } from "./money.ts";
 
@@ -70,5 +71,7 @@ export function checkTransaction(raw: RawTransaction, { today, accounts, categor
       return fail(`Kategori "${category}" bukan kategori ${required.category === "in" ? "masuk" : "keluar"}`);
     }
   }
-  return { ok: true, transaction: { ...raw, date, time, kind, amount, startsPeriod: raw.startsPeriod ?? false } };
+  // Hanya Gaji yang bisa memulai periode, dan kotak yang dikosongkan di Sheet berarti ya.
+  const startsPeriod = kind === "income" && category === SALARY_CATEGORY && (raw.startsPeriod ?? true);
+  return { ok: true, transaction: { ...raw, date, time, kind, amount, startsPeriod } };
 }
