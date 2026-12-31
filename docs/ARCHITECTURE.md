@@ -105,7 +105,7 @@ Perilaku Google yang sudah dicek di file asli, 2026-12-27:
 | Transaksi | `id`, `tanggal`, `jenis`, `nominal`, `akun_asal`, `akun_tujuan`, `kategori`, `metode`, `jam`, `kaitan`, `grup`, `mulai_periode`, `catatan`, `cek` |
 | Akun | `nama`, `tipe`, `saldo_awal`, `tanggal_saldo_awal`, `ikut_dihitung` |
 | Kategori | `nama`, `arah` (masuk atau keluar), `budget` |
-| Tagihan | `id`, `nama`, `nominal`, `tanggal_jatuh_tempo`, `aktif`. Mulai skema versi 2 di potongan 3b: `kategori` dan `berulang` |
+| Tagihan | `id`, `nama`, `nominal`, `tanggal_jatuh_tempo`, `aktif`. Mulai skema versi 2: `kategori`, `berulang`, dan `tiap_tanggal` |
 | Cicilan | `id`, `transaksi_id`, `ke`, `pokok`, `biaya`, `jatuh_tempo`, `status` |
 | Utang Piutang | `id`, `orang`, `arah`, `nominal`, `jatuh_tempo`, `sisa` |
 | Rencana | `id`, `nama`, `tipe`, `target`, `tenggat`, `jatah_periode`, dan item |
@@ -119,6 +119,8 @@ Perilaku Google yang sudah dicek di file asli, 2026-12-27:
 - `_meta` menyimpan versi skema. Perubahan struktur butuh migrasi per file yang aman diulang, karena Sheet setiap pengguna bisa berada di versi berbeda.
 - Perkiraan gajian di `_meta` dibaca bersama tab lain. Isi yang bukan tanggal dianggap belum diisi. Gaji dan perkiraannya ditulis dalam satu batch.
 - Migrasi dijalankan di dalam kunci, dalam satu batch yang juga menaikkan versinya. Kolom hanya ditambah di paling kanan, supaya app versi lama tetap bisa membaca.
+- Migrasi ke versi 2 berjalan bersama penyimpanan tagihan pertama dari app, bukan saat Sheet dibaca. Kolom baru yang belum ada tidak menghalangi pembacaan, karena sel kosong punya arti bawaan.
+- `tiap_tanggal` hanya diisi kalau tanggal tagihan tidak ada di bulan jatuh tempo pertamanya, misalnya tanggal 31 di Februari. Nilainya hanya dipakai kalau `tanggal_jatuh_tempo` adalah hari terakhir bulan itu.
 
 ### Edit manual
 
@@ -214,7 +216,7 @@ Dicek 2026-12-27: Sheets API membatasi baca dan tulis masing-masing 300 perminta
 - Kegagalan jaringan menghentikan antrean sampai pemicu berikutnya. Catatan yang ditolak ditandai dengan alasannya, dilewati, tidak dihitung, dan ditangani di layar Perlu dicek.
 - Service worker hanya menyimpan halaman statis `/app/offline` dan file statisnya, diambil tanpa cookie. Halaman `/app` dari server, `/api`, dan `/auth` tidak pernah disimpan.
 - Internet selalu dicoba dulu. `/app/offline` tampil di alamat mana pun saat server tidak bisa dihubungi, dan isinya dari IndexedDB. Tanpa internet sesi tidak bisa diperiksa, jadi data terakhir tampil sampai pengguna keluar.
-- Tambah akun dan cocokkan saldo butuh internet dan tidak pernah masuk antrean. Cocokkan saldo mengirim antrean lebih dulu.
+- Tambah akun, tagihan, bayar tagihan, dan cocokkan saldo butuh internet dan tidak pernah masuk antrean. Cocokkan saldo mengirim antrean lebih dulu.
 - Layar baru yang harus bisa dibuka offline didaftarkan di `offline-screen.tsx`.
 - Kalau antrean belum kosong saat logout, beri tahu pengguna dulu. Setelah itu data di HP dihapus.
 - Perangkat acuan: iPhone 13 dengan Safari, dipasang lewat Add to Home Screen. Minimum Safari 16.4 sesuai kebutuhan Next.js (dicek 2026-12-27).

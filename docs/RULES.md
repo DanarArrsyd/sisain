@@ -75,7 +75,7 @@ Dana Rencana yang dipegang sendiri = `Sisih` - `Lepas` - `Keluar` dari akun liku
 - Yang diubah atau dihapus selalu satu kejadian utuh, termasuk biaya adminnya. ID barisnya tidak berubah.
 - Jenis tidak bisa diganti. Hapus, lalu catat lagi.
 - App hanya mengubah yang bisa diwakili form-nya: belanja, uang masuk, dan pindah dengan paling banyak satu "Biaya admin", semuanya di akun `bank`, `tunai`, atau `ewallet`. Selain itu diubah di Google Sheet.
-- Baris yang punya `kaitan` tidak bisa diubah atau dihapus dari app.
+- Baris yang punya `kaitan` tidak bisa diubah atau dihapus dari app, kecuali pembayaran tagihan. Pembayaran tagihan bisa dihapus, tetapi tidak bisa diubah.
 - Baris tanpa jam tetap tanpa jam.
 
 ## Periode
@@ -116,6 +116,12 @@ Perkiraan gajian berikutnya menurut tanggal gajinya:
 - Lunas atau belum dihitung dari transaksi yang `kaitan`-nya menunjuk ke kewajiban itu. Menghapus pembayarannya membuat kewajiban itu belum dibayar lagi. Kolom `status` dan `sisa` di Sheet hanya tampilan yang diisi app.
 - Tagihan berulang jatuh tempo tiap bulan di tanggal yang sama. Tanggal yang tidak ada di bulan itu menjadi akhir bulan. Tagihan yang tidak berulang hanya jatuh tempo sekali.
 - Nominal tagihan bisa diubah saat membayar. Nominal cicilan tetap.
+- Jatuh tempo pertama tagihan berulang adalah tanggal terdekat mulai hari ini. Yang jatuh sebelum tanggal saldo awal paling lama tidak ditagih.
+- Satu pembayaran melunasi satu bulan tagihan, berapa pun nominalnya. Bulan yang terlewat tetap ditagih sendiri-sendiri. Tagihan yang tidak berulang lunas dengan satu pembayaran.
+- "Belum dibayar sebelum gajian" = tagihan yang sudah lewat, ditambah yang jatuh tempo sebelum perkiraan gajian. Yang jatuh tepat di hari gajian tidak masuk. Tanpa perkiraan gajian, batasnya akhir bulan ini.
+- Menghentikan tagihan mengisi `aktif` dengan FALSE. Semua yang belum dibayar tidak lagi ditagih, dan pembayaran lama tetap ada.
+- Berulang atau tidaknya tagihan tidak bisa diganti dari app. Hentikan, lalu tambah lagi.
+- Tagihan yang diketik di Sheet: `kategori` kosong berarti Tagihan, sedangkan `berulang` dan `aktif` kosong berarti TRUE.
 - Akun Paylater, Piutang teman, dan Utang teman dibuat saat pertama dipakai, dengan saldo awal 0 dan tanggal saldo awal yang sama dengan akun paling lama.
 - Belanja Paylater yang cicilannya sudah dibayar baru bisa dihapus setelah pembayarannya dihapus.
 
@@ -220,6 +226,25 @@ Mulai dari M-Banking 2.460.000, Cash 475.000, dan total keluar 65.000. Setiap ba
 | Makan itu dipindah ke Cash | 2.500.000 | 430.000 | 70.000 |
 | Tarik tunai 500.000 diberi biaya 6.500 | 2.493.500 | 430.000 | 76.500 |
 | Tarik tunai itu dihapus beserta biayanya | 3.000.000 | -70.000 | 70.000 |
+
+### Lanjutan dari baris 3: tagihan
+
+Mulai dari M-Banking 2.460.000, Cash 475.000, dan total keluar 65.000. Hari ini 27 Des 2026 dan perkiraan gajian 10 Jan 2027. Setiap baris melanjutkan baris sebelumnya.
+
+| Kejadian | M-Banking | Cash | Total keluar | Belum dibayar sebelum gajian |
+| --- | --- | --- | --- | --- |
+| Tambah Internet 150.000, tanggal 8 | 2.460.000 | 475.000 | 65.000 | 150.000 |
+| Tambah Kuota HP 65.000, tanggal 9 | 2.460.000 | 475.000 | 65.000 | 215.000 |
+| Tambah Kos 800.000, tanggal 10 | 2.460.000 | 475.000 | 65.000 | 215.000 |
+| Bayar Internet 155.000 dari M-Banking | 2.305.000 | 475.000 | 220.000 | 65.000 |
+| Bayar Kuota HP dari Cash | 2.305.000 | 410.000 | 285.000 | 0 |
+| Hapus pembayaran Internet | 2.460.000 | 410.000 | 130.000 | 150.000 |
+
+| Tagihan dibuat | Setiap tanggal | Jatuh tempo |
+| --- | --- | --- |
+| 2027-02-05 | 31 | 2027-02-28, 2027-03-31, 2027-04-30 |
+| 2027-01-08 | 8 | 2027-01-08, 2027-02-08 |
+| 2027-01-09 | 8 | 2027-02-08, 2027-03-08 |
 
 ## Rencana bersama
 
