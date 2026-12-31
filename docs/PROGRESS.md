@@ -3,7 +3,7 @@
 Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 
 **Tahap aktif:** 2. Input harian. Rencana disetujui 2026-12-27.
-**Langkah berikutnya:** tulis rencana 2d dan minta persetujuan pemilik. Ringkasan serah terima ada di `docs/HANDOFF.md`.
+**Langkah berikutnya:** deploy 2d setelah disetujui, lalu uji dengan Google asli dan iPhone 13. Ringkasan serah terima ada di `docs/HANDOFF.md`.
 **Terhambat oleh:** tidak ada. Pada 2026-12-27 pemilik menetapkan akun Google dari tahap 1 sebagai akun test, dan akun itu tidak akan dipakai untuk transaksi asli.
 
 ## Tahap
@@ -24,7 +24,7 @@ Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 | 2a | Beranda dari Sheet, navigasi, baris bermasalah, Lainnya | Selesai. Diuji pemilik dengan Google asli dan di iPhone 13. Isolasi dua akun baru terbukti dengan Google tiruan |
 | 2b | Catat belanja dan tarik tunai | Selesai, di-merge lewat PR 7. Diuji pemilik dengan Google asli dan iPhone 13. Isolasi dua akun baru terbukti dengan Google tiruan |
 | 2c | Offline untuk belanja dan tarik tunai | Selesai, di-merge lewat PR 9. Satu catatan offline dari iPhone 13 terkirim ke Google asli. Beberapa catatan sekaligus dan tarik tunai offline baru terbukti dengan Google tiruan |
-| 2d | Uang masuk, pindah, tambah akun, cocokkan saldo | Belum mulai |
+| 2d | Uang masuk, pindah, tambah akun, cocokkan saldo | Kode selesai di branch `feat/2d-akun`. Belum di-deploy dan belum diuji dengan Google asli |
 | 2e | Riwayat dan filter | Belum mulai |
 | 2f | Detail, ubah, hapus, konflik | Belum mulai |
 
@@ -32,6 +32,8 @@ Keputusan yang disetujui bersama rencana, selain yang sudah masuk `docs/RULES.md
 
 - Kategori kosong saat form belanja dibuka, dan cara bayar mengikuti belanja terakhir.
 - Form menunggu 5 detik sebelum catatan dianggap tersimpan di HP. Catatan yang belum terkirim bertahan saat sesi habis sendiri, dan yang ditolak ditangani di Perlu dicek.
+- Uang masuk dan pindah bisa dicatat offline. Akun untuk Cocokkan saldo dipilih di dalam form.
+- "Ikut dihitung" disembunyikan sampai tahap 3, dan akun baru ditulis `TRUE`.
 - Tarik tunai juga memakai layar Tercatat, dengan saldo Cash sebagai angka besarnya.
 - Kategori bawaan ditambah "Biaya admin" (keluar) dan "Bonus" (masuk). "Bensin" di gambar tetap kategori Transport.
 - Filter Riwayat mengikuti dokumen: ditambah pencarian dan kategori yang tidak ada di gambar.
@@ -73,6 +75,13 @@ Keputusan yang disetujui bersama rencana:
 ## Catatan sesi
 
 Terbaru di atas. Simpan 10 catatan terakhir, sisanya hapus karena riwayat ada di Git.
+
+### 2026-12-31, Claude Code (kode 2d)
+Selesai: uang masuk, pindah antar akun, Akun dan saldo, tambah akun, cocokkan saldo, dan "Tambah akun lain" di saldo awal. Lainnya bisa dibuka offline.
+Bukti: typecheck, lint, dan `npm test` (89 test) lulus. `npm run test:e2e` lulus 178 dari 178 di WebKit dengan Google tiruan. Angka uji lanjutan di `docs/RULES.md` dijalankan berurutan lewat app, lalu cocok di Beranda dan di Sheet. Screenshot 390 dan 360 dibandingkan dengan gambar acuan. `npm audit` tanpa temuan.
+Belum selesai: belum di-deploy. Dropdown akun di tab Transaksi belum dicek mengenali akun baru di Google asli.
+Beda dari gambar: kolom Akun di Cocokkan saldo, "Tanggal dan jam" di Uang masuk, dan baris akun tanpa panah sampai Riwayat ada di 2e. Gaji, Refund, Paylater, utang, dan "Ikut dihitung" menyusul di tahap 3.
+Perlu diketahui sesi berikutnya: penulisan baru ke Sheet memakai `changeLedger`. Form yang bergantung pada saldo terbaru memakai `submitOnline`, sedangkan pencatatan biasa memakai `submitEntry`.
 
 ### 2026-12-31, Claude Code (kode 2c)
 Selesai: antrean di HP untuk belanja dan tarik tunai, app yang terbuka tanpa internet lewat service worker, tanda "Belum terkirim", penanganan catatan yang ditolak, dan pertanyaan sebelum keluar.
@@ -137,14 +146,6 @@ Selesai: layar Isi saldo awal, input nominal dengan titik ribuan, aturan nominal
 Bukti: typecheck, lint, dan `npm test` (36 test) lulus. `npm run test:e2e` lulus 50 dari 50 di WebKit dengan Google tiruan, termasuk keadaan awal di `docs/RULES.md`, jawaban yang hilang, lima permintaan bersamaan, dan isolasi dua akun. Penulisan juga dijalankan ke Google Sheets asli di file sementara: masuk di baris 2 dan 3, simpan ulang tidak dobel, dan saldo yang berbeda ditolak. File itu sudah dihapus.
 Belum selesai: alur lewat app dengan Google asli dan pemilih tanggal di iPhone 13 belum diuji.
 Perlu diketahui sesi berikutnya: `/app` membaca tab Akun setiap kali dibuka untuk tahu saldo awal sudah diisi atau belum, jadi tidak ada penanda di database. Kalau Sheet tidak bisa dibaca, `/app` sementara menuju Akun Google sampai layar pemulihan ada di 1e. Perkiraan gajian boleh kosong, dan tanggal yang sudah lewat ditolak.
-
-### 2026-12-27, Claude Code (uji 1c dengan Google asli)
-Selesai: migrasi `sheet_setup`, deploy ke `sisain-dev`, dan pembuatan Sheet lewat app di akun test.
-Bukti: dari delapan permintaan kunci bersamaan ke database asli, hanya satu yang dapat. Pemilik membuat Sheet lewat app, dan log mencatat empat langkah selesai dalam 6 detik. Di Drive ada tepat satu folder dan satu file, ID-nya cocok dengan database, dan semua tab, header, kategori awal, serta versi skema sesuai template.
-Perbaikan: kolom kotak centang diganti validasi TRUE atau FALSE, karena Google mengisi FALSE di 1.000 baris dan baris kosong terbaca berisi. Sudah dicek di Google asli, semua tab data sekarang kosong kecuali Kategori.
-Sheet test dan versi di `sisain-dev` sudah diperbarui. Pemilik mengganti nama file dan memindahkannya ke luar folder Sisain, dan file itu tetap terbaca lengkap dari ID yang tersimpan, tanpa file baru.
-Belum selesai: putus di tengah baru teruji dengan Google tiruan.
-Perlu diketahui sesi berikutnya: validasi TRUE atau FALSE tidak punya dropdown. Hanya `TRUE` dan `FALSE` yang diterima, tidak termasuk `BENAR` atau `1`.
 
 Format:
 
