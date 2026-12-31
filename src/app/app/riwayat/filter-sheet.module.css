@@ -1,0 +1,56 @@
+.clear {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--danger);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 700;
+}
+
+.form {
+  margin-top: 12px;
+}
+
+/* Judul bagian di lembar ini lebih kecil daripada di form. */
+.form h2 {
+  margin: 18px 0 8px;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.form label {
+  font-size: 15px;
+}
+
+.dates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.problem {
+  margin-top: 8px;
+  color: var(--danger);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 700;
+}
+
+.category {
+  margin-top: 18px;
+}
+
+/* Tetap terlihat di bawah saat isinya lebih panjang dari layar, sampai menutup jarak bawah lembarnya. */
+.apply {
+  --bottom: max(40px, env(safe-area-inset-bottom));
+  position: sticky;
+  bottom: 0;
+  margin: 12px 0 calc(-1 * var(--bottom));
+  padding: 12px 0 var(--bottom);
+  background: var(--surface);
+}

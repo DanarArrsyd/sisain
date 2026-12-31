@@ -42,3 +42,36 @@ export function toSheetTime(time: string): number {
   const [hours, minutes] = time.split(":").map(Number);
   return (hours! * 60 + minutes!) / 1_440;
 }
+
+const shortMonths = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+const longMonths = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+const shiftDay = (date: string, days: number) => new Date(Date.parse(`${date}T00:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
+
+/** Bulan selalu berbentuk YYYY-MM. */
+export const monthOf = (date: string) => date.slice(0, 7);
+
+export function shiftMonth(month: string, count: number): string {
+  const [year, number] = month.split("-").map(Number);
+  return new Date(Date.UTC(year!, number! - 1 + count, 1)).toISOString().slice(0, 7);
+}
+
+export const monthRange = (month: string) => ({ from: `${month}-01`, to: shiftDay(`${shiftMonth(month, 1)}-01`, -1) });
+
+export const formatMonth = (month: string) => `${longMonths[Number(month.slice(5)) - 1]} ${month.slice(0, 4)}`;
+
+export function formatDate(date: string): string {
+  const [year, month, day] = date.split("-").map(Number);
+  return `${day} ${shortMonths[month! - 1]} ${year}`;
+}
+
+export function dayLabel(date: string, today: string): string {
+  if (date === today) return "Hari ini";
+  return date === shiftDay(today, -1) ? "Kemarin" : formatDate(date);
+}
+
+/** Jam data dibaca. Data kemarin disebut tanggalnya, supaya jamnya tidak terbaca sebagai hari ini. */
+export function formatReadTime(readAt: string, timeZone: string, now: Date): string {
+  const readOn = new Date(readAt);
+  const date = todayIn(timeZone, readOn);
+  return `${date === todayIn(timeZone, now) ? "" : `${date.split("-").reverse().slice(0, 2).join("/")}, `}${timeIn(timeZone, readOn).replace(":", ".")}`;
+}

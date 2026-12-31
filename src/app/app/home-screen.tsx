@@ -17,8 +17,9 @@ import { SiSisa } from "@/components/si-sisa";
 import { TransactionRow } from "@/components/transaction-row";
 import { accountLabel, listAccounts } from "@/domain/account-label";
 import { canWithdraw } from "@/domain/entry-choices";
-import { timeIn, todayIn } from "@/domain/date";
-import { availableMoney, balances, isLiquid, newestFirst, spentOn, type Ledger } from "@/domain/ledger";
+import { formatReadTime, todayIn } from "@/domain/date";
+import { groupEvents } from "@/domain/history";
+import { availableMoney, balances, isLiquid, spentOn, type Ledger } from "@/domain/ledger";
 import type { LedgerSnapshot } from "@/domain/ledger-reply";
 import { formatRupiah, speakRupiah } from "@/domain/money";
 import { isUnsent } from "@/domain/queue";
@@ -26,6 +27,7 @@ import { registerOffline } from "@/offline/register";
 import { useLedger } from "@/offline/use-ledger";
 import styles from "./home-screen.module.css";
 import { MissingScreen, TrashedScreen } from "./recovery-screen";
+import { startHistory } from "./riwayat/history-filter";
 import { SheetLink } from "./sheet-link";
 
 /** Hanya ucapan yang datanya ada. Yang membutuhkan "Aman dipakai" menyusul di tahap 3. */
@@ -103,12 +105,12 @@ export function HomeScreen({ userId, timeZone, fileName, offlinePage = false }: 
     );
   }
 
-  return <Overview {...ledger} snapshot={snapshot} timeZone={timeZone} />;
+  return <Overview {...ledger} snapshot={snapshot} userId={userId} timeZone={timeZone} />;
 }
 
-type OverviewProps = Omit<ReturnType<typeof useLedger>, "snapshot"> & { snapshot: LedgerSnapshot; timeZone: string };
+type OverviewProps = Omit<ReturnType<typeof useLedger>, "snapshot"> & { snapshot: LedgerSnapshot; userId: string; timeZone: string };
 
-function Overview({ snapshot, timeZone, reading, sending, failed, queue, pending, reload }: OverviewProps) {
+function Overview({ snapshot, userId, timeZone, reading, sending, failed, queue, pending, reload }: OverviewProps) {
   const phase = useFillHold();
   const nav = <BottomNav />;
   const wordmark = <p className={styles.wordmark}>sisain</p>;
@@ -123,14 +125,12 @@ function Overview({ snapshot, timeZone, reading, sending, failed, queue, pending
   const { ledger, readAt } = snapshot;
   const now = new Date();
   const today = todayIn(timeZone, now);
-  const readOn = new Date(readAt);
-  // Data kemarin disebut tanggalnya, supaya jamnya tidak terbaca sebagai hari ini.
-  const readTime = `${todayIn(timeZone, readOn) === today ? "" : `${todayIn(timeZone, readOn).split("-").reverse().slice(0, 2).join("/")}, `}${timeIn(timeZone, readOn).replace(":", ".")}`;
+  const readTime = formatReadTime(readAt, timeZone, now);
   const liquid = ledger.accounts.filter(isLiquid);
   const all = balances(ledger.accounts, ledger.transactions);
   const total = availableMoney(ledger.accounts, ledger.transactions);
   const amount = formatRupiah(total);
-  const todays = newestFirst(ledger.transactions.filter(({ date }) => date === today));
+  const todays = groupEvents(ledger.transactions.filter(({ date }) => date === today));
   // Tanpa internet, data di HP tetap lengkap bersama catatan yang belum terkirim.
   const settled = !reading && failed !== "google";
   const unsent = queue.filter(isUnsent).length;
@@ -216,17 +216,26 @@ function Overview({ snapshot, timeZone, reading, sending, failed, queue, pending
         )}
         <ul className={styles.accounts}>
           {liquid.map(({ name }) => (
-            <li key={name} className={`${rowClass} ${styles.account}`}>
-              <RowText title={accountLabel(name)} />
-              <MoneyText amount={all.get(name)!} />
+            <li key={name}>
+              <Link className={`${rowClass} ${styles.account}`} href="/app/riwayat" onClick={() => startHistory(userId, name)}>
+                <RowText title={accountLabel(name)} />
+                <MoneyText amount={all.get(name)!} />
+              </Link>
             </li>
           ))}
         </ul>
-        <h2 className={styles.heading}>Hari ini</h2>
+        <div className={styles.header}>
+          <h2 className={styles.heading}>Hari ini</h2>
+          {ledger.transactions.length > 0 && (
+            <Link className={styles.history} href="/app/riwayat" onClick={() => startHistory()}>
+              Lihat riwayat
+            </Link>
+          )}
+        </div>
         {todays.length ? (
           <ul className={styles.list}>
-            {todays.map((transaction, index) => (
-              <TransactionRow key={transaction.id ?? index} transaction={transaction} pending={pending.has(transaction.id ?? "")} />
+            {todays.map((rows, index) => (
+              <TransactionRow key={rows[0]!.id ?? index} event={{ rows, balance: null }} pending={pending} />
             ))}
           </ul>
         ) : (

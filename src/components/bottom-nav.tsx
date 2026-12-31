@@ -34,7 +34,8 @@ export function BottomNav() {
   return (
     <nav className={styles.nav} aria-label="Menu utama">
       {items.map(({ href, label, icon, face }, index) => {
-        const active = path === href;
+        // Riwayat adalah lanjutan dari Beranda.
+        const active = path === href || (href === "/app" && path === "/app/riwayat");
         return (
           <Fragment key={href}>
             {index === 1 && (

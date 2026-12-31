@@ -144,11 +144,11 @@ export function DateTimeInput({ value, max, onChange, ...field }: FieldProps & {
   );
 }
 
-export function DateInput({ value, min, onChange, ...field }: FieldProps & { value: string; min?: string; onChange: (value: string) => void }) {
+export function DateInput({ value, min, max, onChange, ...field }: FieldProps & { value: string; min?: string; max?: string; onChange: (value: string) => void }) {
   return (
     <Field {...field}>
       {(props) => (
-        <input {...props} type="date" value={value} min={min} onChange={({ currentTarget }) => onChange(currentTarget.value)} />
+        <input {...props} type="date" value={value} min={min} max={max} onChange={({ currentTarget }) => onChange(currentTarget.value)} />
       )}
     </Field>
   );

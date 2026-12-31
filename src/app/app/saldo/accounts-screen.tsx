@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import buttons from "@/components/button.module.css";
 import { openNumberKeyboard } from "@/components/keyboard";
-import { RowText, rowClass } from "@/components/list-row";
+import { Chevron, RowText, rowClass } from "@/components/list-row";
 import { AfterLoading, Loading } from "@/components/loading";
 import { MoneyText } from "@/components/money-text";
 import { ErrorNotice } from "@/components/notice";
@@ -14,6 +14,7 @@ import { ScreenTitle } from "@/components/screen-title";
 import { accountLabel, accountTypeLabels } from "@/domain/account-label";
 import { balances, isLiquid } from "@/domain/ledger";
 import { useLedger } from "@/offline/use-ledger";
+import { startHistory } from "../riwayat/history-filter";
 import styles from "./accounts-screen.module.css";
 
 export function AccountsScreen({ userId }: { userId: string }) {
@@ -59,9 +60,12 @@ export function AccountsScreen({ userId }: { userId: string }) {
         </div>
         <ul className={styles.list}>
           {liquid.map(({ name, type }) => (
-            <li key={name} className={rowClass}>
-              <RowText title={accountLabel(name)} detail={accountTypeLabels[type]} />
-              <MoneyText amount={all.get(name)!} />
+            <li key={name}>
+              <Link className={rowClass} href="/app/riwayat" onClick={() => startHistory(userId, name)}>
+                <RowText title={accountLabel(name)} detail={accountTypeLabels[type]} />
+                <MoneyText amount={all.get(name)!} />
+                <Chevron />
+              </Link>
             </li>
           ))}
         </ul>

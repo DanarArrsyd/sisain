@@ -5,7 +5,7 @@
   align-items: flex-end;
 }
 
-.pending {
+.note {
   color: var(--ink-muted);
   font-size: 13px;
   line-height: 18px;

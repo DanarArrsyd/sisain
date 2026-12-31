@@ -1,6 +1,7 @@
 "use client";
 
-import { useId, type ReactNode, type RefObject } from "react";
+import type { ReactNode, RefObject } from "react";
+import { BottomSheet } from "./bottom-sheet";
 import buttons from "./button.module.css";
 import styles from "./confirm-dialog.module.css";
 
@@ -8,12 +9,8 @@ type Props = { ref: RefObject<HTMLDialogElement | null>; title: string; children
 
 /** Untuk tindakan yang tidak bisa dibatalkan. Batal memakai varian netral, supaya tidak tertukar. */
 export function ConfirmDialog({ ref, title, children, confirm, pending, onConfirm }: Props) {
-  const titleId = useId();
   return (
-    <dialog ref={ref} className={styles.dialog} aria-labelledby={titleId}>
-      <h2 id={titleId} className={styles.title}>
-        {title}
-      </h2>
+    <BottomSheet ref={ref} title={title}>
       <div className={styles.body}>{children}</div>
       <div className={styles.actions}>
         <button className={buttons.neutral} type="button" onClick={() => ref.current?.close()}>
@@ -23,6 +20,6 @@ export function ConfirmDialog({ ref, title, children, confirm, pending, onConfir
           {confirm}
         </button>
       </div>
-    </dialog>
+    </BottomSheet>
   );
 }

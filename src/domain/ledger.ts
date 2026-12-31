@@ -27,6 +27,10 @@ export const isLiquid = ({ type }: Account) => liquidTypes.includes(type);
 /** Menyisihkan dan melepas hanya mengubah dana Rencana, jadi saldo akunnya tetap. */
 const movesMoney = ({ kind }: Transaction) => kind !== "setAside" && kind !== "release";
 
+/** Perubahan saldo satu akun karena satu transaksi. */
+export const balanceChange = (transaction: Transaction, account: string): number =>
+  movesMoney(transaction) ? (transaction.to === account ? transaction.amount : 0) - (transaction.from === account ? transaction.amount : 0) : 0;
+
 export function balances(accounts: readonly Account[], transactions: readonly Transaction[]): Map<string, number> {
   const result = new Map(accounts.map(({ name, openingBalance }) => [name, openingBalance]));
   const add = (name: string | null, amount: number) => {
