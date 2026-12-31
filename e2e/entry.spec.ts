@@ -96,7 +96,7 @@ test("biaya admin menjadi baris kedua di grup yang sama, dan kategorinya dibuat 
   const email = emailFor(info, "biaya");
   await readySheet(page, email);
   for (const expected of ["Rp500.000", "Rp1.000.000"]) {
-    await page.getByRole("link", { name: "Tarik tunai" }).click();
+    await page.getByRole("link", { name: "Tarik tunai", exact: true }).click();
     await amount(page).fill("500000");
     await page.getByLabel("Biaya admin").fill("6500");
     await page.getByRole("button", { name: "Simpan tarik tunai" }).click();

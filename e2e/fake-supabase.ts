@@ -191,15 +191,20 @@ createServer(async (req, res) => {
       return json(200, { valueRanges: titles.map((title) => ({ values: file.tables[title] })) });
     }
     if (failOnce("gagal")) return json(503, {});
-    const { requests } = JSON.parse(raw) as { requests: { updateCells?: { start: { sheetId: number; rowIndex: number; columnIndex: number }; rows: { values: { userEnteredValue?: object }[] }[] }; appendCells?: { sheetId: number; rows: { values: { userEnteredValue?: object }[] }[] }; addSheet?: { properties: { sheetId: number } }; deleteSheet?: { sheetId: number } }[] };
-    const savesEntry = requests.some(({ appendCells }) => appendCells?.sheetId === 2);
+    const { requests } = JSON.parse(raw) as { requests: { updateCells?: { start: { sheetId: number; rowIndex: number; columnIndex: number }; rows: { values: { userEnteredValue?: object }[] }[] }; appendCells?: { sheetId: number; rows: { values: { userEnteredValue?: object }[] }[] }; addSheet?: { properties: { sheetId: number } }; deleteSheet?: { sheetId: number }; deleteDimension?: { range: { sheetId: number; startIndex: number; endIndex: number } } }[] };
+    // Mengubah atau menghapus baris yang sudah ada. Pengisian kolom id dan cek tidak termasuk.
+    const touchesRows = requests.some(({ updateCells, deleteDimension }) => deleteDimension || (updateCells?.start.sheetId === 2 && ![0, 13].includes(updateCells.start.columnIndex)));
+    // Pengguna menyortir Sheet tepat di antara pembacaan dan penulisan.
+    if (touchesRows && failOnce("geser")) file.tables.Transaksi = [file.tables.Transaksi![0]!, ...file.tables.Transaksi!.slice(1).reverse()];
+    const savesEntry = requests.some(({ appendCells }) => appendCells?.sheetId === 2) || touchesRows;
     if (savesEntry && failOnce("tolak")) return json(503, {});
-    for (const { addSheet, deleteSheet, appendCells, updateCells } of requests) {
+    for (const { addSheet, deleteSheet, appendCells, updateCells, deleteDimension } of requests) {
       if (updateCells?.start.sheetId === 2 && updateCells.start.rowIndex > 0) {
         const { rowIndex, columnIndex } = updateCells.start;
         const [cell] = updateCells.rows[0]!.values;
         file.tables.Transaksi![rowIndex]![columnIndex] = cell?.userEnteredValue ? Object.values(cell.userEnteredValue)[0] : "";
       }
+      if (deleteDimension) file.tables.Transaksi!.splice(deleteDimension.range.startIndex, deleteDimension.range.endIndex - deleteDimension.range.startIndex);
       if (appendCells) {
         const rows = appendCells.rows.map(({ values }) => values.map(({ userEnteredValue }) => (userEnteredValue ? Object.values(userEnteredValue)[0] : "")));
         file.tables[{ 2: "Transaksi", 3: "Akun", 4: "Kategori" }[appendCells.sheetId] ?? "_meta"]!.push(...rows);
