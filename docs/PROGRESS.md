@@ -3,7 +3,7 @@
 Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 
 **Tahap aktif:** 2. Input harian. Rencana disetujui 2026-12-27.
-**Langkah berikutnya:** tulis rencana 2c dan minta persetujuan pemilik. Ringkasan serah terima ada di `docs/HANDOFF.md`.
+**Langkah berikutnya:** deploy 2c setelah disetujui, lalu uji mode pesawat di iPhone 13. Ringkasan serah terima ada di `docs/HANDOFF.md`.
 **Terhambat oleh:** tidak ada. Pada 2026-12-27 pemilik menetapkan akun Google dari tahap 1 sebagai akun test, dan akun itu tidak akan dipakai untuk transaksi asli.
 
 ## Tahap
@@ -23,7 +23,7 @@ Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 | --- | --- | --- |
 | 2a | Beranda dari Sheet, navigasi, baris bermasalah, Lainnya | Selesai. Diuji pemilik dengan Google asli dan di iPhone 13. Isolasi dua akun baru terbukti dengan Google tiruan |
 | 2b | Catat belanja dan tarik tunai | Selesai, di-merge lewat PR 7. Diuji pemilik dengan Google asli dan iPhone 13. Isolasi dua akun baru terbukti dengan Google tiruan |
-| 2c | Offline untuk belanja dan tarik tunai | Belum mulai |
+| 2c | Offline untuk belanja dan tarik tunai | Kode selesai di branch `feat/2c-offline`. Belum di-deploy dan belum diuji di iPhone 13 |
 | 2d | Uang masuk, pindah, tambah akun, cocokkan saldo | Belum mulai |
 | 2e | Riwayat dan filter | Belum mulai |
 | 2f | Detail, ubah, hapus, konflik | Belum mulai |
@@ -31,6 +31,7 @@ Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 Keputusan yang disetujui bersama rencana, selain yang sudah masuk `docs/RULES.md`:
 
 - Kategori kosong saat form belanja dibuka, dan cara bayar mengikuti belanja terakhir.
+- Form menunggu 5 detik sebelum catatan dianggap tersimpan di HP. Catatan yang belum terkirim bertahan saat sesi habis sendiri, dan yang ditolak ditangani di Perlu dicek.
 - Tarik tunai juga memakai layar Tercatat, dengan saldo Cash sebagai angka besarnya.
 - Kategori bawaan ditambah "Biaya admin" (keluar) dan "Bonus" (masuk). "Bensin" di gambar tetap kategori Transport.
 - Filter Riwayat mengikuti dokumen: ditambah pencarian dan kategori yang tidak ada di gambar.
@@ -72,6 +73,13 @@ Keputusan yang disetujui bersama rencana:
 ## Catatan sesi
 
 Terbaru di atas. Simpan 10 catatan terakhir, sisanya hapus karena riwayat ada di Git.
+
+### 2026-12-31, Claude Code (kode 2c)
+Selesai: antrean di HP untuk belanja dan tarik tunai, app yang terbuka tanpa internet lewat service worker, tanda "Belum terkirim", penanganan catatan yang ditolak, dan pertanyaan sebelum keluar.
+Bukti: typecheck, lint, dan `npm test` (81 test) lulus. `npm run test:e2e` lulus 162 dari 162 di WebKit dengan Google tiruan, termasuk app yang ditutup dan dibuka tanpa internet, dua tab, jawaban yang hilang, sesi habis, dan isi cache service worker. Screenshot 390 dan 360 dibandingkan dengan `beranda-offline.png`. `npm audit` tanpa temuan.
+Perbaikan: test menemukan catatan kedua saat offline selalu menunggu 5 detik, karena form-nya tidak dikabari saat antrean berhenti.
+Belum selesai: belum di-deploy. Mode pesawat dari ikon Home Screen baru bisa dibuktikan di iPhone 13. Kalau sinyal sangat lemah tetapi tidak putus, pembukaan app tetap menunggu server sampai browser menyerah.
+Perlu diketahui sesi berikutnya: database di HP naik ke versi 2 lewat `src/offline/database.ts`. Service worker dimatikan di semua test kecuali `e2e/offline.spec.ts`. Layar tanpa gambar acuan: catatan ditolak, butuh internet, dan dialog keluar.
 
 ### 2026-12-27, Claude Code (perbaikan tab lama)
 Selesai: PR 7 di-merge. Pemeriksaan pemilik form dipindahkan ke `actionRoute`, jadi berlaku untuk saldo awal, zona waktu, pemulihan, pembuatan Sheet, dan putuskan Google Drive.
@@ -135,12 +143,6 @@ Perbaikan: kolom kotak centang diganti validasi TRUE atau FALSE, karena Google m
 Sheet test dan versi di `sisain-dev` sudah diperbarui. Pemilik mengganti nama file dan memindahkannya ke luar folder Sisain, dan file itu tetap terbaca lengkap dari ID yang tersimpan, tanpa file baru.
 Belum selesai: putus di tengah baru teruji dengan Google tiruan.
 Perlu diketahui sesi berikutnya: validasi TRUE atau FALSE tidak punya dropdown. Hanya `TRUE` dan `FALSE` yang diterima, tidak termasuk `BENAR` atau `1`.
-
-### 2026-12-27, Claude Code (kode 1c)
-Selesai: template Sheet dari kode (9 tab data dan Dashboard), pembuatan bertahap yang bisa dilanjutkan, kunci per pengguna, layar progres, gagal, dan selesai.
-Bukti: typecheck, lint, dan `npm test` (17 test) lulus. `npm run test:e2e` lulus 36 dari 36 di WebKit dengan Google tiruan, termasuk lima permintaan bersamaan, jawaban yang hilang setelah file jadi, izin dicabut, dan isolasi dua akun. Test yang rawan balapan diulang sampai 36 kali tanpa gagal. Template juga dijalankan langsung ke Google Sheets asli di akun test: semua tab, dropdown, dan validasi diterima. File ujinya sudah dihapus.
-Belum selesai: migrasi `sheet_setup` belum dijalankan, jadi alur lewat app dengan Google asli belum diuji. Branch ini tidak bisa dipakai dengan database development sebelum migrasi itu jalan.
-Perlu diketahui sesi berikutnya: Google menolak dropdown yang merujuk tab yang belum dibuat, jadi semua tab dibuat lebih dulu dalam batch. Rumus validasi ditulis tanpa pemisah argumen karena pemisahnya mengikuti locale. Kolom item di tab Rencana dan kolom tab Rencana Bersama belum ada, karena baru ditentukan di tahap 4 dan 5. Tombol "Akun Google" di layar Sheet sudah jadi hanya sementara sampai "Isi saldo awal" ada di 1d.
 
 Format:
 
