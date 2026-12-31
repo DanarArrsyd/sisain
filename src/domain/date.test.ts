@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { fromSheetDate, fromSheetTime, isDate, timeIn, toSheetDate, toSheetTime, todayIn } from "./date.ts";
+import { dayLabel, formatDate, formatMonth, fromSheetDate, fromSheetTime, isDate, monthRange, shiftMonth, timeIn, toSheetDate, toSheetTime, todayIn } from "./date.ts";
 
 test("hari ini mengikuti zona waktu pengguna, bukan server", () => {
   const now = new Date("2026-12-27T16:30:00Z");
@@ -41,4 +41,19 @@ test("setiap menit dalam sehari kembali sama setelah ditulis ke Sheet", () => {
     const time = `${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`;
     assert.equal(fromSheetTime(toSheetTime(time)), time);
   }
+});
+
+test("bulan bergeser melewati tahun, dan rentangnya tepat", () => {
+  assert.equal(shiftMonth("2026-12", 1), "2027-01");
+  assert.equal(shiftMonth("2027-01", -1), "2026-12");
+  assert.deepEqual(monthRange("2028-02"), { from: "2028-02-01", to: "2028-02-29" });
+  assert.deepEqual(monthRange("2026-12"), { from: "2026-12-01", to: "2026-12-31" });
+});
+
+test("tanggal ditulis dalam bahasa Indonesia", () => {
+  assert.equal(formatMonth("2026-12"), "Desember 2026");
+  assert.equal(formatDate("2026-08-05"), "5 Agu 2026");
+  assert.equal(dayLabel("2027-01-01", "2027-01-01"), "Hari ini");
+  assert.equal(dayLabel("2026-12-31", "2027-01-01"), "Kemarin");
+  assert.equal(dayLabel("2026-12-30", "2027-01-01"), "30 Des 2026");
 });
