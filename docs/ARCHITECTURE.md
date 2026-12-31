@@ -149,7 +149,10 @@ Saat membaca Sheet, server:
 - Sheets API tidak bisa mengunci edit manual yang terjadi pada detik yang sama. Setelah mengubah baris, baca kembali ID-nya dan laporkan kalau tidak cocok.
 - ID catatan dibuat sekali di HP dan dipakai lagi saat kiriman diulang. Baris biaya memakai ID yang sama ditambah `-biaya`.
 - Jawaban penyimpanan memuat catatan terbaru, jadi HP tidak membaca Sheet sekali lagi. Pembacaan yang dimulai sebelum penyimpanan selesai diulang, supaya catatan baru tidak hilang dari layar.
-- Kategori "Biaya admin" ditambahkan bersama biaya pertama kalau Sheet belum memilikinya.
+- Kategori "Biaya admin", "Bonus", dan "Tidak tercatat" ditambahkan bersama pemakaian pertamanya kalau Sheet belum memilikinya.
+- Semua penambahan isi Sheet lewat `changeLedger`: dikunci, dibaca ulang, diputuskan dari isi terbaru, lalu ditulis dalam satu batch.
+- Tambah akun hanya menambah baris di tab Akun. Karena tab itu tidak punya ID, kiriman ulang dikenali dari nama, tipe, saldo, dan tanggal yang sama.
+- Cocokkan saldo mengirim saldo yang dilihat pengguna. Server menolaknya kalau saldo di Sheet sudah berbeda, supaya selisih yang basi tidak tertulis.
 - Teks pengguna ditulis sebagai nilai mentah, supaya isi yang diawali `=` tidak menjadi rumus.
 
 ### Kuota
@@ -202,11 +205,12 @@ Dicek 2026-12-27: Sheets API membatasi baca dan tulis masing-masing 300 perminta
 
 ## Offline dan iPhone
 
-- Belanja dan tarik tunai selalu masuk antrean IndexedDB dulu, lalu dikirim berurutan. Pemicunya: setelah mencatat, app dibuka, kembali ke depan, kembali online, atau diminta. Jangan bergantung pada Background Sync.
+- Belanja, tarik tunai, uang masuk, dan pindah antar akun selalu masuk antrean IndexedDB dulu, lalu dikirim berurutan. Pemicunya: setelah mencatat, app dibuka, kembali ke depan, kembali online, atau diminta. Jangan bergantung pada Background Sync.
 - Form menunggu jawaban paling lama 5 detik. Setelah itu catatan dianggap tersimpan di HP, dan pengirimannya lanjut di belakang.
 - Kegagalan jaringan menghentikan antrean sampai pemicu berikutnya. Catatan yang ditolak ditandai dengan alasannya, dilewati, tidak dihitung, dan ditangani di layar Perlu dicek.
 - Service worker hanya menyimpan halaman statis `/app/offline` dan file statisnya, diambil tanpa cookie. Halaman `/app` dari server, `/api`, dan `/auth` tidak pernah disimpan.
 - Internet selalu dicoba dulu. `/app/offline` tampil di alamat mana pun saat server tidak bisa dihubungi, dan isinya dari IndexedDB. Tanpa internet sesi tidak bisa diperiksa, jadi data terakhir tampil sampai pengguna keluar.
+- Tambah akun dan cocokkan saldo butuh internet dan tidak pernah masuk antrean. Cocokkan saldo mengirim antrean lebih dulu.
 - Layar baru yang harus bisa dibuka offline didaftarkan di `offline-screen.tsx`.
 - Kalau antrean belum kosong saat logout, beri tahu pengguna dulu. Setelah itu data di HP dihapus.
 - Perangkat acuan: iPhone 13 dengan Safari, dipasang lewat Add to Home Screen. Minimum Safari 16.4 sesuai kebutuhan Next.js (dicek 2026-12-27).

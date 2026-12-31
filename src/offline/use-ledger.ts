@@ -2,6 +2,7 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import { FORM_OWNER_HEADER, type LedgerReply, type LedgerSnapshot, type OwnedReply, type SaveReply } from "@/domain/ledger-reply";
+import type { NewAccount, NewAccountField } from "@/domain/new-account";
 import type { Entry, EntryField } from "@/domain/new-entry";
 import { isUnsent, refusal, withQueue, type QueuedEntry } from "@/domain/queue";
 import { deleteQueue, loadQueue, putQueued, removeQueued } from "./queue-store";
@@ -120,26 +121,27 @@ async function read(userId: string): Promise<void> {
   }
 }
 
-type SendOutcome = "saved" | "closed" | "busy" | "conflict" | "google" | "offline" | { invalid: EntryField; problem: string };
+type Outcome<Field extends string> = "saved" | "closed" | "busy" | "conflict" | "google" | "offline" | { invalid: Field; problem: string };
+type SendOutcome = Outcome<EntryField>;
 
 const BUSY_ATTEMPTS = 6;
 const BUSY_DELAY_MS = 1_500;
 
-/** Aman diulang dengan isi yang sama, karena server mengenali ID-nya. "closed" berarti layar berikutnya ditentukan Beranda. */
-async function send(userId: string, entry: Entry): Promise<SendOutcome> {
+/** Aman diulang dengan isi yang sama. "closed" berarti layar berikutnya ditentukan Beranda. */
+async function post<Field extends string>(userId: string, url: string, body: object): Promise<Outcome<Field>> {
   const started = generation;
   const outdated = () => owner !== userId || generation !== started;
   // Kalau hasilnya tidak pasti, Beranda harus membaca Sheet lagi.
   checkedAt = 0;
   try {
     for (let attempt = 1; ; attempt++) {
-      const response: Response = await fetch("/api/sheet/entry", {
+      const response: Response = await fetch(url, {
         method: "POST",
         headers: { "content-type": "application/json", [FORM_OWNER_HEADER]: userId },
-        body: JSON.stringify(entry),
+        body: JSON.stringify(body),
         signal: AbortSignal.timeout(60_000),
       });
-      const reply = response.status === 401 ? null : ((await response.json()) as SaveReply & { userId: string });
+      const reply = response.status === 401 ? null : ((await response.json()) as SaveReply<Field> & { userId: string });
       if (outdated()) return "closed";
       if (!reply || reply.userId !== userId) {
         await dropUser(userId);
@@ -160,6 +162,8 @@ async function send(userId: string, entry: Entry): Promise<SendOutcome> {
     return failureOf(error);
   }
 }
+
+const send = (userId: string, entry: Entry) => post<EntryField>(userId, "/api/sheet/entry", entry);
 
 /** Queued berarti sudah aman di HP. "queued-offline" kalau penyebabnya tidak ada internet. */
 export type SaveOutcome = SendOutcome | "queued" | "queued-offline";
@@ -248,6 +252,24 @@ export async function submitEntry(entry: Entry): Promise<SaveOutcome> {
   waiting.delete(entry.id);
   return outcome;
 }
+
+/**
+ * Untuk yang bergantung pada saldo terbaru di Sheet, jadi tidak pernah masuk antrean.
+ * "pending" berarti masih ada catatan yang belum terkirim, sehingga saldo di Sheet belum lengkap.
+ */
+export async function submitOnline(entry: Entry): Promise<SendOutcome | "pending"> {
+  const userId = owner;
+  if (!userId) return "closed";
+  if (view.queue.some(isUnsent)) await flush();
+  if ((await loadQueue(userId)).some(isUnsent)) return "pending";
+  const outcome = await send(userId, entry);
+  // Selisihnya dihitung ulang dari isi Sheet terbaru.
+  if (typeof outcome === "object") await refresh(userId, true);
+  return outcome;
+}
+
+export type AccountOutcome = Outcome<NewAccountField>;
+export const addAccount = async (userId: string, account: NewAccount): Promise<AccountOutcome> => post<NewAccountField>(userId, "/api/sheet/account", account);
 
 export async function retryQueued({ userId, entry, queuedAt }: QueuedEntry): Promise<void> {
   await putQueued({ userId, entry, queuedAt });

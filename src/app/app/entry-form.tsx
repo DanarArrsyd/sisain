@@ -14,15 +14,18 @@ import { balances } from "@/domain/ledger";
 import type { LedgerSnapshot } from "@/domain/ledger-reply";
 import { formatRupiah } from "@/domain/money";
 import { checkEntry, entryTransactions, type Entry, type EntryField } from "@/domain/new-entry";
-import { submitEntry, useSavedLedger } from "@/offline/use-ledger";
+import { submitEntry, submitOnline, useSavedLedger } from "@/offline/use-ledger";
 import styles from "./entry-form.module.css";
 
 const failures = {
   busy: "Sheet sedang dipakai proses lain. Tunggu sebentar, lalu simpan lagi.",
   conflict: "Catatan ini sudah tersimpan dengan isi sebelumnya. Periksa di Beranda.",
   google: "Google Sheet tidak menjawab. Catatan belum tentu tersimpan. Simpan lagi, isinya tidak akan dobel.",
+  pending: "Masih ada transaksi yang belum terkirim. Buka Beranda saat online supaya terkirim, lalu cocokkan lagi.",
   offline: "Tidak ada internet. Catatan belum tersimpan. Periksa internet, lalu simpan lagi.",
 };
+
+export const smallPresets = [10, 20, 50, 100].map((thousands) => ({ label: `${thousands} rb`, amount: thousands * 1_000 }));
 
 const queuedTexts = {
   "queued-offline": "Tersimpan di HP. Dikirim saat online.",
@@ -48,7 +51,7 @@ const nowIn = (timeZone: string) => {
   return `${todayIn(timeZone, now)}T${timeIn(timeZone, now)}`;
 };
 
-type Draft = Entry extends infer E ? (E extends Entry ? Omit<E, "id" | "date" | "time"> : never) : never;
+export type Draft = Entry extends infer E ? (E extends Entry ? Omit<E, "id" | "date" | "time"> : never) : never;
 
 /** Satu form adalah satu kejadian. ID dan waktunya tetap saat simpan diulang, supaya tidak menjadi baris dobel. */
 export function useEntry(snapshot: LedgerSnapshot) {
@@ -67,7 +70,7 @@ export function useEntry(snapshot: LedgerSnapshot) {
     if (problem) requestAnimationFrame(() => document.querySelector('form [role="alert"], form [aria-invalid="true"]')?.scrollIntoView({ block: "center" }));
   }
 
-  async function save(draft: Draft) {
+  async function save(draft: Draft, submit: typeof submitEntry | typeof submitOnline = submitEntry) {
     if (saving) return;
     const moment = when ?? nowIn(snapshot.timeZone);
     const [date = "", time = ""] = moment.split("T");
@@ -80,7 +83,7 @@ export function useEntry(snapshot: LedgerSnapshot) {
 
     setWhen(moment);
     setSaving(true);
-    const outcome = await submitEntry(entry);
+    const outcome = await submit(entry);
     setSaving(false);
     if (outcome === "saved" || outcome === "queued" || outcome === "queued-offline") {
       setQueued(outcome === "saved" ? undefined : queuedTexts[outcome]);
@@ -110,22 +113,26 @@ export function useEntry(snapshot: LedgerSnapshot) {
 type FrameProps = {
   title: string;
   submit: string;
+  /** Batal kembali ke layar yang membuka form ini. */
+  back?: string;
+  amountLabel?: string;
+  disabled?: boolean;
   amount: number;
   onAmount: (amount: number) => void;
   presets?: readonly { label: string; amount: number }[];
   roomy?: boolean;
   entry: ReturnType<typeof useEntry>;
   /** Akun yang uangnya keluar, dengan saldonya setelah disimpan. */
-  source: { name: string; balance: number };
+  source?: { name: string; balance: number };
   onSubmit: () => void;
   children: ReactNode;
 };
 
-export function EntryFrame({ title, submit, amount, onAmount, presets, roomy, entry, source, onSubmit, children }: FrameProps) {
+export function EntryFrame({ title, submit, back = "/app", amountLabel, disabled = false, amount, onAmount, presets, roomy, entry, source, onSubmit, children }: FrameProps) {
   const footer = useRef<HTMLDivElement>(null);
   useKeyboardInset(footer);
   const amountProblem = entry.problem("amount");
-  const otherProblem = entry.problem("entry") ?? entry.problem("from");
+  const otherProblem = entry.problem("entry") ?? entry.problem("from") ?? entry.problem("to");
   return (
     <form
       noValidate
@@ -139,11 +146,11 @@ export function EntryFrame({ title, submit, amount, onAmount, presets, roomy, en
           <div className={roomy ? styles.roomy : undefined}>
             <div className={styles.bar}>
               <h1 className={styles.title}>{title}</h1>
-              <Link className={styles.cancel} href="/app">
+              <Link className={styles.cancel} href={back}>
                 Batal
               </Link>
             </div>
-            <HeroAmountInput value={amount} onChange={onAmount} presets={presets} errorId={amountProblem && "amount-problem"} />
+            <HeroAmountInput label={amountLabel} value={amount} onChange={onAmount} presets={presets} errorId={amountProblem && "amount-problem"} />
           </div>
         }
       >
@@ -157,12 +164,12 @@ export function EntryFrame({ title, submit, amount, onAmount, presets, roomy, en
         <div ref={footer} className={styles.footer}>
           {entry.failure && <ErrorNotice>{failures[entry.failure]}</ErrorNotice>}
           {otherProblem && <ErrorNotice>{otherProblem}</ErrorNotice>}
-          {amount > 0 && source.balance < 0 && (
+          {source && amount > 0 && source.balance < 0 && (
             <p className={warningClass}>
               Saldo {accountLabel(source.name)} akan menjadi <span className={styles.figure}>{formatRupiah(source.balance)}.</span>
             </p>
           )}
-          <button className={buttons.success} type="submit" disabled={entry.saving}>
+          <button className={buttons.success} type="submit" disabled={disabled || entry.saving}>
             {entry.saving ? "Menyimpan" : submit}
           </button>
         </div>

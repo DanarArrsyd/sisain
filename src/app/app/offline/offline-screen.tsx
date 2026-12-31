@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, type MouseEvent } from "react";
+import { useEffect, useState, type MouseEvent, type ReactNode } from "react";
 import buttons from "@/components/button.module.css";
 import { ErrorNotice } from "@/components/notice";
 import { PocketScreen } from "@/components/pocket-screen";
@@ -10,12 +10,24 @@ import { ScreenTitle } from "@/components/screen-title";
 import { openSaved, useSavedLedger } from "@/offline/use-ledger";
 import { ExpenseScreen } from "../catat/expense-screen";
 import { HomeScreen } from "../home-screen";
+import { MoreScreen } from "../lainnya/more-screen";
 import AppLoading from "../loading";
+import { TransferScreen } from "../pindah/transfer-screen";
+import { AccountsScreen } from "../saldo/accounts-screen";
 import { WithdrawalScreen } from "../tarik-tunai/withdrawal-screen";
+import { IncomeScreen } from "../uang-masuk/income-screen";
 import styles from "./offline-screen.module.css";
 
 const HOME = "/app";
-const available = [HOME, "/app/catat", "/app/tarik-tunai"];
+const screens: Record<string, (userId: string, spreadsheetId: string) => ReactNode> = {
+  "/app/catat": () => <ExpenseScreen />,
+  "/app/tarik-tunai": () => <WithdrawalScreen />,
+  "/app/uang-masuk": () => <IncomeScreen />,
+  "/app/pindah": () => <TransferScreen />,
+  "/app/lainnya": (_, spreadsheetId) => <MoreScreen spreadsheetId={spreadsheetId} />,
+  "/app/saldo": (userId) => <AccountsScreen userId={userId} />,
+};
+const isAvailable = (path: string) => path === HOME || Object.hasOwn(screens, path);
 
 /** Ditampilkan service worker di alamat mana pun saat server tidak bisa dihubungi. Isinya hanya dari HP. */
 export function OfflineScreen() {
@@ -28,7 +40,7 @@ export function OfflineScreen() {
     void openSaved().then(setUserId);
   }, []);
 
-  const needsServer = userId === null || !available.includes(path);
+  const needsServer = userId === null || !isAvailable(path);
   useEffect(() => {
     // Form yang sedang diisi tidak boleh hilang karena halamannya dimuat ulang.
     const onOnline = () => (needsServer || path === HOME) && window.location.reload();
@@ -39,20 +51,16 @@ export function OfflineScreen() {
   /** Perpindahan antar layar yang ada di sini tidak butuh server, jadi halamannya tidak perlu dimuat ulang. */
   function navigate(event: MouseEvent) {
     const link = (event.target as Element).closest("a");
-    if (!link || link.origin !== window.location.origin || !available.includes(link.pathname)) return;
+    if (!link || link.origin !== window.location.origin || !isAvailable(link.pathname)) return;
     event.preventDefault();
     window.history.pushState(null, "", link.pathname);
   }
 
   if (userId === undefined) return <AppLoading />;
-  if (userId === null || !available.includes(path)) return <NeedsInternet home={userId !== null} onNavigate={navigate} />;
+  if (userId === null || !isAvailable(path)) return <NeedsInternet home={userId !== null} onNavigate={navigate} />;
   return (
     <div onClickCapture={navigate}>
-      {path === "/app/catat" ? (
-        <ExpenseScreen />
-      ) : path === "/app/tarik-tunai" ? (
-        <WithdrawalScreen />
-      ) : (
+      {screens[path]?.(userId, snapshot?.spreadsheetId ?? "") ?? (
         <HomeScreen userId={userId} timeZone={snapshot?.timeZone ?? "Asia/Jakarta"} fileName="Keuangan" offlinePage />
       )}
     </div>

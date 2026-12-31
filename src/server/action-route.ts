@@ -1,12 +1,15 @@
 import "server-only";
 import { NextResponse, type NextRequest } from "next/server";
-import { FORM_OWNER_HEADER } from "@/domain/ledger-reply";
+import { FORM_OWNER_HEADER, type SaveReply } from "@/domain/ledger-reply";
 import { isSameOrigin } from "@/server/auth/same-origin";
 import { getSessionUser, type SessionUser } from "@/server/auth/session";
 import { GoogleApiError, GoogleDisconnectedError } from "@/server/google/api";
 
 const headers = { "cache-control": "private, no-store" };
 export const reply = (body: object, status = 200) => NextResponse.json(body, { status, headers });
+
+export const saveReply = (user: SessionUser, result: SaveReply<string>) =>
+  reply({ ...result, userId: user.id }, "invalid" in result ? 422 : "error" in result ? 409 : 200);
 
 /** Pemeriksaan yang sama untuk semua route yang mengubah data: asal permintaan, sesi, pemilik form, lalu kegagalan Google. */
 export function actionRoute(label: string, run: (user: SessionUser, request: NextRequest) => Promise<NextResponse>) {

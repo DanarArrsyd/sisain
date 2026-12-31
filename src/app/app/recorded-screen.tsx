@@ -8,10 +8,10 @@ import type { LedgerSnapshot } from "@/domain/ledger-reply";
 import { formatRupiah } from "@/domain/money";
 import styles from "./recorded-screen.module.css";
 
-type Props = { snapshot: LedgerSnapshot; text: string; extra?: string; queued?: string; account: string; onRestart: () => void };
+type Props = { snapshot: LedgerSnapshot; text: string; extra?: string; queued?: string; account: string; onRestart: () => void; restart?: string };
 
 /** Sampai "Aman dipakai" ada di tahap 3, angkanya sisa saldo akun yang dipakai. */
-export function RecordedScreen({ snapshot, text, extra, queued, account, onRestart }: Props) {
+export function RecordedScreen({ snapshot, text, extra, queued, account, onRestart, restart = "Catat lagi" }: Props) {
   const balance = balances(snapshot.ledger.accounts, snapshot.ledger.transactions).get(account) ?? 0;
   const amount = formatRupiah(balance);
   const size = amount.length <= 12 ? styles.amount : styles.longAmount;
@@ -43,7 +43,7 @@ export function RecordedScreen({ snapshot, text, extra, queued, account, onResta
     >
       <div className={styles.actions}>
         <button className={buttons.neutral} type="button" onClick={onRestart}>
-          Catat lagi
+          {restart}
         </button>
         <Link className={buttons.primary} href="/app">
           Ke Beranda

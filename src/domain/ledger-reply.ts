@@ -1,5 +1,4 @@
 import type { Ledger } from "./ledger.ts";
-import type { EntryField } from "./new-entry.ts";
 
 /** Zona waktunya milik profil, supaya form tahu tanggal hari ini tanpa bertanya ke server. */
 export type LedgerSnapshot = { spreadsheetId: string; ledger: Ledger; readAt: string; timeZone: string };
@@ -11,7 +10,7 @@ export type OwnedReply = (LedgerReply | { error: string }) & { userId: string };
 export const FORM_OWNER_HEADER = "x-sisain-form-owner";
 
 /** Jawaban server saat app menyimpan catatan. Kalau berhasil, isinya catatan terbaru. */
-export type SaveReply = ({ state: "ready" } & LedgerSnapshot) | { error: "busy" | "conflict" | "not-ready" | "disconnected" | "google" } | { invalid: EntryField; problem: string };
+export type SaveReply<Field extends string> = ({ state: "ready" } & LedgerSnapshot) | { error: "busy" | "conflict" | "not-ready" | "disconnected" | "google" } | { invalid: Field; problem: string };
 
 /** Jawaban server saat app membaca Sheet. */
 export type LedgerReply =

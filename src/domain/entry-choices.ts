@@ -1,4 +1,4 @@
-import { newestFirst, type Account, type AccountType, type Ledger } from "./ledger.ts";
+import { newestFirst, type Account, type AccountType, type Ledger, type Transaction, type TransactionKind } from "./ledger.ts";
 
 /** QRIS dan Debit adalah cara bayar, bukan akun. Keduanya memotong akun bank. */
 const methodAccounts = { Cash: "cash", QRIS: "bank", Debit: "bank", "E-wallet": "ewallet" } as const satisfies Record<string, AccountType>;
@@ -6,8 +6,13 @@ export type Method = keyof typeof methodAccounts;
 export const isMethod = (value: unknown): value is Method => typeof value === "string" && Object.hasOwn(methodAccounts, value);
 
 export const FEE_CATEGORY = "Biaya admin";
+export const UNTRACKED_CATEGORY = "Tidak tercatat";
+export const BONUS_CATEGORY = "Bonus";
+/** Gaji memulai periode baru, jadi baru bisa dicatat dari app di tahap 3. */
+export const SALARY_CATEGORY = "Gaji";
 /** Diisi app, jadi jarang dipilih sendiri. */
-const automaticCategories = [FEE_CATEGORY, "Tidak tercatat"];
+const automaticCategories = [FEE_CATEGORY, UNTRACKED_CATEGORY];
+export const isAutomatic = (name: string) => automaticCategories.includes(name);
 
 const namesOf = (accounts: readonly Account[], ...types: AccountType[]) => accounts.filter(({ type }) => types.includes(type)).map(({ name }) => name);
 
@@ -16,12 +21,31 @@ export const methodsFor = (accounts: readonly Account[]) => (Object.keys(methodA
 
 export const withdrawalSources = (accounts: readonly Account[]) => namesOf(accounts, "bank", "ewallet");
 export const cashAccounts = (accounts: readonly Account[]) => namesOf(accounts, "cash");
+export const liquidAccounts = (accounts: readonly Account[]) => namesOf(accounts, "bank", "cash", "ewallet");
 export const canWithdraw = (accounts: readonly Account[]) => withdrawalSources(accounts).length > 0 && cashAccounts(accounts).length > 0;
 
 export function expenseCategories({ categories, transactions }: Pick<Ledger, "categories" | "transactions">): string[] {
   const names = [...new Set(categories.filter(({ direction }) => direction === "out").map(({ name }) => name))];
-  const rank = (name: string) =>
-    automaticCategories.includes(name) ? -1 : transactions.filter(({ kind, category }) => kind === "expense" && category === name).length;
+  return byUse(names, "expense", transactions);
+}
+
+/** Bonus tetap ditawarkan di Sheet lama yang belum memilikinya, dan kategorinya dibuat saat pertama dipakai. */
+export function incomeCategories({ categories, transactions }: Pick<Ledger, "categories" | "transactions">): string[] {
+  const names = categories.filter(({ direction }) => direction === "in").map(({ name }) => name);
+  const missing = names.includes(BONUS_CATEGORY) ? [] : [BONUS_CATEGORY];
+  return byUse([...new Set([...missing, ...names, UNTRACKED_CATEGORY])].filter((name) => name !== SALARY_CATEGORY), "income", transactions);
+}
+
+/** Null kalau tidak ada akun yang bisa menerima uang. */
+export function lastIncomeAccount({ accounts, transactions }: Pick<Ledger, "accounts" | "transactions">): string | null {
+  const options = liquidAccounts(accounts);
+  const last = newestFirst(transactions).find(({ kind, to }) => kind === "income" && to !== null && options.includes(to));
+  return last?.to ?? options[0] ?? null;
+}
+
+/** Yang tersering di depan. Yang sama seringnya mengikuti urutan semula, dan yang diisi app selalu di belakang. */
+function byUse(names: string[], kind: TransactionKind, transactions: readonly Transaction[]): string[] {
+  const rank = (name: string) => (isAutomatic(name) ? -1 : transactions.filter((entry) => entry.kind === kind && entry.category === name).length);
   return names.sort((a, b) => rank(b) - rank(a));
 }
 

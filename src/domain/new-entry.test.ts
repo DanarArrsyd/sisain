@@ -66,7 +66,7 @@ test("isian yang salah menyebut kolomnya", () => {
 });
 
 test("bentuk yang tidak dikenal ditolak", () => {
-  for (const entry of [null, "x", [], {}, { ...lunch, kind: "income" }, { ...lunch, id: "1" }, { ...lunch, id: `${id(1)}-biaya` }]) assert.equal(field(entry), "entry", JSON.stringify(entry));
+  for (const entry of [null, "x", [], {}, { ...lunch, kind: "refund" }, { ...lunch, id: "1" }, { ...lunch, id: `${id(1)}-biaya` }]) assert.equal(field(entry), "entry", JSON.stringify(entry));
 });
 
 test("catatan dirapikan, dan kolom tambahan tidak ikut", () => {
@@ -80,4 +80,49 @@ test("kiriman ulang dikenali sama hanya kalau semua barisnya sama", () => {
   assert.equal(sameTransactions(structuredClone(transactions).reverse(), transactions), true);
   assert.equal(sameTransactions(transactions.slice(0, 1), transactions), false);
   assert.equal(sameTransactions(transactions, accept({ ...withdrawal, fee: 7_000 }).transactions), false);
+});
+
+const wallet = account("GoPay", "ewallet", 250_000);
+const base = { date: "2026-12-27", time: "13:00" };
+const sale: Entry = { ...base, kind: "income", id: id(4), amount: 150_000, to: "M-Banking", category: "Jualan", note: null };
+const topUp: Entry = { ...base, kind: "transfer", id: id(5), amount: 100_000, from: "M-Banking", to: "GoPay", fee: 1_000 };
+const cashShort: Entry = { ...base, kind: "adjustment", id: id(6), amount: 25_000, account: "Cash", direction: "out", expected: 475_000 };
+const walletOver: Entry = { ...base, kind: "adjustment", id: id(7), amount: 10_000, account: "GoPay", direction: "in", expected: 350_000 };
+
+test("angka uji potongan 2d di docs/RULES.md, melanjutkan baris 3", () => {
+  const all = [...accounts, wallet];
+  const done = [withdrawal, lunch, qris].flatMap((entry) => accept(entry).transactions);
+  const totals = () => {
+    const result = balances(all, done);
+    const income = done.filter(({ kind }) => kind === "income").reduce((sum, { amount }) => sum + amount, 0);
+    return [result.get("M-Banking"), result.get("Cash"), result.get("GoPay"), spentOn(done, "2026-12-27"), income];
+  };
+  assert.deepEqual(totals(), [2_460_000, 475_000, 250_000, 65_000, 0]);
+  const expected = [
+    [2_610_000, 475_000, 250_000, 65_000, 150_000],
+    [2_509_000, 475_000, 350_000, 66_000, 150_000],
+    [2_509_000, 450_000, 350_000, 91_000, 150_000],
+    [2_509_000, 450_000, 360_000, 91_000, 160_000],
+  ];
+  [sale, topUp, cashShort, walletOver].forEach((entry, index) => {
+    done.push(...accept(entry, { accounts: all }).transactions);
+    assert.deepEqual(totals(), expected[index]);
+  });
+});
+
+test("kategori bawaan yang belum ada diminta dibuat sesuai arahnya", () => {
+  const old = { accounts: [...accounts, wallet], categories: [{ name: "Tidak tercatat", direction: "out" }] };
+  assert.deepEqual(accept({ ...sale, category: "Bonus" }, old).newCategory, { name: "Bonus", direction: "in" });
+  assert.deepEqual(accept(walletOver, old).newCategory, { name: "Tidak tercatat", direction: "in" });
+  assert.equal(accept(cashShort, old).newCategory, null);
+});
+
+test("isian uang masuk, pindah, dan penyesuaian yang salah menyebut kolomnya", () => {
+  for (const category of [null, "Makan", "Gaji", "Entah"]) assert.equal(field({ ...sale, category }), "category", String(category));
+  for (const to of [null, "Paylater", "Entah"]) assert.equal(field({ ...sale, to }), "to", String(to));
+  const transfer = { ...topUp, to: "Cash" };
+  for (const change of [{ to: "M-Banking" }, { from: "Paylater" }, { to: "Paylater" }]) assert.equal(field({ ...transfer, ...change }), "from", JSON.stringify(change));
+  assert.equal(field({ ...transfer, fee: -1 }), "fee");
+  assert.equal(field({ ...cashShort, account: "Paylater" }), "from");
+  for (const change of [{ direction: "x" }, { expected: 1.5 }, { expected: null }]) assert.equal(field({ ...cashShort, ...change }), "entry", JSON.stringify(change));
 });

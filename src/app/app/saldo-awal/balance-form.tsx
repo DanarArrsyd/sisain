@@ -35,15 +35,14 @@ export function BalanceForm({ userId, today }: { userId: string; today: string }
     setInvalid(undefined);
   };
 
-  async function submit(event: FormEvent) {
-    event.preventDefault();
+  async function save(next: string) {
     setSaving(true);
     setInvalid(undefined);
     setFailure(undefined);
     try {
       const reply = await postAs<Reply>(userId, "/api/sheet/initial-balance", balance);
       if (!reply) return;
-      if (reply.saved) return router.replace("/app");
+      if (reply.saved) return router.replace(next);
       if (reply.error === "not-ready" || reply.error === "disconnected") return router.replace("/app");
       setInvalid(reply.invalid);
       setFailure(reply.error);
@@ -54,10 +53,21 @@ export function BalanceForm({ userId, today }: { userId: string; today: string }
   }
 
   return (
-    <form className={styles.form} onSubmit={submit} noValidate>
+    <form
+      className={styles.form}
+      noValidate
+      onSubmit={(event: FormEvent) => {
+        event.preventDefault();
+        void save("/app");
+      }}
+    >
       <p className={styles.intro}>Isi sesuai uang yang ada sekarang. Bisa diubah nanti.</p>
       <AmountInput label="M-Banking" value={balance.bank} onChange={(bank) => change({ bank })} error={invalid === "bank" ? fieldErrors.bank : undefined} />
       <AmountInput label="Cash di tangan" value={balance.cash} onChange={(cash) => change({ cash })} error={invalid === "cash" ? fieldErrors.cash : undefined} />
+      {/* Saldo di atas disimpan dulu, karena akun lain baru bisa ditambahkan setelah dua akun pertama ada. */}
+      <button className={buttons.soft} type="button" disabled={saving} onClick={() => void save("/app/tambah-akun")}>
+        Tambah akun lain
+      </button>
       <div className={styles.payday}>
         <DateInput
           label="Perkiraan gajian berikutnya"

@@ -110,8 +110,14 @@
   text-decoration: none;
 }
 
-.action {
+.shortcuts {
+  display: flex;
+  gap: 12px;
   margin-top: 16px;
+}
+
+.shortcuts > * {
+  flex: 1;
 }
 
 .retry {

@@ -7,11 +7,10 @@ import { accountsFor, expenseCategories, lastChoice, methodsFor, type Method } f
 import type { LedgerSnapshot } from "@/domain/ledger-reply";
 import { formatRupiah } from "@/domain/money";
 import { MAX_NOTE } from "@/domain/new-entry";
-import { EntryFrame, EntryScreen, useEntry } from "../entry-form";
+import { EntryFrame, EntryScreen, smallPresets, useEntry } from "../entry-form";
 import styles from "../entry-form.module.css";
 import { RecordedScreen } from "../recorded-screen";
 
-const presets = [10, 20, 50, 100].map((thousands) => ({ label: `${thousands} rb`, amount: thousands * 1_000 }));
 const SHOWN_CATEGORIES = 3;
 
 export function ExpenseScreen() {
@@ -51,7 +50,7 @@ function ExpenseForm({ snapshot, onRestart }: { snapshot: LedgerSnapshot; onRest
       submit="Simpan belanja"
       amount={amount}
       onAmount={change(setAmount)}
-      presets={detailed ? undefined : presets}
+      presets={detailed ? undefined : smallPresets}
       roomy={!detailed}
       entry={entry}
       source={{ name: from, balance: entry.after(draft).get(from) ?? 0 }}

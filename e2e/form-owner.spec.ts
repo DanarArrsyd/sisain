@@ -72,7 +72,7 @@ test("saldo awal di tab lama tidak tertulis ke Sheet akun yang baru masuk", asyn
 
 test("semua route yang mengubah data menolak pemilik form yang salah atau kosong", async ({ page }, info) => {
   await readySheet(page, emailFor(info, "pemilik-route"));
-  for (const path of ["/api/sheet/entry", "/api/sheet/initial-balance", "/api/sheet/restore", "/api/sheet/setup", "/api/sheet/ledger", "/api/google/disconnect", "/api/profile/time-zone"]) {
+  for (const path of ["/api/sheet/entry", "/api/sheet/account", "/api/sheet/initial-balance", "/api/sheet/restore", "/api/sheet/setup", "/api/sheet/ledger", "/api/google/disconnect", "/api/profile/time-zone"]) {
     for (const owner of [undefined, "orang-lain"]) {
       const reply = await page.request.post(path, { headers: { ...headers, ...(owner && { "x-sisain-form-owner": owner }) }, data: {} });
       expect([reply.status(), (await reply.json()).error], path).toEqual([409, "other-user"]);

@@ -48,6 +48,9 @@ Kejadian dengan lebih dari satu baris memakai nilai `grup` yang sama dan ditulis
 | --- | --- |
 | Tarik tunai | `Pindah` M-Banking ke Cash, `Keluar` kategori "Biaya admin" kalau ada |
 | Belanja biasa | `Keluar` dari akun yang dipakai |
+| Uang masuk | `Masuk` ke akun yang dipilih |
+| Pindah antar akun sendiri | `Pindah`, ditambah `Keluar` kategori "Biaya admin" dari akun asal kalau ada |
+| Tambah akun | Tidak ada baris. Saldonya menjadi saldo awal, bertanggal hari itu |
 | Beli pakai Paylater | `Keluar` dari akun Paylater, ditambah jadwal di tab Cicilan |
 | Bayar cicilan | `Pindah` pokok M-Banking ke Paylater, `Keluar` biaya |
 | Nalangin | `Keluar` jatah sendiri, `Pindah` sisanya ke Piutang |
@@ -156,6 +159,18 @@ Mulai dari M-Banking 3.000.000 dan akun lain 0. Setiap baris melanjutkan baris s
 | 11 | Bayar vendor 1.200.000 dari Rencana | 2.000.000 | 475.000 | -300.000 | 0 | 0 | 825.000 | 300.000 |
 
 **Pemeriksaan:** jumlah semua saldo akun = saldo awal + total `Masuk` - total keluar bersih. Di baris 11: 2.175.000 = 3.000.000 - 825.000.
+
+### Lanjutan dari baris 3: akun, uang masuk, dan penyesuaian
+
+Mulai dari M-Banking 2.460.000 dan Cash 475.000. Setiap baris melanjutkan baris sebelumnya.
+
+| Kejadian | M-Banking | Cash | GoPay | Total keluar | Total masuk |
+| --- | --- | --- | --- | --- | --- |
+| Tambah GoPay, saldo 250.000 | 2.460.000 | 475.000 | 250.000 | 65.000 | 0 |
+| Jualan 150.000 ke M-Banking | 2.610.000 | 475.000 | 250.000 | 65.000 | 150.000 |
+| Pindah 100.000 ke GoPay, biaya 1.000 | 2.509.000 | 475.000 | 350.000 | 66.000 | 150.000 |
+| Cocokkan Cash, uang asli 450.000 | 2.509.000 | 450.000 | 350.000 | 91.000 | 150.000 |
+| Cocokkan GoPay, uang asli 360.000 | 2.509.000 | 450.000 | 360.000 | 91.000 | 160.000 |
 
 ## Rencana bersama
 

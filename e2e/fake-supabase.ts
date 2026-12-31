@@ -214,6 +214,7 @@ createServer(async (req, res) => {
     // Saldonya sudah tertulis, tetapi jawabannya tidak sampai ke app.
     if (requests.some(({ appendCells }) => appendCells) && failOnce("hilang")) return json(500, {});
     if (savesEntry && failOnce("telan")) return json(500, {});
+    if (requests.some(({ appendCells }) => appendCells?.sheetId === 3) && file.tables.Akun!.length > 3 && failOnce("lenyap")) return json(500, {});
     return json(200, {});
   }
 

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { availableMoney, balances, type Account, type Ledger } from "./ledger.ts";
 import { entryTransactions, type Entry } from "./new-entry.ts";
-import { refusal, withQueue, type QueuedEntry } from "./queue.ts";
+import { describeEntry, refusal, withQueue, type QueuedEntry } from "./queue.ts";
 
 const account = (name: string, type: Account["type"], openingBalance = 0): Account => ({ name, type, openingBalance, openingDate: "2026-12-01", counted: true });
 const empty: Ledger = { accounts: [account("M-Banking", "bank", 3_000_000), account("Cash", "cash")], categories: [], transactions: [], issues: [] };
@@ -36,4 +36,17 @@ test("alasan penolakan menyebut nama yang tidak ditemukan", () => {
   assert.equal(refusal(withdrawal, "from", "x"), 'Akun "M-Banking" atau "Cash" tidak ada atau tipenya berubah di tab Akun.');
   assert.equal(refusal(lunch, "category", "x"), 'Kategori "Makan" tidak ada di tab Kategori.');
   assert.equal(refusal(lunch, "date", "Tanggal belum terjadi."), "Tanggal belum terjadi.");
+});
+
+test("setiap jenis catatan yang bisa antre punya nama dan akun", () => {
+  const sale: Entry = { kind: "income", id: id(3), date: "2026-12-27", time: "12:00", amount: 150_000, to: "M-Banking", category: "Jualan", note: null };
+  const topUp: Entry = { kind: "transfer", id: id(4), date: "2026-12-27", time: "12:00", amount: 100_000, from: "M-Banking", to: "GoPay", fee: 0 };
+  assert.deepEqual([lunch, withdrawal, sale, topUp].map(describeEntry), [
+    { name: "Makan", place: "Cash" },
+    { name: "Tarik tunai", place: "M-Banking ke Cash" },
+    { name: "Jualan", place: "M-Banking" },
+    { name: "Pindah", place: "M-Banking ke GoPay" },
+  ]);
+  assert.equal(refusal(sale, "to", "x"), 'Akun "M-Banking" tidak ada atau tipenya berubah di tab Akun.');
+  assert.equal(refusal(topUp, "from", "x"), 'Akun "M-Banking" atau "GoPay" tidak ada atau tipenya berubah di tab Akun.');
 });
