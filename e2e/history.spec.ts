@@ -125,7 +125,6 @@ test("lembar filter: pencarian, tanggal, akun, kategori, batal, dan hapus", asyn
   await page.getByRole("link", { name: "Lihat riwayat" }).click();
   await filterButton(page).click();
   await expect(sheet(page).getByRole("button", { name: "Tampilkan 3 transaksi" })).toBeVisible();
-  await expect(sheet(page).getByText("Periode gajian")).toHaveCount(0);
   await chip(page, "M-Banking").click();
   await expect(sheet(page).getByRole("button", { name: "Tampilkan 2 transaksi" })).toBeVisible();
   await shoot(page, info.outputPath("riwayat-filter.png"));

@@ -204,6 +204,10 @@ createServer(async (req, res) => {
         const [cell] = updateCells.rows[0]!.values;
         file.tables.Transaksi![rowIndex]![columnIndex] = cell?.userEnteredValue ? Object.values(cell.userEnteredValue)[0] : "";
       }
+      if (updateCells?.start.sheetId === 10) {
+        const { rowIndex, columnIndex } = updateCells.start;
+        file.tables._meta![rowIndex]![columnIndex] = Object.values(updateCells.rows[0]!.values[0]!.userEnteredValue!)[0];
+      }
       if (deleteDimension) file.tables.Transaksi!.splice(deleteDimension.range.startIndex, deleteDimension.range.endIndex - deleteDimension.range.startIndex);
       if (appendCells) {
         const rows = appendCells.rows.map(({ values }) => values.map(({ userEnteredValue }) => (userEnteredValue ? Object.values(userEnteredValue)[0] : "")));
