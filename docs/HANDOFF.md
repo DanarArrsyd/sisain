@@ -10,12 +10,11 @@ Tahap 2, input harian, dipecah menjadi 2a sampai 2f. Yang sedang berjalan 2e, Ri
 - Terakhir: 89 test unit dan 178 test alur lulus dengan Google tiruan.
 
 ## In progress
-- 2e ada di branch `feat/2e-riwayat`, PR 11, dan sudah di-deploy ke `sisain-dev`. Menunggu uji pemilik.
+- 2e ada di branch `feat/2e-riwayat`, PR 11, dan sudah di-deploy ke `sisain-dev`. Pemilik menyatakan semua uji iPhone 13 sesuai.
 
 ## Next step
-1. Tunggu hasil uji iPhone 13 dari pemilik: keyboard di lembar filter, pemilih tanggal, gulir daftar panjang, dan saldo berjalan yang sama dengan Beranda.
-2. Cocokkan dengan log, catat di `docs/PROGRESS.md`, lalu merge PR 11 hanya kalau disetujui.
-3. Berikutnya 2f: detail, ubah, hapus, dan konflik. Tulis rencananya dulu. Pintu masuknya baris di Riwayat, yang sekarang belum bisa disentuh.
+1. Merge PR 11 hanya kalau pemilik menyetujui.
+2. Berikutnya 2f: detail, ubah, hapus, dan konflik. Tulis rencananya dulu. Pintu masuknya baris di Riwayat, yang sekarang belum bisa disentuh.
 
 ## Decisions
 - Keputusan tahap 1 dan 2 ada di `docs/PROGRESS.md`, aturan uangnya di `docs/RULES.md`.
