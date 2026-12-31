@@ -88,6 +88,12 @@ test("data lama tetap tampil saat memuat dan saat gagal, lalu pulih", async ({ p
 
   await page.route("**/api/sheet/ledger", (route) => route.abort("internetdisconnected"));
   await page.reload();
+  await expect(page.getByText(/^Sedang offline\. Yang tampil adalah data terakhir pukul \d\d\.\d\d\.$/)).toBeVisible();
+  await hero(page, "Rp3.000.000");
+  await page.unroute("**/api/sheet/ledger");
+
+  await page.route("**/api/sheet/ledger", (route) => route.fulfill({ status: 502, body: "" }));
+  await page.reload();
   await expect(page.getByText(/^Google Sheet tidak bisa dibaca\. Yang tampil adalah data terakhir pukul \d\d\.\d\d\.$/)).toBeVisible();
   await hero(page, "Rp3.000.000");
   await page.screenshot({ path: info.outputPath("gagal.png") });
@@ -123,7 +129,7 @@ const savedUsers = (page: Page) =>
   page.evaluate(
     () =>
       new Promise<number>((resolve) => {
-        const open = indexedDB.open("sisain", 1);
+        const open = indexedDB.open("sisain");
         open.onupgradeneeded = () => open.result.createObjectStore("snapshots");
         open.onsuccess = () => {
           const count = open.result.transaction("snapshots").objectStore("snapshots").count();
@@ -158,7 +164,7 @@ async function savedBalances(page: Page): Promise<Saved[]> {
   return page.evaluate(
     () =>
       new Promise<Saved[]>((resolve) => {
-        const open = indexedDB.open("sisain", 1);
+        const open = indexedDB.open("sisain");
         open.onsuccess = () => {
           const store = open.result.transaction("snapshots").objectStore("snapshots");
           const keys = store.getAllKeys();

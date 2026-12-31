@@ -55,7 +55,7 @@ Ini aturan terpenting di dokumen ini.
 - Cache di server memakai kunci yang memuat ID pengguna. Jawaban API pribadi memakai `Cache-Control: private, no-store`.
 - IndexedDB di HP dipisah per ID pengguna, karena satu HP bisa dipakai dua akun. Jawaban server, termasuk yang gagal, menyebut ID pemiliknya, dan app membuang jawaban yang bukan milik akun di layar.
 - Setiap permintaan POST yang memakai `actionRoute` menyebut pemilik layar lewat header. Server menolak sebelum membaca atau menulis kalau pemiliknya bukan pengguna sesi, supaya tab lama tidak mengubah data akun yang baru masuk. Nilai ini hanya syarat tambahan, dan akses tetap ditentukan sesi. Di komponen, pakai `postAs`.
-- Data di HP dihapus saat keluar dan setiap kali layar masuk tampil, karena sesi bisa habis tanpa tombol Keluar. Tab lain ikut diberi tahu di layar mana pun, dan pembacaan yang masih berjalan tidak boleh menyimpan data lagi.
+- Data keuangan di HP dihapus saat keluar dan setiap kali layar masuk tampil, karena sesi bisa habis tanpa tombol Keluar. Pengecualiannya catatan yang belum terkirim: kalau sesi habis sendiri, catatan itu tetap ada tanpa ditampilkan, dan baru dikirim setelah akun yang sama masuk lagi. Tab lain ikut diberi tahu di layar mana pun, dan pembacaan yang masih berjalan tidak boleh menyimpan data lagi.
 - Setiap route pribadi punya test: pengguna A tidak bisa membaca atau mengubah milik pengguna B.
 - Tidak ada halaman admin yang menampilkan keuangan pengguna.
 
@@ -202,8 +202,12 @@ Dicek 2026-12-27: Sheets API membatasi baca dan tulis masing-masing 300 perminta
 
 ## Offline dan iPhone
 
-- Belanja dan tarik tunai masuk antrean IndexedDB dengan tanda "Belum terkirim", lalu dikirim berurutan saat app dibuka atau kembali online. Jangan bergantung pada Background Sync.
-- Service worker hanya menyimpan kerangka app, bukan jawaban API keuangan.
+- Belanja dan tarik tunai selalu masuk antrean IndexedDB dulu, lalu dikirim berurutan. Pemicunya: setelah mencatat, app dibuka, kembali ke depan, kembali online, atau diminta. Jangan bergantung pada Background Sync.
+- Form menunggu jawaban paling lama 5 detik. Setelah itu catatan dianggap tersimpan di HP, dan pengirimannya lanjut di belakang.
+- Kegagalan jaringan menghentikan antrean sampai pemicu berikutnya. Catatan yang ditolak ditandai dengan alasannya, dilewati, tidak dihitung, dan ditangani di layar Perlu dicek.
+- Service worker hanya menyimpan halaman statis `/app/offline` dan file statisnya, diambil tanpa cookie. Halaman `/app` dari server, `/api`, dan `/auth` tidak pernah disimpan.
+- Internet selalu dicoba dulu. `/app/offline` tampil di alamat mana pun saat server tidak bisa dihubungi, dan isinya dari IndexedDB. Tanpa internet sesi tidak bisa diperiksa, jadi data terakhir tampil sampai pengguna keluar.
+- Layar baru yang harus bisa dibuka offline didaftarkan di `offline-screen.tsx`.
 - Kalau antrean belum kosong saat logout, beri tahu pengguna dulu. Setelah itu data di HP dihapus.
 - Perangkat acuan: iPhone 13 dengan Safari, dipasang lewat Add to Home Screen. Minimum Safari 16.4 sesuai kebutuhan Next.js (dicek 2026-12-27).
 - Penyimpanan app di Home Screen terpisah dari Safari, jadi pengguna login lagi satu kali setelah memasang.

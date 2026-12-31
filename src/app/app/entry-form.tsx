@@ -14,7 +14,7 @@ import { balances } from "@/domain/ledger";
 import type { LedgerSnapshot } from "@/domain/ledger-reply";
 import { formatRupiah } from "@/domain/money";
 import { checkEntry, entryTransactions, type Entry, type EntryField } from "@/domain/new-entry";
-import { saveEntry, useSavedLedger } from "@/offline/use-ledger";
+import { submitEntry, useSavedLedger } from "@/offline/use-ledger";
 import styles from "./entry-form.module.css";
 
 const failures = {
@@ -22,6 +22,11 @@ const failures = {
   conflict: "Catatan ini sudah tersimpan dengan isi sebelumnya. Periksa di Beranda.",
   google: "Google Sheet tidak menjawab. Catatan belum tentu tersimpan. Simpan lagi, isinya tidak akan dobel.",
   offline: "Tidak ada internet. Catatan belum tersimpan. Periksa internet, lalu simpan lagi.",
+};
+
+const queuedTexts = {
+  "queued-offline": "Tersimpan di HP. Dikirim saat online.",
+  queued: "Tersimpan di HP. Dikirim lagi otomatis.",
 };
 
 /** Form memakai data yang sudah ada di HP. Tanpa data itu, Beranda yang menentukan layar berikutnya. */
@@ -52,6 +57,7 @@ export function useEntry(snapshot: LedgerSnapshot) {
   const [when, setWhen] = useState<string>();
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState<Entry>();
+  const [queued, setQueued] = useState<string>();
   const [invalid, setInvalid] = useState<{ field: EntryField; problem: string }>();
   const [failure, setFailure] = useState<keyof typeof failures>();
 
@@ -74,10 +80,12 @@ export function useEntry(snapshot: LedgerSnapshot) {
 
     setWhen(moment);
     setSaving(true);
-    const outcome = await saveEntry(entry);
+    const outcome = await submitEntry(entry);
     setSaving(false);
-    if (outcome === "saved") setSaved(entry);
-    else if (outcome === "closed") router.replace("/app");
+    if (outcome === "saved" || outcome === "queued" || outcome === "queued-offline") {
+      setQueued(outcome === "saved" ? undefined : queuedTexts[outcome]);
+      setSaved(entry);
+    } else if (outcome === "closed") router.replace("/app");
     else if (typeof outcome === "object") showProblem({ field: outcome.invalid, problem: outcome.problem });
     else setFailure(outcome);
   }
@@ -89,6 +97,7 @@ export function useEntry(snapshot: LedgerSnapshot) {
     save,
     saving,
     saved,
+    queued,
     failure,
     problem: (field: EntryField) => (invalid?.field === field ? invalid.problem : undefined),
     clearProblem: () => setInvalid(undefined),

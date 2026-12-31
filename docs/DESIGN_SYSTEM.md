@@ -309,7 +309,10 @@ Setiap layar yang memuat data wajib punya semuanya.
 | Kosong | "Belum ada transaksi di periode ini. Catat belanja pertama." |
 | Memuat | Data tersimpan tetap tampil dengan "Diperbarui 14.32" dan ikon kecil. Tanpa data tersimpan: ikon besar dan "Membaca Google Sheet". Lebih dari 6 detik: "Koneksi lambat, masih memuat" |
 | Gagal | "Google Sheet tidak bisa dibaca. Data terakhir pukul 14.32. Coba lagi" |
-| Offline | "Tersimpan di HP. Dikirim saat online." |
+| Offline | "Tersimpan di HP. Dikirim saat online." Di Beranda: "Sedang offline. 1 transaksi dikirim saat online." |
+| Google gagal saat menyimpan | "Tersimpan di HP. Dikirim lagi otomatis." |
+| Halaman yang butuh server | "Butuh internet untuk membuka halaman ini." |
+| Catatan ditolak | "2 transaksi tidak bisa dikirim dan belum dihitung." Alasannya ada di Perlu dicek |
 | Baris bermasalah | "3 baris di Sheet perlu dicek dan belum dihitung." |
 | Google terputus | "Koneksi Google terputus. Data di Sheet tetap aman. Hubungkan ulang" |
 | Sheet di Sampah | "Sheet ada di Sampah Google Drive. Pulihkan untuk melanjutkan." |

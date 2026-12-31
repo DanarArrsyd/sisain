@@ -21,6 +21,8 @@ import { timeIn, todayIn } from "@/domain/date";
 import { availableMoney, balances, isLiquid, newestFirst, spentOn, type Ledger } from "@/domain/ledger";
 import type { LedgerSnapshot } from "@/domain/ledger-reply";
 import { formatRupiah, speakRupiah } from "@/domain/money";
+import { isUnsent } from "@/domain/queue";
+import { registerOffline } from "@/offline/register";
 import { useLedger } from "@/offline/use-ledger";
 import styles from "./home-screen.module.css";
 import { MissingScreen, TrashedScreen } from "./recovery-screen";
@@ -35,16 +37,22 @@ function speech({ transactions }: Ledger, today: string): string | null {
 
 const amountSize = (text: string) => (text.length <= 12 ? styles.hero : text.length <= 14 ? styles.heroLong : styles.heroLongest);
 
-export function HomeScreen({ userId, timeZone, fileName }: { userId: string; timeZone: string; fileName: string }) {
+type HomeProps = { userId: string; timeZone: string; fileName: string; /** Dibuka dari halaman offline, jadi server belum ikut menentukan layarnya. */ offlinePage?: boolean };
+
+export function HomeScreen({ userId, timeZone, fileName, offlinePage = false }: HomeProps) {
   const router = useRouter();
-  const { snapshot, gate, reading, failed, reload } = useLedger(userId);
+  const ledger = useLedger(userId);
+  const { snapshot, gate, reading, failed, reload } = ledger;
   const gateState = gate?.state;
   const savedZone = snapshot?.timeZone;
 
   useEffect(() => {
-    if (gateState === "empty") router.replace("/app/sheet-selesai");
+    if (gateState && offlinePage) window.location.replace("/app");
+    else if (gateState === "empty") router.replace("/app/sheet-selesai");
     else if (gateState === "disconnected" || gateState === "signed-out" || gateState === "not-ready") router.refresh();
-  }, [gateState, router]);
+  }, [gateState, offlinePage, router]);
+
+  useEffect(registerOffline, []);
 
   // Zona waktu bisa baru saja diganti di Akun Google, sedangkan form memakai yang tersimpan.
   useEffect(() => {
@@ -95,12 +103,12 @@ export function HomeScreen({ userId, timeZone, fileName }: { userId: string; tim
     );
   }
 
-  return <Overview snapshot={snapshot} timeZone={timeZone} reading={reading} failed={failed} reload={reload} />;
+  return <Overview {...ledger} snapshot={snapshot} timeZone={timeZone} />;
 }
 
-type OverviewProps = { snapshot: LedgerSnapshot; timeZone: string; reading: boolean; failed: boolean; reload: () => void };
+type OverviewProps = Omit<ReturnType<typeof useLedger>, "snapshot"> & { snapshot: LedgerSnapshot; timeZone: string };
 
-function Overview({ snapshot, timeZone, reading, failed, reload }: OverviewProps) {
+function Overview({ snapshot, timeZone, reading, sending, failed, queue, pending, reload }: OverviewProps) {
   const phase = useFillHold();
   const nav = <BottomNav />;
   const wordmark = <p className={styles.wordmark}>sisain</p>;
@@ -123,7 +131,10 @@ function Overview({ snapshot, timeZone, reading, failed, reload }: OverviewProps
   const total = availableMoney(ledger.accounts, ledger.transactions);
   const amount = formatRupiah(total);
   const todays = newestFirst(ledger.transactions.filter(({ date }) => date === today));
-  const settled = !reading && !failed;
+  // Tanpa internet, data di HP tetap lengkap bersama catatan yang belum terkirim.
+  const settled = !reading && failed !== "google";
+  const unsent = queue.filter(isUnsent).length;
+  const refused = queue.length - unsent;
   const words = settled && total > 0 ? speech(ledger, today) : null;
 
   return (
@@ -156,7 +167,29 @@ function Overview({ snapshot, timeZone, reading, failed, reload }: OverviewProps
       }
     >
       <AfterLoading>
-        {failed && (
+        {failed === "offline" && (
+          <p className={`${warningClass} ${styles.first}`} role="status">
+            {unsent ? `Sedang offline. ${unsent} transaksi dikirim saat online.` : `Sedang offline. Yang tampil adalah data terakhir pukul ${readTime}.`}
+          </p>
+        )}
+        {!failed && unsent > 0 && (
+          <div className={styles.first}>
+            <p className={warningClass} role="status">
+              {sending || reading ? `Mengirim ${unsent} transaksi ke Google Sheet.` : `${unsent} transaksi belum terkirim ke Google Sheet.`}
+            </p>
+            {!sending && !reading && (
+              <button className={`${buttons.soft} ${styles.retry}`} type="button" onClick={reload}>
+                Kirim sekarang
+              </button>
+            )}
+          </div>
+        )}
+        {refused > 0 && (
+          <Link className={`${warningClass} ${styles.issues}`} href="/app/perlu-dicek">
+            {refused} transaksi tidak bisa dikirim dan belum dihitung.
+          </Link>
+        )}
+        {failed === "google" && (
           <div className={styles.first}>
             <ErrorNotice>Google Sheet tidak bisa dibaca. Yang tampil adalah data terakhir pukul {readTime}.</ErrorNotice>
             <button className={`${buttons.soft} ${styles.retry}`} type="button" onClick={reload}>
@@ -186,7 +219,7 @@ function Overview({ snapshot, timeZone, reading, failed, reload }: OverviewProps
         {todays.length ? (
           <ul className={styles.list}>
             {todays.map((transaction, index) => (
-              <TransactionRow key={transaction.id ?? index} transaction={transaction} />
+              <TransactionRow key={transaction.id ?? index} transaction={transaction} pending={pending.has(transaction.id ?? "")} />
             ))}
           </ul>
         ) : (

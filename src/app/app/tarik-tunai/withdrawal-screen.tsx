@@ -42,6 +42,7 @@ function WithdrawalForm({ snapshot, onRestart }: { snapshot: LedgerSnapshot; onR
         snapshot={snapshot}
         text={`Tarik tunai ${formatRupiah(saved.amount)} dari ${saved.from}`}
         extra={saved.fee > 0 ? `Biaya admin ${formatRupiah(saved.fee)}` : undefined}
+        queued={entry.queued}
         account={saved.to}
         onRestart={onRestart}
       />
