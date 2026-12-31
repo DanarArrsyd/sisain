@@ -30,7 +30,7 @@ const blank = { from: null, to: null, category: null, method: null, link: null, 
 
 /** Diturunkan dari ID kejadian, supaya kiriman ulang tidak membuat baris baru. */
 export const feeId = (id: string) => `${id}-biaya`;
-const tidy = (note: string | null) => note?.replace(/\s+/g, " ").trim() || null;
+export const tidyNote = (note: string | null) => note?.replace(/\s+/g, " ").trim() || null;
 
 /** Baris yang ditulis untuk satu kejadian, sesuai tabel "Kejadian ke transaksi" di docs/RULES.md. */
 export function entryTransactions(entry: Entry): Transaction[] {
@@ -38,9 +38,9 @@ export function entryTransactions(entry: Entry): Transaction[] {
   const base = { ...blank, id, date, time, amount };
   switch (entry.kind) {
     case "expense":
-      return [{ ...base, kind: "expense", from: entry.from, category: entry.category, method: entry.method, note: tidy(entry.note) }];
+      return [{ ...base, kind: "expense", from: entry.from, category: entry.category, method: entry.method, note: tidyNote(entry.note) }];
     case "income":
-      return [{ ...base, kind: "income", to: entry.to, category: entry.category, note: tidy(entry.note) }];
+      return [{ ...base, kind: "income", to: entry.to, category: entry.category, note: tidyNote(entry.note) }];
     case "adjustment": {
       const row = { ...base, category: UNTRACKED_CATEGORY, note: "Cocokkan saldo" };
       return [entry.direction === "out" ? { ...row, kind: "expense", from: entry.account } : { ...row, kind: "income", to: entry.account }];

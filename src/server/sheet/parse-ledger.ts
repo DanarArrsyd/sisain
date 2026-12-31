@@ -94,14 +94,14 @@ function readCategories(table: Table) {
 const hasContent = (row: SheetRow) =>
   Object.entries(row).some(([name, cell]) => !["id", "cek", "rowIndex"].includes(name) && text(cell) !== null);
 
-/** Membaca tiga tab menjadi catatan yang bisa dihitung, beserta sel yang perlu diperbaiki app di Sheet. */
-export function parseLedger(tables: LedgerTables, today: string, createId: () => string): { ledger: Ledger; fixes: RowFix[] } {
+/** Membaca tiga tab menjadi catatan yang bisa dihitung, beserta sel yang perlu diperbaiki app dan letak setiap ID, termasuk baris yang salah. */
+export function parseLedger(tables: LedgerTables, today: string, createId: () => string): { ledger: Ledger; fixes: RowFix[]; rowIndexes: Map<string, number> } {
   const { accounts, issues: accountIssues } = readAccounts(tables.accounts);
   const { categories, issues: categoryIssues } = readCategories(tables.categories);
   const transactions: Transaction[] = [];
   const transactionIssues: RowIssue[] = [];
   const fixes: RowFix[] = [];
-  const usedIds = new Set<string>();
+  const rowIndexes = new Map<string, number>();
 
   for (const row of tables.transactions.rows) {
     const mark = text(row.cek) ?? "";
@@ -111,8 +111,8 @@ export function parseLedger(tables: LedgerTables, today: string, createId: () =>
     }
     const raw = readTransaction(row);
     const fix: RowFix = { rowIndex: row.rowIndex };
-    if (raw.id === null || usedIds.has(raw.id)) fix.id = raw.id = createId();
-    usedIds.add(raw.id);
+    if (raw.id === null || rowIndexes.has(raw.id)) fix.id = raw.id = createId();
+    rowIndexes.set(raw.id, row.rowIndex);
 
     const result = checkTransaction(raw, { today, accounts, categories });
     if (result.ok) transactions.push(result.transaction);
@@ -125,6 +125,7 @@ export function parseLedger(tables: LedgerTables, today: string, createId: () =>
   return {
     ledger: { accounts, categories, transactions, issues: [...accountIssues, ...categoryIssues, ...transactionIssues] },
     fixes,
+    rowIndexes,
   };
 }
 

@@ -3,7 +3,7 @@
 Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 
 **Tahap aktif:** 2. Input harian. Rencana disetujui 2026-12-27.
-**Langkah berikutnya:** tulis rencana 2f (detail, ubah, hapus, konflik) dan minta persetujuan pemilik.
+**Langkah berikutnya:** periksa kriteria tahap 2 di `docs/PRD.md` bersama pemilik, lalu tulis rencana tahap 3.
 **Terhambat oleh:** tidak ada. Pada 2026-12-27 pemilik menetapkan akun Google dari tahap 1 sebagai akun test, dan akun itu tidak akan dipakai untuk transaksi asli.
 
 ## Tahap
@@ -26,7 +26,7 @@ Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 | 2c | Offline untuk belanja dan tarik tunai | Selesai, di-merge lewat PR 9. Satu catatan offline dari iPhone 13 terkirim ke Google asli. Beberapa catatan sekaligus dan tarik tunai offline baru terbukti dengan Google tiruan |
 | 2d | Uang masuk, pindah, tambah akun, cocokkan saldo | Selesai, di-merge lewat PR 10. Diuji pemilik dengan Google asli dan iPhone 13. Belanja dengan e-wallet dan isolasi dua akun baru terbukti dengan Google tiruan |
 | 2e | Riwayat dan filter | Selesai, di-merge lewat PR 11. Diuji pemilik dengan Google asli dan iPhone 13. Isolasi dua akun baru terbukti dengan Google tiruan |
-| 2f | Detail, ubah, hapus, konflik | Belum mulai |
+| 2f | Detail, ubah, hapus, konflik | Selesai, di-merge lewat PR 12. Diuji pemilik dengan Google asli dan iPhone 13. Konflik saat menghapus dan isolasi dua akun baru terbukti dengan Google tiruan |
 
 Keputusan yang disetujui bersama rencana, selain yang sudah masuk `docs/RULES.md`:
 
@@ -75,6 +75,16 @@ Keputusan yang disetujui bersama rencana:
 ## Catatan sesi
 
 Terbaru di atas. Simpan 10 catatan terakhir, sisanya hapus karena riwayat ada di Git.
+
+### 2027-01-01, Claude Code (kode 2f)
+Selesai: detail transaksi dari Riwayat dan Beranda, ubah belanja, uang masuk, dan pindah beserta biayanya, hapus satu kejadian utuh, serta lembar konflik.
+Bukti: typecheck, lint, dan `npm test` (112 test) lulus. Dari 206 test alur di WebKit dengan Google tiruan, 204 lulus dalam satu putaran. Dua yang gagal adalah satu test tarik tunai di dua ukuran layar, karena baris "Tarik tunai" di Beranda sekarang juga berupa tautan. Pencariannya diperjelas, lalu `e2e/entry.spec.ts` diulang dan lulus semua. Angka uji ubah dan hapus di `docs/RULES.md` dijalankan lewat app, lalu cocok di Beranda, Riwayat, dan Sheet. Diuji juga: Sheet yang disortir sebelum menyimpan, konflik, baris yang hilang atau menjadi salah, jawaban yang hilang, kiriman ulang, dan dua akun. Screenshot 390 dan 360 dibandingkan dengan gambar acuan. `npm audit` tanpa temuan.
+Di-deploy ke `sisain-dev` dari commit `dfa5f27`. Di versi live, kedua route baru menjawab 401 tanpa sesi dan 403 dari situs lain.
+Uji pemilik: semua langkah dinyatakan sesuai. Log pukul 00.22 sampai 00.28 mencatat dua penyimpanan, lima perubahan, dan satu penghapusan yang berstatus 200, tanpa error. Satu perubahan dijawab 409 pukul 00.28.02, lalu berhasil 16 detik kemudian, sesuai dengan konflik yang diselesaikan lewat lembar pilihan. Uji pertama belum memuat hapus dan konflik, jadi keduanya diulang pemilik.
+Belum selesai: konflik saat menghapus tidak ada di log, dan isolasi dua akun baru terbukti dengan Google tiruan. Agent tidak melihat isi Sheet, sehingga baris yang terhapus dengan benar, format, dropdown, dan rumus yang tetap utuh berdasarkan pernyataan pemilik.
+Batasan: kalau Sheet disortir tepat di antara pembacaan dan penulisan, baris yang salah bisa kena. App mendeteksinya setelah menulis dan memperingatkan, tetapi tidak memulihkannya sendiri. Kalau internet putus saat Beranda sudah terbuka, sentuhan pertama ke baris transaksi membuka Riwayat, bukan detailnya.
+Beda dari gambar: Paylater disembunyikan sampai tahap 3, pemilih tanggal memakai tulisan bawaan HP, dan lembar konflik menyebut kolom lain yang berbeda.
+Perlu diketahui sesi berikutnya: ubah dan hapus lewat `src/server/sheet/edit-entry.ts`, dan aturan bisa atau tidaknya diubah ada di `draftOf`. Tahap 3 perlu memperluasnya untuk Gaji, Refund, Paylater, dan patungan. Isi form belanja, uang masuk, dan pindah sekarang dipakai bersama untuk mencatat dan mengubah.
 
 ### 2026-12-31, Claude Code (kode 2e)
 Selesai: Riwayat per bulan dengan total, pilihan jenis, saldo berjalan per akun, dan lembar filter berisi pencarian, tanggal, akun, serta kategori. Pintu masuknya dari Beranda, Lainnya, serta Akun dan saldo. Riwayat bisa dibuka offline. Baris dengan `grup` yang sama tampil sebagai satu kejadian, juga di Beranda.
@@ -146,12 +156,6 @@ Selesai: layar Sheet di Sampah, Sheet terhapus permanen, dan Google terputus. Zo
 Bukti: typecheck, lint, dan `npm test` (42 test) lulus. `npm run test:e2e` lulus 68 dari 68 di WebKit dengan Google tiruan. Perilaku Sampah, pulihkan, dan hapus permanen dicek di file sementara di Google asli, lalu filenya dihapus.
 Belum selesai: **menghubungkan ulang setelah izin dicabut belum terbukti dengan Google asli.** Jawaban Google di forum tahun 2015 menyebut app kehilangan akses `drive.file` ke file lama setelah izinnya dicabut. Kalau masih begitu, Sheet yang masih utuh akan tampil sebagai "dihapus permanen", dan app membuat Sheet baru yang kosong. Ini harus dibuktikan sebelum tahap 1 dianggap selesai.
 Perlu diketahui sesi berikutnya: mengganti zona waktu hanya mengubah profil, belum zona waktu di Sheet. Dialog putuskan belum punya gambar acuan dan mengikuti `hapus-akun.png`. "Rencana bersama tidak ikut hilang", jumlah transaksi tertunda, panah kembali, dan "Hapus akun" disembunyikan sampai fiturnya ada. Pembatasan jumlah permintaan belum ada.
-
-### 2026-12-27, Claude Code (uji 1d di iPhone 13)
-Selesai: deploy 1d ke `sisain-dev`, dan saldo awal diisi pemilik dari iPhone 13.
-Bukti: log mencatat satu penyimpanan yang berhasil. Di Sheet asli ada tepat dua akun, M-Banking dan Cash, dengan saldo berupa angka bulat, tanggal hari itu, dan `TRUE`. Perkiraan gajian tersimpan di `_meta`. Saat app dibuka lagi, `/app` langsung menuju Akun Google. File yang sudah diganti nama dan dipindahkan tetap menjadi tujuan penulisan.
-Pemilik memastikan angka di Sheet sama dengan yang diketik.
-Belum selesai: agent belum melihat tampilan pemilih tanggal di iPhone.
 
 Format:
 

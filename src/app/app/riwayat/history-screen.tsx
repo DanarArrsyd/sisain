@@ -17,12 +17,12 @@ import { isLiquid, type Ledger } from "@/domain/ledger";
 import type { LedgerSnapshot } from "@/domain/ledger-reply";
 import { formatRupiah } from "@/domain/money";
 import { useLedger } from "@/offline/use-ledger";
+import { ReturnScroll, openTransaction } from "../transaksi/opened";
 import { FilterSheet } from "./filter-sheet";
-import { noFilter, setHistoryFilter, useHistoryFilter, type HistoryFilter } from "./history-filter";
+import { PAGE, noFilter, setHistoryFilter, useHistoryFilter, type HistoryFilter } from "./history-filter";
 import { HistoryPlaceholder } from "./history-placeholder";
 import styles from "./history-screen.module.css";
 
-const PAGE = 50;
 const kinds: readonly { kind: HistoryKind; label: string }[] = [
   { kind: "all", label: "Semua" },
   { kind: "out", label: "Keluar" },
@@ -76,7 +76,6 @@ function Transactions({ snapshot, userId, reading, failed, pending, reload }: Pr
   const phase = useFillHold();
   const saved = useHistoryFilter(userId);
   const [filtering, setFiltering] = useState(false);
-  const [limit, setLimit] = useState(PAGE);
 
   if (phase !== "idle") {
     return (
@@ -93,6 +92,7 @@ function Transactions({ snapshot, userId, reading, failed, pending, reload }: Pr
   const firstMonth = ledger.accounts.reduce((first, { openingDate }) => (monthOf(openingDate) < first ? monthOf(openingDate) : first), thisMonth);
 
   const filter = known(saved, ledger);
+  const { limit } = filter;
   const month = filter.month ?? thisMonth;
   const range = filter.dates ?? monthRange(month);
   const result = history(ledger, { ...filter, ...range });
@@ -101,8 +101,7 @@ function Transactions({ snapshot, userId, reading, failed, pending, reload }: Pr
   const showTotals = result.count > 0 || result.out !== 0 || result.in !== 0;
 
   function change(changes: Partial<HistoryFilter>) {
-    setLimit(PAGE);
-    setHistoryFilter(userId, { ...filter, ...changes });
+    setHistoryFilter(userId, { ...filter, limit: PAGE, ...changes });
   }
   const goTo = (target: string) => change({ month: target === thisMonth ? null : target });
 
@@ -142,6 +141,7 @@ function Transactions({ snapshot, userId, reading, failed, pending, reload }: Pr
         }
       >
         <AfterLoading>
+          <ReturnScroll to="/app/riwayat" />
           {failed && (
             <div className={styles.notice}>
               {failed === "offline" ? (
@@ -176,13 +176,13 @@ function Transactions({ snapshot, userId, reading, failed, pending, reload }: Pr
               </div>
               <ul className={styles.list}>
                 {day.events.map((event, index) => (
-                  <TransactionRow key={event.rows[0]!.id ?? index} event={event} pending={pending} account={filter.account} />
+                  <TransactionRow key={event.rows[0]!.id ?? index} event={event} pending={pending} account={filter.account} onOpen={(id) => openTransaction(snapshot, id, "/app/riwayat")} />
                 ))}
               </ul>
             </section>
           ))}
           {result.count > limit && (
-            <button className={`${buttons.neutral} ${styles.more}`} type="button" onClick={() => setLimit(limit + PAGE)}>
+            <button className={`${buttons.neutral} ${styles.more}`} type="button" onClick={() => change({ limit: limit + PAGE })}>
               Tampilkan lebih banyak
             </button>
           )}
@@ -198,7 +198,7 @@ function Transactions({ snapshot, userId, reading, failed, pending, reload }: Pr
           )}
         </AfterLoading>
       </PocketScreen>
-      {filtering && <FilterSheet ledger={ledger} filter={filter} today={today} onApply={change} onClose={() => setFiltering(false)} />}
+      {filtering && <FilterSheet ledger={ledger} filter={filter} today={today} onApply={(draft) => change({ ...draft, limit: PAGE })} onClose={() => setFiltering(false)} />}
     </>
   );
 }

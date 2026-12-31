@@ -1,0 +1,27 @@
+.text {
+  margin-top: 6px;
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.versions {
+  margin: 6px 0 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.versions > li {
+  min-height: 44px;
+  padding: 6px 0;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.actions > button {
+  height: var(--control-height);
+  font-size: 16px;
+}

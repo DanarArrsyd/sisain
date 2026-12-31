@@ -6,7 +6,7 @@ import { toRow, type Cell } from "./table.ts";
 
 const nameOf = <T>(names: Record<string, T>, value: T) => Object.keys(names).find((name) => names[name] === value)!;
 
-function transactionCells({ id, date, time, kind, amount, from, to, category, method, link, group, startsPeriod, note }: Transaction): Record<string, Cell> {
+export function transactionCells({ id, date, time, kind, amount, from, to, category, method, link, group, startsPeriod, note }: Transaction): Record<string, Cell> {
   const cells: Record<string, Cell | null> = {
     id,
     tanggal: toSheetDate(date),
@@ -30,6 +30,6 @@ export function entryRequests(tables: LedgerTables, transactions: readonly Trans
   const append = (sheetId: number, rows: object[]) => ({ appendCells: { sheetId, rows, fields: "userEnteredValue" } });
   return [
     ...(newCategory ? [append(tabs.categories.sheetId, [toRow(tables.categories.columns, { nama: newCategory.name, arah: nameOf(directions, newCategory.direction) })])] : []),
-    append(tabs.transactions.sheetId, transactions.map((entry) => toRow(tables.transactions.columns, transactionCells(entry)))),
+    ...(transactions.length ? [append(tabs.transactions.sheetId, transactions.map((entry) => toRow(tables.transactions.columns, transactionCells(entry))))] : []),
   ];
 }

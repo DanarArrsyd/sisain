@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
-import { FORM_OWNER_HEADER, type LedgerReply, type LedgerSnapshot, type OwnedReply, type SaveReply } from "@/domain/ledger-reply";
+import { FORM_OWNER_HEADER, type LedgerReply, type LedgerSnapshot, type Mismatch, type OwnedReply, type SaveReply } from "@/domain/ledger-reply";
+import type { DeleteRequest, EditRequest } from "@/domain/edit-entry";
 import type { NewAccount, NewAccountField } from "@/domain/new-account";
 import type { Entry, EntryField } from "@/domain/new-entry";
 import { isUnsent, refusal, withQueue, type QueuedEntry } from "@/domain/queue";
@@ -128,7 +129,7 @@ const BUSY_ATTEMPTS = 6;
 const BUSY_DELAY_MS = 1_500;
 
 /** Aman diulang dengan isi yang sama. "closed" berarti layar berikutnya ditentukan Beranda. */
-async function post<Field extends string>(userId: string, url: string, body: object): Promise<Outcome<Field>> {
+async function post<Field extends string>(userId: string, url: string, body: object): Promise<Outcome<Field> | { mismatch: Mismatch }> {
   const started = generation;
   const outdated = () => owner !== userId || generation !== started;
   // Kalau hasilnya tidak pasti, Beranda harus membaca Sheet lagi.
@@ -151,7 +152,7 @@ async function post<Field extends string>(userId: string, url: string, body: obj
       if ("state" in reply) {
         saves++;
         await keep(userId, reply, {});
-        return "saved";
+        return reply.state === "ready" ? "saved" : { mismatch: reply.mismatch };
       }
       if (reply.error === "not-ready" || reply.error === "disconnected") return "closed";
       if (reply.error !== "busy" || attempt === BUSY_ATTEMPTS) return reply.error;
@@ -163,7 +164,13 @@ async function post<Field extends string>(userId: string, url: string, body: obj
   }
 }
 
-const send = (userId: string, entry: Entry) => post<EntryField>(userId, "/api/sheet/entry", entry);
+/** Mismatch hanya dijawab saat mengubah atau menghapus, jadi di sini artinya sama dengan konflik. */
+async function add<Field extends string>(userId: string, url: string, body: object): Promise<Outcome<Field>> {
+  const outcome = await post<Field>(userId, url, body);
+  return typeof outcome === "object" && "mismatch" in outcome ? "conflict" : outcome;
+}
+
+const send = (userId: string, entry: Entry) => add<EntryField>(userId, "/api/sheet/entry", entry);
 
 /** Queued berarti sudah aman di HP. "queued-offline" kalau penyebabnya tidak ada internet. */
 export type SaveOutcome = SendOutcome | "queued" | "queued-offline";
@@ -269,7 +276,15 @@ export async function submitOnline(entry: Entry): Promise<SendOutcome | "pending
 }
 
 export type AccountOutcome = Outcome<NewAccountField>;
-export const addAccount = async (userId: string, account: NewAccount): Promise<AccountOutcome> => post<NewAccountField>(userId, "/api/sheet/account", account);
+export const addAccount = async (userId: string, account: NewAccount): Promise<AccountOutcome> => add<NewAccountField>(userId, "/api/sheet/account", account);
+
+export type RewriteOutcome = SendOutcome | { mismatch: Mismatch };
+/** Dibandingkan dengan isi Sheet terbaru, jadi butuh internet dan tidak pernah masuk antrean. */
+async function rewrite(url: string, body: DeleteRequest | EditRequest): Promise<RewriteOutcome> {
+  return owner ? post<EntryField>(owner, url, body) : "closed";
+}
+export const editEntry = (body: EditRequest) => rewrite("/api/sheet/entry/edit", body);
+export const deleteEntry = (body: DeleteRequest) => rewrite("/api/sheet/entry/delete", body);
 
 export async function retryQueued({ userId, entry, queuedAt }: QueuedEntry): Promise<void> {
   await putQueued({ userId, entry, queuedAt });
@@ -319,6 +334,11 @@ const subscribe = (listener: () => void) => {
 
 /** Data yang sudah ada di layar sebelumnya, untuk form. Null kalau app belum membaca apa pun. */
 export const useSavedLedger = (): LedgerSnapshot | null => useSyncExternalStore(subscribe, () => view.snapshot, () => null);
+
+/** Isi terbaru di luar render, misalnya tepat setelah server menjawab. */
+export const currentLedger = (): LedgerSnapshot | null => view.snapshot;
+
+export const useSavedPending = (): ReadonlySet<string> => useSyncExternalStore(subscribe, () => view.pending, () => initial.pending);
 
 /** Untuk halaman offline. Null kalau tidak ada data yang bisa ditampilkan. */
 export async function openSaved(): Promise<string | null> {

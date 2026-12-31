@@ -18,18 +18,19 @@ export class MissingColumnError extends Error {
   override name = "MissingColumnError";
 }
 
+export function toCell(value: Cell | undefined): { userEnteredValue?: { numberValue: number } | { boolValue: boolean } | { stringValue: string } } {
+  if (value === undefined) return {};
+  if (typeof value === "number") return { userEnteredValue: { numberValue: value } };
+  if (typeof value === "boolean") return { userEnteredValue: { boolValue: value } };
+  return { userEnteredValue: { stringValue: value } };
+}
+
 /** Menyusun satu baris mengikuti urutan kolom di Sheet. Teks ditulis mentah, jadi "=" tidak menjadi rumus. */
 export function toRow(columns: string[], values: Record<string, Cell>) {
   for (const name of Object.keys(values)) {
     if (!columns.includes(name)) throw new MissingColumnError(name);
   }
   return {
-    values: columns.map((name) => {
-      const value = values[name];
-      if (value === undefined) return {};
-      if (typeof value === "number") return { userEnteredValue: { numberValue: value } };
-      if (typeof value === "boolean") return { userEnteredValue: { boolValue: value } };
-      return { userEnteredValue: { stringValue: value } };
-    }),
+    values: columns.map((name) => toCell(values[name])),
   };
 }

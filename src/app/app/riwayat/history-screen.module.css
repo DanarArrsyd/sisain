@@ -201,7 +201,7 @@
   list-style: none;
 }
 
-.list > li {
+.list > li > * {
   min-height: 56px;
   padding: 6px 0;
   border-bottom: 0;
