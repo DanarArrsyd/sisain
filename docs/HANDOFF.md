@@ -2,7 +2,7 @@
 Updated: 2026-12-31 oleh Claude Code
 
 ## Goal
-Tahap 2, input harian, dipecah menjadi 2a sampai 2f. Yang sedang berjalan 2e, Riwayat dan filter. Status dan bukti ada di `docs/PROGRESS.md`.
+Tahap 2, input harian, dipecah menjadi 2a sampai 2f. Potongan berikutnya 2f, detail, ubah, hapus, dan konflik. Status dan bukti ada di `docs/PROGRESS.md`.
 
 ## Done
 - Tahap 1, lewat PR 1 sampai 5.
@@ -10,11 +10,11 @@ Tahap 2, input harian, dipecah menjadi 2a sampai 2f. Yang sedang berjalan 2e, Ri
 - Terakhir: 89 test unit dan 178 test alur lulus dengan Google tiruan.
 
 ## In progress
-- 2e ada di branch `feat/2e-riwayat`, PR 11, dan sudah di-deploy ke `sisain-dev`. Pemilik menyatakan semua uji iPhone 13 sesuai.
+- Tidak ada kode yang setengah jadi. 2e sudah di `main` lewat PR 11 dan diuji pemilik di iPhone 13.
 
 ## Next step
-1. Merge PR 11 hanya kalau pemilik menyetujui.
-2. Berikutnya 2f: detail, ubah, hapus, dan konflik. Tulis rencananya dulu. Pintu masuknya baris di Riwayat, yang sekarang belum bisa disentuh.
+1. Buat branch baru dari `main`, tulis rencana 2f (detail, ubah, hapus, konflik), lalu tunggu persetujuan pemilik. Jangan menulis kode sebelum itu.
+2. Pintu masuk 2f adalah baris di Riwayat, yang sekarang belum bisa disentuh. Gambar: `detail-transaksi.png`, `ubah-transaksi.png`, `hapus-transaksi.png`, `ubah-konflik.png`.
 
 ## Decisions
 - Keputusan tahap 1 dan 2 ada di `docs/PROGRESS.md`, aturan uangnya di `docs/RULES.md`.
@@ -22,8 +22,9 @@ Tahap 2, input harian, dipecah menjadi 2a sampai 2f. Yang sedang berjalan 2e, Ri
 - 2026-12-27: akun Google dari tahap 1 menjadi akun test, dan tidak akan dipakai untuk transaksi asli di produksi.
 
 ## Open issues / risks
+- Kalau internet putus saat Beranda sudah terbuka, sentuhan pertama ke baris akun membuka Riwayat tanpa akun terpilih. Datanya tetap benar.
 - Akun test itu juga akun Google sehari-hari pemilik. Hanya sentuh folder dan Sheet yang dibuat Sisain.
-- `sisain-dev.vercel.app` menjalankan commit `1dc035a`, yaitu `main` ditambah 2e.
+- `sisain-dev.vercel.app` menjalankan commit `1dc035a`, dan kode app-nya sama dengan `main`.
 - Belum dicoba dengan Google asli: beberapa catatan offline sekaligus, tarik tunai offline, belanja dengan e-wallet, dan pergantian akun di tab lama.
 - Beranda pemilik kemungkinan masih menampilkan peringatan Perlu dicek. Alasannya belum diketahui.
 - Kalau sinyal sangat lemah tetapi tidak putus, membuka app tetap menunggu server.
