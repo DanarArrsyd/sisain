@@ -1,25 +1,32 @@
+import { transactionTitle, type HistoryEvent } from "@/domain/history";
 import type { Transaction } from "@/domain/ledger";
+import { formatRupiah } from "@/domain/money";
 import { RowText, rowClass } from "./list-row";
 import { MoneyText } from "./money-text";
 import styles from "./transaction-row.module.css";
 
-const fallback = { income: "Uang masuk", expense: "Belanja", transfer: "Pindah", refund: "Refund", setAside: "Sisih", release: "Lepas" };
+const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
 
-function describe({ kind, category, note, from, to, method, time }: Transaction) {
+function describe([main, ...others]: readonly [Transaction, ...Transaction[]]): string {
+  const { kind, note, from, to, method, time } = main;
   const place = kind === "transfer" ? `${from} ke ${to}` : kind === "expense" ? (method ?? from) : to;
-  // Belanja disebut kategorinya, dan yang lain disebut catatannya, seperti "Tarik tunai".
-  const title = (kind === "expense" ? category : (note ?? category)) ?? fallback[kind];
   const extra = kind === "expense" ? note : null;
-  return { title, detail: [extra, place, time?.replace(":", ".")].filter(Boolean).join(", ") };
+  const rest = others.map((row) => `${lowerFirst(transactionTitle(row))} ${formatRupiah(row.amount)}`);
+  return [extra, place, ...rest, time?.replace(":", ".")].filter(Boolean).join(", ");
 }
 
-export function TransactionRow({ transaction, pending }: { transaction: Transaction; pending: boolean }) {
+type Props = { event: HistoryEvent; pending: ReadonlySet<string>; /** Akun yang sedang dipilih di Riwayat. */ account?: string | null };
+
+/** Satu kejadian. Baris Sheet dengan grup yang sama, misalnya biaya admin, disebut di keterangannya. */
+export function TransactionRow({ event: { rows, balance }, pending, account = null }: Props) {
+  const main = rows[0]!;
   return (
     <li className={rowClass}>
-      <RowText {...describe(transaction)} />
+      <RowText title={transactionTitle(main)} detail={describe([main, ...rows.slice(1)])} />
       <span className={styles.amount}>
-        <MoneyText amount={transaction.amount} kind={transaction.kind} />
-        {pending && <span className={styles.pending}>Belum terkirim</span>}
+        <MoneyText amount={main.amount} kind={main.kind} side={account === null ? undefined : main.from === account ? "from" : "to"} />
+        {balance !== null && <span className={styles.note}>Saldo {formatRupiah(balance)}</span>}
+        {rows.some(({ id }) => id !== null && pending.has(id)) && <span className={styles.note}>Belum terkirim</span>}
       </span>
     </li>
   );

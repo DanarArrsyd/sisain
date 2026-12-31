@@ -11,12 +11,16 @@ const looks: Record<TransactionKind, { sign: string; tone: "out" | "in" | "move"
   release: { sign: "", tone: "move" },
 };
 
-/** Satu-satunya tempat yang menentukan warna dan tanda nominal. Tanpa jenis berarti saldo, jadi netral. */
-export function MoneyText({ amount, kind }: { amount: number; kind?: TransactionKind }) {
+/**
+ * Satu-satunya tempat yang menentukan warna dan tanda nominal. Tanpa jenis berarti saldo, jadi netral.
+ * Side adalah posisi akun yang sedang dipilih, karena Pindah baru punya arah kalau dilihat dari satu akun.
+ */
+export function MoneyText({ amount, kind, side }: { amount: number; kind?: TransactionKind; side?: "from" | "to" }) {
   const look = kind && looks[kind];
+  const sign = kind === "transfer" && side ? (side === "from" ? "-" : "+") : look?.sign;
   return (
     <span className={`${styles.amount} ${look ? styles[look.tone] : ""}`}>
-      {look?.sign}
+      {sign}
       {formatRupiah(amount)}
     </span>
   );

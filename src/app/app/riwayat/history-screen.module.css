@@ -1,0 +1,227 @@
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.reading {
+  display: flex;
+}
+
+.filter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 44px;
+  margin-left: auto;
+  padding: 0 14px;
+  border: 2px solid var(--on-primary);
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--on-primary);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 700;
+}
+
+.filter svg {
+  flex: none;
+}
+
+.filter svg,
+.arrow svg {
+  fill: none;
+  stroke: currentColor;
+}
+
+.filterName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.filter:focus-visible,
+.arrow:focus-visible {
+  outline-color: var(--on-primary);
+}
+
+.period {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  min-height: 44px;
+  margin: 8px -11px 0;
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--on-primary);
+}
+
+/* Bulan 52px, jarak 6px, dan kotak total 64px. */
+.placeholder {
+  height: 122px;
+}
+
+.totals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 6px 0 18px;
+}
+
+.total {
+  container-type: inline-size;
+  padding: 8px 14px;
+  border-radius: var(--radius-control);
+}
+
+.total dt {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 700;
+}
+
+/* Nominal panjang mengecil sampai muat di kotaknya. Satu huruf paling lebar sekitar 0,58 kali ukurannya. */
+.total dd {
+  margin: 0;
+  font-size: min(21px, calc(100cqw / (var(--length) * 0.58)));
+  line-height: 28px;
+  font-weight: 800;
+  font-variant-numeric: proportional-nums;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+
+.out {
+  background: var(--danger-soft);
+  color: var(--money-out);
+}
+
+.in {
+  background: var(--success-soft);
+  color: var(--money-in);
+}
+
+.notice {
+  margin-top: 14px;
+}
+
+.retry {
+  margin-top: 10px;
+}
+
+.kinds {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 16px 0 4px;
+}
+
+/* Garisnya digambar di dalam, supaya ukuran tombol tidak berubah saat dipilih. */
+.kind {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line-control);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 700;
+}
+
+.kind[aria-pressed="true"] {
+  background: var(--lime);
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.kind[data-kind="out"][aria-pressed="true"] {
+  background: var(--danger-soft);
+  box-shadow: inset 0 0 0 2px var(--money-out);
+  color: var(--money-out);
+}
+
+.kind[data-kind="in"][aria-pressed="true"] {
+  background: var(--success-soft);
+  box-shadow: inset 0 0 0 2px var(--money-in);
+  color: var(--money-in);
+}
+
+.kind[data-kind="move"][aria-pressed="true"] {
+  background: var(--primary-soft);
+  box-shadow: inset 0 0 0 2px var(--money-move);
+  color: var(--money-move);
+}
+
+.day {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+}
+
+.day h2 {
+  flex: none;
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 800;
+}
+
+.day p {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  column-gap: 12px;
+  color: var(--ink-muted);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list > li {
+  min-height: 56px;
+  padding: 6px 0;
+  border-bottom: 0;
+}
+
+.more {
+  margin-top: 16px;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin-top: 90px;
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 700;
+}
+
+.empty button {
+  width: 160px;
+}

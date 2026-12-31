@@ -13,6 +13,7 @@ import { HomeScreen } from "../home-screen";
 import { MoreScreen } from "../lainnya/more-screen";
 import AppLoading from "../loading";
 import { TransferScreen } from "../pindah/transfer-screen";
+import { HistoryScreen } from "../riwayat/history-screen";
 import { AccountsScreen } from "../saldo/accounts-screen";
 import { WithdrawalScreen } from "../tarik-tunai/withdrawal-screen";
 import { IncomeScreen } from "../uang-masuk/income-screen";
@@ -25,6 +26,7 @@ const screens: Record<string, (userId: string, spreadsheetId: string) => ReactNo
   "/app/uang-masuk": () => <IncomeScreen />,
   "/app/pindah": () => <TransferScreen />,
   "/app/lainnya": (_, spreadsheetId) => <MoreScreen spreadsheetId={spreadsheetId} />,
+  "/app/riwayat": (userId) => <HistoryScreen userId={userId} />,
   "/app/saldo": (userId) => <AccountsScreen userId={userId} />,
 };
 const isAvailable = (path: string) => path === HOME || Object.hasOwn(screens, path);

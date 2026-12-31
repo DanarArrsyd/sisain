@@ -7,6 +7,7 @@ import { PocketScreen } from "@/components/pocket-screen";
 import { ScreenTitle } from "@/components/screen-title";
 import { SheetLink } from "../sheet-link";
 import { AccountCount } from "./account-count";
+import { HistoryLink } from "./history-link";
 import styles from "./page.module.css";
 
 function Icon({ children }: { children: ReactNode }) {
@@ -23,6 +24,14 @@ export function MoreScreen({ spreadsheetId }: { spreadsheetId: string }) {
     <PocketScreen top={<ScreenTitle>Lainnya</ScreenTitle>} nav={<BottomNav />}>
       <AfterLoading>
         <h2 className={styles.heading}>Data</h2>
+        <HistoryLink className={rowClass}>
+          <Icon>
+            <path d="M4 12a8 8 0 1 0 2.6-5.9" />
+            <path d="M4 4v4h4M12 8v4.5l3 1.8" />
+          </Icon>
+          <RowText title="Riwayat" />
+          <Chevron />
+        </HistoryLink>
         <SheetLink spreadsheetId={spreadsheetId} className={rowClass}>
           <Icon>
             <rect x="4" y="4" width="16" height="16" rx="3" />
