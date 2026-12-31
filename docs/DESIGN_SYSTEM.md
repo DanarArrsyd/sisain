@@ -272,6 +272,16 @@ Pekerjaannya: menemukan satu transaksi, atau melihat total satu rentang. Dibuka 
 - Kalau hasilnya kosong: "Tidak ada transaksi yang cocok." dengan tombol "Hapus filter", yang juga mengembalikan jenis ke Semua. Bulan kosong tanpa filter: "Belum ada transaksi di bulan ini." Kotak total disembunyikan kalau tidak ada yang bisa dihitung.
 - Tanpa Si Sisa, karena layar ini untuk membaca data.
 
+### Detail dan ubah transaksi
+
+Pekerjaannya: memeriksa satu kejadian, lalu membetulkan atau menghapusnya. Dibuka dari baris di Riwayat dan "Hari ini" di Beranda.
+
+- Kembali ke layar asalnya, dengan filter, jumlah baris, dan posisi gulir yang sama.
+- Pindah menampilkan saldo setelahnya untuk kedua akun.
+- Yang tidak bisa diwakili form memakai "Buka Google Sheet" sebagai pengganti Ubah transaksi.
+- Yang belum terkirim hanya bisa dilihat.
+- Lembar konflik menampilkan nominal kedua versi, ditambah kolom lain yang berbeda. Menutupnya tidak memilih apa pun.
+
 ### Catat belanja
 
 1. Nominal, langsung aktif dengan keyboard angka
@@ -319,7 +329,9 @@ Setiap layar yang memuat data wajib punya semuanya.
 | Baris bermasalah | "3 baris di Sheet perlu dicek dan belum dihitung." |
 | Google terputus | "Koneksi Google terputus. Data di Sheet tetap aman. Hubungkan ulang" |
 | Sheet di Sampah | "Sheet ada di Sampah Google Drive. Pulihkan untuk melanjutkan." |
-| Konflik | "Transaksi ini sudah diubah di Sheet. Ini versi terbarunya." |
+| Konflik saat mengubah | "Transaksi ini sudah diubah di Sheet. Pilih versi yang mau dipakai." |
+| Konflik saat menghapus | "Transaksi ini sudah diubah di Sheet. Ini versi terbarunya." Tidak ada yang dihapus |
+| Sheet berubah tepat saat menulis | "Sheet berubah tepat saat disimpan, jadi baris lain mungkin ikut berubah." Hanya tombol Buka Google Sheet |
 | Gaji terlambat | "Perkiraan gajian sudah lewat. Apakah gaji sudah masuk?" |
 
 ## Teks

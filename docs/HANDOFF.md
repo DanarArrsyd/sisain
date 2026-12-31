@@ -1,20 +1,21 @@
 # Handoff
-Updated: 2026-12-31 oleh Claude Code
+Updated: 2027-01-01 oleh Claude Code
 
 ## Goal
-Tahap 2, input harian, dipecah menjadi 2a sampai 2f. Potongan berikutnya 2f, detail, ubah, hapus, dan konflik. Status dan bukti ada di `docs/PROGRESS.md`.
+Tahap 2, input harian, dipecah menjadi 2a sampai 2f. Yang sedang berjalan 2f, detail, ubah, hapus, dan konflik. Setelah itu tahap 2 selesai. Status dan bukti ada di `docs/PROGRESS.md`.
 
 ## Done
 - Tahap 1, lewat PR 1 sampai 5.
-- 2a Beranda (PR 6), 2b belanja dan tarik tunai (PR 7), perbaikan tab lama (PR 8), 2c offline (PR 9), dan 2d uang masuk serta akun (PR 10). Semuanya sudah di `main` dan diuji pemilik dengan Google asli serta iPhone 13.
-- Terakhir: 89 test unit dan 178 test alur lulus dengan Google tiruan.
+- 2a Beranda (PR 6), 2b belanja dan tarik tunai (PR 7), perbaikan tab lama (PR 8), 2c offline (PR 9), 2d uang masuk serta akun (PR 10), dan 2e Riwayat (PR 11). Semuanya sudah di `main` dan diuji pemilik dengan Google asli serta iPhone 13.
+- Terakhir: 112 test unit dan 206 test alur dengan Google tiruan. Rincian putaran terakhirnya di `docs/PROGRESS.md`.
 
 ## In progress
-- Tidak ada kode yang setengah jadi. 2e sudah di `main` lewat PR 11 dan diuji pemilik di iPhone 13.
+- 2f selesai dibangun di branch `feat/2f-ubah-hapus`, tetapi belum di-commit. Semua perubahannya masih di working tree.
 
 ## Next step
-1. Buat branch baru dari `main`, tulis rencana 2f (detail, ubah, hapus, konflik), lalu tunggu persetujuan pemilik. Jangan menulis kode sebelum itu.
-2. Pintu masuk 2f adalah baris di Riwayat, yang sekarang belum bisa disentuh. Gambar: `detail-transaksi.png`, `ubah-transaksi.png`, `hapus-transaksi.png`, `ubah-konflik.png`.
+1. Tunggu pemilik meninjau 2f. Commit, PR, dan deploy hanya setelah diminta.
+2. Setelah deploy, minta pemilik menguji ubah, hapus, dan konflik dengan akun test, lalu memeriksa format, dropdown, dan rumus di Google Sheet asli.
+3. Setelah 2f di-merge, periksa kriteria tahap 2 di `docs/PRD.md`, lalu tulis rencana tahap 3.
 
 ## Decisions
 - Keputusan tahap 1 dan 2 ada di `docs/PROGRESS.md`, aturan uangnya di `docs/RULES.md`.
@@ -22,9 +23,10 @@ Tahap 2, input harian, dipecah menjadi 2a sampai 2f. Potongan berikutnya 2f, det
 - 2026-12-27: akun Google dari tahap 1 menjadi akun test, dan tidak akan dipakai untuk transaksi asli di produksi.
 
 ## Open issues / risks
-- Kalau internet putus saat Beranda sudah terbuka, sentuhan pertama ke baris akun membuka Riwayat tanpa akun terpilih. Datanya tetap benar.
+- Kalau internet putus saat Beranda sudah terbuka, sentuhan pertama ke baris akun atau transaksi membuka Riwayat tanpa pilihan itu. Datanya tetap benar.
+- Kalau Sheet disortir tepat saat app mengubah atau menghapus, baris yang salah bisa kena. App memperingatkan, tetapi tidak memulihkannya.
 - Akun test itu juga akun Google sehari-hari pemilik. Hanya sentuh folder dan Sheet yang dibuat Sisain.
-- `sisain-dev.vercel.app` menjalankan commit `1dc035a`, dan kode app-nya sama dengan `main`.
+- `sisain-dev.vercel.app` menjalankan commit `1dc035a`, sama dengan `main`, dan belum memuat 2f.
 - Belum dicoba dengan Google asli: beberapa catatan offline sekaligus, tarik tunai offline, belanja dengan e-wallet, dan pergantian akun di tab lama.
 - Beranda pemilik kemungkinan masih menampilkan peringatan Perlu dicek. Alasannya belum diketahui.
 - Kalau sinyal sangat lemah tetapi tidak putus, membuka app tetap menunggu server.

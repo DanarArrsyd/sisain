@@ -68,6 +68,14 @@ Kejadian dengan lebih dari satu baris memakai nilai `grup` yang sama dan ditulis
 
 Dana Rencana yang dipegang sendiri = `Sisih` - `Lepas` - `Keluar` dari akun likuid yang terkait Rencana itu, minimal 0.
 
+## Ubah dan hapus
+
+- Yang diubah atau dihapus selalu satu kejadian utuh, termasuk biaya adminnya. ID barisnya tidak berubah.
+- Jenis tidak bisa diganti. Hapus, lalu catat lagi.
+- App hanya mengubah yang bisa diwakili form-nya: belanja, uang masuk selain Gaji, dan pindah dengan paling banyak satu "Biaya admin", semuanya di akun `bank`, `tunai`, atau `ewallet`. Selain itu diubah di Google Sheet.
+- Baris yang punya `kaitan` tidak bisa diubah atau dihapus dari app.
+- Baris tanpa jam tetap tanpa jam.
+
 ## Periode
 
 - Periode dimulai pada tanggal transaksi `Masuk` kategori Gaji dengan `mulai_periode` = TRUE. Nilai awalnya TRUE dan bisa dimatikan untuk gaji susulan.
@@ -173,6 +181,17 @@ Mulai dari M-Banking 2.460.000 dan Cash 475.000. Setiap baris melanjutkan baris 
 | Pindah 100.000 ke GoPay, biaya 1.000 | 2.509.000 | 475.000 | 350.000 | 66.000 | 150.000 |
 | Cocokkan Cash, uang asli 450.000 | 2.509.000 | 450.000 | 350.000 | 91.000 | 150.000 |
 | Cocokkan GoPay, uang asli 360.000 | 2.509.000 | 450.000 | 360.000 | 91.000 | 160.000 |
+
+### Lanjutan dari baris 3: ubah dan hapus
+
+Mulai dari M-Banking 2.460.000, Cash 475.000, dan total keluar 65.000. Setiap baris melanjutkan baris sebelumnya.
+
+| Kejadian | M-Banking | Cash | Total keluar |
+| --- | --- | --- | --- |
+| Makan QRIS 40.000 diubah ke 45.000 | 2.455.000 | 475.000 | 70.000 |
+| Makan itu dipindah ke Cash | 2.500.000 | 430.000 | 70.000 |
+| Tarik tunai 500.000 diberi biaya 6.500 | 2.493.500 | 430.000 | 76.500 |
+| Tarik tunai itu dihapus beserta biayanya | 3.000.000 | -70.000 | 70.000 |
 
 ## Rencana bersama
 

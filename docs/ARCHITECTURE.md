@@ -145,8 +145,10 @@ Saat membaca Sheet, server:
 - Penulisan ke satu Sheet diantrekan per pengguna memakai kunci di Postgres.
 - Sebelum menambah, periksa apakah ID sudah ada. Isi sama berarti sukses. Isi berbeda berarti `CONFLICT`.
 - Kalau jawaban Google tidak jelas, misalnya timeout, baca ulang ID sebelum mencoba lagi.
-- Sebelum mengubah atau menghapus, cari ulang barisnya berdasarkan ID dan bandingkan hash isinya dengan yang terakhir dilihat pengguna.
-- Sheets API tidak bisa mengunci edit manual yang terjadi pada detik yang sama. Setelah mengubah baris, baca kembali ID-nya dan laporkan kalau tidak cocok.
+- Sebelum mengubah atau menghapus, cari ulang barisnya berdasarkan ID di dalam kunci, lalu bandingkan isinya dengan yang terakhir dilihat pengguna. HP mengirim isi itu, bukan nomor baris. Kalau berbeda, server tidak menulis dan mengirim catatan terbaru.
+- Mengubah hanya menulis sel yang berbeda, supaya rumus, format, dan kolom tambahan pengguna tidak tersentuh. Menghapus baris ada di urutan terakhir batch, dari bawah ke atas.
+- Sheets API tidak bisa mengunci edit manual yang terjadi pada detik yang sama. Setelah mengubah atau menghapus, Sheet dibaca lagi: hasilnya harus sesuai dan ID lain harus tetap ada. Kalau tidak, pengguna diperingatkan dan diarahkan ke riwayat versi Google Sheet.
+- Ubah dan hapus butuh internet dan tidak pernah masuk antrean.
 - ID catatan dibuat sekali di HP dan dipakai lagi saat kiriman diulang. Baris biaya memakai ID yang sama ditambah `-biaya`.
 - Jawaban penyimpanan memuat catatan terbaru, jadi HP tidak membaca Sheet sekali lagi. Pembacaan yang dimulai sebelum penyimpanan selesai diulang, supaya catatan baru tidak hilang dari layar.
 - Kategori "Biaya admin", "Bonus", dan "Tidak tercatat" ditambahkan bersama pemakaian pertamanya kalau Sheet belum memilikinya.
