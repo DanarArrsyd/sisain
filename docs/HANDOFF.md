@@ -10,11 +10,11 @@ Tahap 3, kewajiban dan periode. Tahap 2 ditutup pemilik pada 2027-01-01. Status 
 - Terakhir: 121 test unit dan 218 test alur lulus dengan Google tiruan.
 
 ## In progress
-- 3a selesai dibangun di branch `feat/3a-gaji-periode`, tetapi belum di-commit. Working tree-nya juga memuat dokumen pembagian tahap 3.
+- 3a ada di branch `feat/3a-gaji-periode`, PR 14, dan sudah di-deploy ke `sisain-dev`. Menunggu uji pemilik. PR itu juga memuat dokumen pembagian tahap 3.
 
 ## Next step
-1. Tunggu pemilik meninjau 3a. Commit, PR, dan deploy hanya setelah diminta.
-2. Setelah deploy, minta pemilik menguji gaji, perkiraan, dan Periode gajian, serta mengetik satu baris Gaji di Sheet tanpa menyentuh kotak `mulai_periode`. Kalau gaji itu tidak memulai periode, bahas aturannya sebelum merge.
+1. Tunggu hasil uji pemilik, cocokkan dengan log, lalu merge PR 14 hanya kalau disetujui.
+2. Yang diuji: gaji, perkiraan, dan Periode gajian, serta mengetik satu baris Gaji di Sheet tanpa menyentuh kotak `mulai_periode`. Kalau gaji itu tidak memulai periode, bahas aturannya sebelum merge.
 3. Setelah 3a di-merge, tulis rencana 3b (tagihan, skema Sheet versi 2). Pembagian 3a sampai 3g ada di `docs/PROGRESS.md`.
 
 ## Decisions
@@ -26,7 +26,7 @@ Tahap 3, kewajiban dan periode. Tahap 2 ditutup pemilik pada 2027-01-01. Status 
 - Kalau internet putus saat Beranda sudah terbuka, sentuhan pertama ke baris akun atau transaksi membuka Riwayat tanpa pilihan itu. Datanya tetap benar.
 - Kalau Sheet disortir tepat saat app mengubah atau menghapus, baris yang salah bisa kena. App memperingatkan, tetapi tidak memulihkannya.
 - Akun test itu juga akun Google sehari-hari pemilik. Hanya sentuh folder dan Sheet yang dibuat Sisain.
-- `sisain-dev.vercel.app` menjalankan commit `dfa5f27`, dan kode app-nya sama dengan `main`, belum memuat 3a.
+- `sisain-dev.vercel.app` menjalankan commit `4dc3105`, yaitu `main` ditambah 3a.
 - Belum dicoba dengan Google asli: beberapa catatan offline sekaligus, kiriman offline ganda, tarik tunai offline, baris salinan, belanja dengan e-wallet, konflik saat menghapus, dan pergantian akun di tab lama.
 - Beranda pemilik kemungkinan masih menampilkan peringatan Perlu dicek. Alasannya belum diketahui.
 - Kalau sinyal sangat lemah tetapi tidak putus, membuka app tetap menunggu server.

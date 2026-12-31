@@ -3,7 +3,7 @@
 Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 
 **Tahap aktif:** 3. Kewajiban dan periode. Pembagian potongannya disetujui 2027-01-01.
-**Langkah berikutnya:** pemilik meninjau 3a. Setelah diminta, commit, PR, deploy ke `sisain-dev`, lalu uji di iPhone 13 dan Google Sheet asli.
+**Langkah berikutnya:** pemilik menguji 3a di `sisain-dev` dengan iPhone 13 dan Google Sheet asli. Setelah log dicocokkan, merge PR 14 kalau disetujui.
 **Terhambat oleh:** tidak ada. Pada 2026-12-27 pemilik menetapkan akun Google dari tahap 1 sebagai akun test, dan akun itu tidak akan dipakai untuk transaksi asli.
 
 ## Tahap
@@ -21,7 +21,7 @@ Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 
 | Potongan | Isi | Status |
 | --- | --- | --- |
-| 3a | Gaji, mulai periode, perkiraan gajian, rentang Periode gajian di Riwayat | Kode selesai di `feat/3a-gaji-periode`, belum di-commit. Baru terbukti dengan Google tiruan |
+| 3a | Gaji, mulai periode, perkiraan gajian, rentang Periode gajian di Riwayat | Di-deploy ke `sisain-dev`, menunggu uji pemilik. PR 14. Baru terbukti dengan Google tiruan |
 | 3b | Tagihan rutin dan menu Tagihan. Skema Sheet naik ke versi 2 | Belum mulai |
 | 3c | Aman dipakai hari ini, "Ikut dihitung", dan ucapan Si Sisa | Belum mulai |
 | 3d | Paylater dan cicilan | Belum mulai |
@@ -113,7 +113,8 @@ Terbaru di atas. Simpan 10 catatan terakhir, sisanya hapus karena riwayat ada di
 ### 2027-01-01, Claude Code (kode 3a)
 Selesai: Gaji di Uang masuk dengan "Mulai periode baru" dan perkiraan gajian, layar Perkiraan gajian di Lainnya, rentang Periode gajian di Riwayat, serta ubah dan hapus gaji. Pembagian tahap 3 dan aturannya sudah masuk dokumen.
 Bukti: typecheck, lint, dan `npm test` (121 test) lulus. `npm run test:e2e` lulus 218 dari 218 di WebKit dengan Google tiruan. Tabel periode di `docs/RULES.md` dijalankan di `src/domain/`, dan urutan yang sama dengan tanggal lain dijalankan lewat app, lalu cocok di Riwayat, tab Transaksi, dan `_meta`. Screenshot 390 dan 360 dibandingkan dengan gambar acuan. `npm audit` tanpa temuan.
-Belum selesai: belum di-commit, belum di-deploy, dan belum diuji dengan Google asli. **Yang wajib diperiksa di Google asli:** satu baris Gaji yang diketik tanpa menyentuh kotak `mulai_periode`. App menganggap yang kosong sebagai ya. Kalau Google mengirim FALSE, gaji itu tidak memulai periode dan aturannya harus dibahas lagi sebelum merge.
+Di-deploy ke `sisain-dev` dari commit `4dc3105`. Di versi live, route barunya menjawab 401 tanpa sesi dan 403 dari situs lain.
+Belum selesai: belum diuji dengan Google asli. **Yang wajib diperiksa di Google asli:** satu baris Gaji yang diketik tanpa menyentuh kotak `mulai_periode`. App menganggap yang kosong sebagai ya. Kalau Google mengirim FALSE, gaji itu tidak memulai periode dan aturannya harus dibahas lagi sebelum merge.
 Beda dari gambar: Refund disembunyikan sampai 3f, kalimat "Aman dipakai" di layar perkiraan disembunyikan sampai 3c, dan form Gaji tetap punya tanggal serta catatan.
 Perlu diketahui sesi berikutnya: periode dihitung di `src/domain/period.ts`. Gaji memakai jenis catatan `salary` dan `submitNow`, jadi tidak masuk antrean. `Ledger` memuat `nextPayday`, dan data lama di HP dilengkapi di `snapshot-store.ts`. Gaji ketikan yang sudah ada di Sheet sekarang ikut memulai periode. `SwitchRow` bisa dipakai lagi di 3b dan 3c.
 
