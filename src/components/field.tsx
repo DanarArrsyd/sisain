@@ -71,10 +71,10 @@ export function AmountInput({ value, onChange, ...field }: FieldProps & { value:
   return <Field {...field}>{(props) => <input {...props} {...amount} />}</Field>;
 }
 
-type HeroAmountProps = { value: number; onChange: (value: number) => void; presets?: readonly { label: string; amount: number }[]; errorId?: string };
+type HeroAmountProps = { label?: string; value: number; onChange: (value: number) => void; presets?: readonly { label: string; amount: number }[]; errorId?: string };
 
 /** Nominal utama di bagian atas biru. Langsung aktif saat form dibuka. */
-export function HeroAmountInput({ value, onChange, presets, errorId }: HeroAmountProps) {
+export function HeroAmountInput({ label = "Nominal", value, onChange, presets, errorId }: HeroAmountProps) {
   const id = useId();
   const amount = useAmountField(value, onChange, "");
   const { ref } = amount;
@@ -87,7 +87,7 @@ export function HeroAmountInput({ value, onChange, presets, errorId }: HeroAmoun
   return (
     <>
       <label className={hero.label} htmlFor={id}>
-        Nominal
+        {label}
       </label>
       <div className={hero.line}>
         <span className={hero.currency} aria-hidden="true">

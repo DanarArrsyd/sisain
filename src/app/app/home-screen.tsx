@@ -202,10 +202,17 @@ function Overview({ snapshot, timeZone, reading, sending, failed, queue, pending
             {ledger.issues.length} baris di Sheet perlu dicek dan belum dihitung.
           </Link>
         )}
-        {canWithdraw(ledger.accounts) && (
-          <Link className={`${buttons.soft} ${styles.action}`} href="/app/tarik-tunai" onClick={openNumberKeyboard}>
-            Tarik tunai
-          </Link>
+        {liquid.length > 0 && (
+          <div className={styles.shortcuts}>
+            {canWithdraw(ledger.accounts) && (
+              <Link className={buttons.soft} href="/app/tarik-tunai" onClick={openNumberKeyboard}>
+                Tarik tunai
+              </Link>
+            )}
+            <Link className={buttons.income} href="/app/uang-masuk" onClick={openNumberKeyboard}>
+              Uang masuk
+            </Link>
+          </div>
         )}
         <ul className={styles.accounts}>
           {liquid.map(({ name }) => (

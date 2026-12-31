@@ -1,6 +1,7 @@
 .primary,
 .success,
 .soft,
+.income,
 .refuse,
 .neutral {
   display: flex;
@@ -45,6 +46,14 @@
   border: 0;
   background: var(--primary-soft);
   color: var(--primary-hover);
+  font-size: 16px;
+}
+
+.income {
+  height: var(--control-height);
+  border: 0;
+  background: var(--success-soft);
+  color: var(--success);
   font-size: 16px;
 }
 
