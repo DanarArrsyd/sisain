@@ -6,16 +6,17 @@ Tahap 2, input harian. Rencananya disetujui pemilik dan dipecah menjadi 2a sampa
 
 ## Done
 - Tahap 1 selesai, PR 1 sampai 5 sudah di-merge ke `main`.
+- 2c selesai dan masuk ke `main` lewat PR 9. Satu catatan offline dari iPhone 13 sudah terkirim ke Google asli.
 - Tab lama tidak bisa mengubah data akun yang baru masuk, lewat PR 8.
 - 2b selesai dan masuk ke `main` lewat PR 7. Pemilik sudah menguji dengan Google asli dan iPhone 13.
 - 2a selesai dan masuk ke `main` lewat PR 6, termasuk ikon memuat. 62 test unit dan 108 test alur lulus dengan Google tiruan. Pemilik sudah menguji dengan Google asli dan iPhone 13.
 
 ## In progress
-- 2c ada di PR 9 dan sudah di-deploy ke `sisain-dev` dari commit `5e004b7`. Pemilik menyatakan mode pesawat di iPhone 13 sesuai, dan log mencatat satu catatan terkirim dari antrean. Belum di-merge.
+- Tidak ada. 2d belum dimulai.
 
 ## Next step
-1. Merge PR 9 setelah pemilik menyetujui.
-2. Tulis rencana 2d, lalu tunggu persetujuan.
+1. Tulis rencana singkat 2d, uang masuk, pindah, tambah akun, dan cocokkan saldo, lalu tunggu persetujuan pemilik.
+2. Kerjakan 2d di branch baru dari `main`.
 
 ## Decisions
 - Keputusan tahap 1 dan 2 ada di `docs/PROGRESS.md`, aturan uangnya di `docs/RULES.md`.
@@ -25,7 +26,8 @@ Tahap 2, input harian. Rencananya disetujui pemilik dan dipecah menjadi 2a sampa
 
 ## Open issues / risks
 - Akun test itu juga akun Google sehari-hari pemilik. Hanya sentuh folder dan Sheet yang dibuat Sisain, jangan file lain di Drive-nya.
-- `sisain-dev.vercel.app` menjalankan 2c dari branch, sedangkan `main` masih di 2b.
+- `sisain-dev.vercel.app` menjalankan commit `5e004b7`. Kode app-nya sama dengan `main`.
+- Beberapa catatan sekaligus dan tarik tunai offline belum dicoba dengan Google asli.
 - Izin Google habis tiap 7 hari selama OAuth berstatus Testing, jadi akun test perlu dihubungkan ulang.
 - Sheet yang dibuat sebelum 2a belum punya kategori "Biaya admin" dan "Bonus". "Biaya admin" ditambahkan app saat biaya pertama dicatat, dan "Bonus" menyusul di 2d dengan cara yang sama.
 - Pembatasan jumlah permintaan belum ada. Wajib sebelum tahap 6.

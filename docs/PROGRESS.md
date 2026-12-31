@@ -3,7 +3,7 @@
 Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 
 **Tahap aktif:** 2. Input harian. Rencana disetujui 2026-12-27.
-**Langkah berikutnya:** merge PR 9 setelah disetujui, lalu tulis rencana 2d. Ringkasan serah terima ada di `docs/HANDOFF.md`.
+**Langkah berikutnya:** tulis rencana 2d dan minta persetujuan pemilik. Ringkasan serah terima ada di `docs/HANDOFF.md`.
 **Terhambat oleh:** tidak ada. Pada 2026-12-27 pemilik menetapkan akun Google dari tahap 1 sebagai akun test, dan akun itu tidak akan dipakai untuk transaksi asli.
 
 ## Tahap
@@ -23,7 +23,7 @@ Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 | --- | --- | --- |
 | 2a | Beranda dari Sheet, navigasi, baris bermasalah, Lainnya | Selesai. Diuji pemilik dengan Google asli dan di iPhone 13. Isolasi dua akun baru terbukti dengan Google tiruan |
 | 2b | Catat belanja dan tarik tunai | Selesai, di-merge lewat PR 7. Diuji pemilik dengan Google asli dan iPhone 13. Isolasi dua akun baru terbukti dengan Google tiruan |
-| 2c | Offline untuk belanja dan tarik tunai | Kode selesai di PR 9 yang belum di-merge. Pemilik menyatakan mode pesawat di iPhone 13 sesuai. Log mencatat satu catatan terkirim dari antrean |
+| 2c | Offline untuk belanja dan tarik tunai | Selesai, di-merge lewat PR 9. Satu catatan offline dari iPhone 13 terkirim ke Google asli. Beberapa catatan sekaligus dan tarik tunai offline baru terbukti dengan Google tiruan |
 | 2d | Uang masuk, pindah, tambah akun, cocokkan saldo | Belum mulai |
 | 2e | Riwayat dan filter | Belum mulai |
 | 2f | Detail, ubah, hapus, konflik | Belum mulai |
@@ -80,7 +80,7 @@ Bukti: typecheck, lint, dan `npm test` (81 test) lulus. `npm run test:e2e` lulus
 Perbaikan: test menemukan catatan kedua saat offline selalu menunggu 5 detik, karena form-nya tidak dikabari saat antrean berhenti.
 Di-deploy ke `sisain-dev` dari commit `5e004b7`. Di versi live, service worker terpasang dan halaman offline terbuka di WebKit tanpa login.
 Uji pemilik: semua langkah mode pesawat dinyatakan sesuai. Log mencatat mode offline terpasang pukul 07.21, tidak ada permintaan sampai app dibuka online pukul 07.31, lalu satu catatan dari antrean terkirim dengan status 200 dua detik kemudian.
-Belum selesai: hanya satu pengiriman yang terlihat di log, jadi urutan beberapa catatan dan tarik tunai offline ke Google asli baru terbukti dengan Google tiruan. Agent tidak melihat isi Sheet maupun layar iPhone. Kalau sinyal sangat lemah tetapi tidak putus, pembukaan app tetap menunggu server sampai browser menyerah.
+Belum selesai: pemilik memang hanya membuat satu catatan saat mode pesawat, jadi urutan beberapa catatan dan tarik tunai offline ke Google asli baru terbukti dengan Google tiruan. Agent tidak melihat isi Sheet maupun layar iPhone. Kalau sinyal sangat lemah tetapi tidak putus, pembukaan app tetap menunggu server sampai browser menyerah.
 Perlu diketahui sesi berikutnya: database di HP naik ke versi 2 lewat `src/offline/database.ts`. Service worker dimatikan di semua test kecuali `e2e/offline.spec.ts`. Layar tanpa gambar acuan: catatan ditolak, butuh internet, dan dialog keluar.
 
 ### 2026-12-27, Claude Code (perbaikan tab lama)
