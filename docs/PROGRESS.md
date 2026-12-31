@@ -3,7 +3,7 @@
 Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 
 **Tahap aktif:** 2. Input harian. Rencana disetujui 2026-12-27.
-**Langkah berikutnya:** pemilik meninjau 2e. Setelah diminta, commit, PR, deploy ke `sisain-dev`, lalu uji di iPhone 13.
+**Langkah berikutnya:** pemilik menguji 2e di `sisain-dev` dengan iPhone 13. Setelah log dicocokkan, merge PR 11 kalau disetujui.
 **Terhambat oleh:** tidak ada. Pada 2026-12-27 pemilik menetapkan akun Google dari tahap 1 sebagai akun test, dan akun itu tidak akan dipakai untuk transaksi asli.
 
 ## Tahap
@@ -25,7 +25,7 @@ Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 | 2b | Catat belanja dan tarik tunai | Selesai, di-merge lewat PR 7. Diuji pemilik dengan Google asli dan iPhone 13. Isolasi dua akun baru terbukti dengan Google tiruan |
 | 2c | Offline untuk belanja dan tarik tunai | Selesai, di-merge lewat PR 9. Satu catatan offline dari iPhone 13 terkirim ke Google asli. Beberapa catatan sekaligus dan tarik tunai offline baru terbukti dengan Google tiruan |
 | 2d | Uang masuk, pindah, tambah akun, cocokkan saldo | Selesai, di-merge lewat PR 10. Diuji pemilik dengan Google asli dan iPhone 13. Belanja dengan e-wallet dan isolasi dua akun baru terbukti dengan Google tiruan |
-| 2e | Riwayat dan filter | Kode selesai di `feat/2e-riwayat`, belum di-commit. Baru terbukti dengan Google tiruan |
+| 2e | Riwayat dan filter | Di-deploy ke `sisain-dev`, menunggu uji pemilik. PR 11. Baru terbukti dengan Google tiruan |
 | 2f | Detail, ubah, hapus, konflik | Belum mulai |
 
 Keputusan yang disetujui bersama rencana, selain yang sudah masuk `docs/RULES.md`:
@@ -79,7 +79,8 @@ Terbaru di atas. Simpan 10 catatan terakhir, sisanya hapus karena riwayat ada di
 ### 2026-12-31, Claude Code (kode 2e)
 Selesai: Riwayat per bulan dengan total, pilihan jenis, saldo berjalan per akun, dan lembar filter berisi pencarian, tanggal, akun, serta kategori. Pintu masuknya dari Beranda, Lainnya, serta Akun dan saldo. Riwayat bisa dibuka offline. Baris dengan `grup` yang sama tampil sebagai satu kejadian, juga di Beranda.
 Bukti: typecheck, lint, dan `npm test` (100 test) lulus. Dari 190 test alur di WebKit dengan Google tiruan, 188 lulus dalam satu putaran. Dua yang gagal adalah satu test offline di dua ukuran layar, yang masih menghitung tarik tunai dan biayanya sebagai dua baris. Harapannya disesuaikan dengan rencana. Putaran ulang test offline dan Riwayat sempat gagal 10 dari 30 karena melewati batas 30 detik saat komputer sibuk, lalu lulus 30 dari 30 dengan 3 worker. Screenshot 390 dan 360 dibandingkan dengan gambar acuan. `npm audit` tanpa temuan.
-Belum selesai: belum di-commit, belum di-deploy, dan belum diuji dengan Google asli maupun iPhone 13. Keyboard terhadap lembar filter dan pemilih tanggal hanya bisa dibuktikan di iPhone.
+Di-deploy ke `sisain-dev` dari commit `1dc035a`. Tanpa sesi, `/app/riwayat` berakhir di layar masuk dan `/api/sheet/ledger` menjawab 401 di versi live.
+Belum selesai: belum diuji dengan Google asli maupun iPhone 13. Keyboard terhadap lembar filter dan pemilih tanggal hanya bisa dibuktikan di iPhone.
 Batasan: kalau internet putus saat Beranda sudah terbuka, sentuhan pertama ke baris akun membuka Riwayat tanpa akun terpilih, karena halamannya dimuat ulang dan filter hanya ada di memori. Sentuhan berikutnya normal.
 Beda dari gambar: tanpa PDF dan Periode gajian, navigasi tiga posisi, panah bulan tetap ada saat bulannya kosong, serta pencarian dan kategori ditambahkan di lembar filter. Tinggi pilihan di lembar filter 48px, mengikuti dokumen.
 Perlu diketahui sesi berikutnya: perhitungan Riwayat ada di `src/domain/history.ts` dan bisa dipakai lagi untuk PDF di tahap 4. `TransactionRow` sekarang menerima satu kejadian. Link ke Riwayat wajib memanggil `startHistory`, supaya filter lama tidak terbawa. Test alur sebaiknya tidak dijalankan melewati tengah malam WIB, karena tanggalnya dihitung sekali di awal.

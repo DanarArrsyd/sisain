@@ -10,11 +10,11 @@ Tahap 2, input harian, dipecah menjadi 2a sampai 2f. Yang sedang berjalan 2e, Ri
 - Terakhir: 89 test unit dan 178 test alur lulus dengan Google tiruan.
 
 ## In progress
-- 2e selesai dibangun di branch `feat/2e-riwayat`, tetapi belum di-commit. Semua perubahannya masih di working tree.
+- 2e ada di branch `feat/2e-riwayat`, PR 11, dan sudah di-deploy ke `sisain-dev`. Menunggu uji pemilik.
 
 ## Next step
-1. Tunggu pemilik meninjau 2e. Commit, PR, dan deploy hanya setelah diminta.
-2. Setelah deploy, beri pemilik daftar uji iPhone 13: keyboard di lembar filter, pemilih tanggal, gulir daftar panjang, dan saldo berjalan yang sama dengan Beranda.
+1. Tunggu hasil uji iPhone 13 dari pemilik: keyboard di lembar filter, pemilih tanggal, gulir daftar panjang, dan saldo berjalan yang sama dengan Beranda.
+2. Cocokkan dengan log, catat di `docs/PROGRESS.md`, lalu merge PR 11 hanya kalau disetujui.
 3. Berikutnya 2f: detail, ubah, hapus, dan konflik. Tulis rencananya dulu. Pintu masuknya baris di Riwayat, yang sekarang belum bisa disentuh.
 
 ## Decisions
@@ -24,7 +24,7 @@ Tahap 2, input harian, dipecah menjadi 2a sampai 2f. Yang sedang berjalan 2e, Ri
 
 ## Open issues / risks
 - Akun test itu juga akun Google sehari-hari pemilik. Hanya sentuh folder dan Sheet yang dibuat Sisain.
-- `sisain-dev.vercel.app` menjalankan commit `1c7042d`. Kode app-nya sama dengan `main`, belum memuat 2e.
+- `sisain-dev.vercel.app` menjalankan commit `1dc035a`, yaitu `main` ditambah 2e.
 - Belum dicoba dengan Google asli: beberapa catatan offline sekaligus, tarik tunai offline, belanja dengan e-wallet, dan pergantian akun di tab lama.
 - Beranda pemilik kemungkinan masih menampilkan peringatan Perlu dicek. Alasannya belum diketahui.
 - Kalau sinyal sangat lemah tetapi tidak putus, membuka app tetap menunggu server.
