@@ -11,11 +11,11 @@ Tahap 2, input harian. Rencananya disetujui pemilik dan dipecah menjadi 2a sampa
 - 2a selesai dan masuk ke `main` lewat PR 6, termasuk ikon memuat. 62 test unit dan 108 test alur lulus dengan Google tiruan. Pemilik sudah menguji dengan Google asli dan iPhone 13.
 
 ## In progress
-- 2c ada di PR 9 dan sudah di-deploy ke `sisain-dev` dari commit `5e004b7`. Belum diuji dengan Google asli dan iPhone 13, dan belum di-merge.
+- 2c ada di PR 9 dan sudah di-deploy ke `sisain-dev` dari commit `5e004b7`. Pemilik menyatakan mode pesawat di iPhone 13 sesuai, dan log mencatat satu catatan terkirim dari antrean. Belum di-merge.
 
 ## Next step
-1. Pemilik menguji mode pesawat di iPhone 13: tutup app, buka dari Home Screen, catat belanja dan tarik tunai, tutup lagi, lalu online. Cek Sheet dan saldonya.
-2. Catat bukti di PR 9 dan `docs/PROGRESS.md`. Merge hanya kalau pemilik menyetujui, lalu tulis rencana 2d.
+1. Merge PR 9 setelah pemilik menyetujui.
+2. Tulis rencana 2d, lalu tunggu persetujuan.
 
 ## Decisions
 - Keputusan tahap 1 dan 2 ada di `docs/PROGRESS.md`, aturan uangnya di `docs/RULES.md`.
