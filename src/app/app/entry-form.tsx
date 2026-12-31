@@ -14,7 +14,7 @@ import { balances } from "@/domain/ledger";
 import type { LedgerSnapshot } from "@/domain/ledger-reply";
 import { formatRupiah } from "@/domain/money";
 import { checkEntry, entryTransactions, type Entry, type EntryField } from "@/domain/new-entry";
-import { submitEntry, submitOnline, useSavedLedger } from "@/offline/use-ledger";
+import { submitEntry, submitNow, submitOnline, useSavedLedger } from "@/offline/use-ledger";
 import styles from "./entry-form.module.css";
 
 const failures = {
@@ -70,7 +70,7 @@ export function useEntry(snapshot: LedgerSnapshot) {
     if (problem) requestAnimationFrame(() => document.querySelector('form [role="alert"], form [aria-invalid="true"]')?.scrollIntoView({ block: "center" }));
   }
 
-  async function save(draft: Draft, submit: typeof submitEntry | typeof submitOnline = submitEntry) {
+  async function save(draft: Draft, submit: typeof submitEntry | typeof submitOnline | typeof submitNow = submitEntry) {
     if (saving) return;
     const moment = when ?? nowIn(snapshot.timeZone);
     const [date = "", time = ""] = moment.split("T");

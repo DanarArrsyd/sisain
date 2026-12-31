@@ -8,6 +8,7 @@ import { ScreenTitle } from "@/components/screen-title";
 import { SheetLink } from "../sheet-link";
 import { AccountCount } from "./account-count";
 import { HistoryLink } from "./history-link";
+import { PaydayValue } from "./payday-value";
 import styles from "./page.module.css";
 
 function Icon({ children }: { children: ReactNode }) {
@@ -49,6 +50,15 @@ export function MoreScreen({ spreadsheetId }: { spreadsheetId: string }) {
           </Icon>
           <RowText title="Akun dan saldo" />
           <AccountCount className={styles.value} />
+          <Chevron />
+        </Link>
+        <Link className={rowClass} href="/app/perkiraan-gajian">
+          <Icon>
+            <rect x="4" y="5" width="16" height="15" rx="3" />
+            <path d="M4 10h16M8 3v4M16 3v4" />
+          </Icon>
+          <RowText title="Perkiraan gajian" />
+          <PaydayValue className={styles.value} />
           <Chevron />
         </Link>
         <h2 className={styles.heading}>App</h2>

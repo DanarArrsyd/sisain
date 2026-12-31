@@ -11,7 +11,7 @@ import { ErrorNotice, warningClass } from "@/components/notice";
 import { PocketScreen } from "@/components/pocket-screen";
 import { ScreenTitle } from "@/components/screen-title";
 import { TransactionRow } from "@/components/transaction-row";
-import { dayLabel, formatDate, formatMonth, formatReadTime, monthOf, monthRange, shiftMonth, todayIn } from "@/domain/date";
+import { dayLabel, formatDate, formatMonth, formatReadTime, monthOf, shiftMonth, todayIn } from "@/domain/date";
 import { firstEvents, history, type HistoryKind } from "@/domain/history";
 import { isLiquid, type Ledger } from "@/domain/ledger";
 import type { LedgerSnapshot } from "@/domain/ledger-reply";
@@ -19,7 +19,7 @@ import { formatRupiah } from "@/domain/money";
 import { useLedger } from "@/offline/use-ledger";
 import { ReturnScroll, openTransaction } from "../transaksi/opened";
 import { FilterSheet } from "./filter-sheet";
-import { PAGE, noFilter, setHistoryFilter, useHistoryFilter, type HistoryFilter } from "./history-filter";
+import { PAGE, chosenPeriod, clearFilter, rangeOf, setHistoryFilter, useHistoryFilter, type HistoryFilter } from "./history-filter";
 import { HistoryPlaceholder } from "./history-placeholder";
 import styles from "./history-screen.module.css";
 
@@ -94,7 +94,7 @@ function Transactions({ snapshot, userId, reading, failed, pending, reload }: Pr
   const filter = known(saved, ledger);
   const { limit } = filter;
   const month = filter.month ?? thisMonth;
-  const range = filter.dates ?? monthRange(month);
+  const range = rangeOf(filter, ledger, today);
   const result = history(ledger, { ...filter, ...range });
   const names = [filter.account, filter.category, filter.search.trim() || null].filter((name) => name !== null);
   const narrowed = names.length > 0 || filter.kind !== "all" || filter.dates !== null;
@@ -103,7 +103,18 @@ function Transactions({ snapshot, userId, reading, failed, pending, reload }: Pr
   function change(changes: Partial<HistoryFilter>) {
     setHistoryFilter(userId, { ...filter, limit: PAGE, ...changes });
   }
-  const goTo = (target: string) => change({ month: target === thisMonth ? null : target });
+  const goTo = (target: string) => () => change({ month: target === thisMonth ? null : target });
+  const { all, index } = chosenPeriod(filter, ledger, today);
+  const goToPeriod = (target: number) => () => change({ period: { from: target === all.length - 1 ? null : all[target]!.from } });
+
+  let before = month > firstMonth ? goTo(shiftMonth(month, -1)) : null;
+  let after = month < thisMonth ? goTo(shiftMonth(month, 1)) : null;
+  if (filter.period) {
+    before = index > 0 ? goToPeriod(index - 1) : null;
+    after = index < all.length - 1 ? goToPeriod(index + 1) : null;
+  }
+  if (filter.dates) before = after = null;
+  const unit = filter.period ? "Periode" : "Bulan";
 
   return (
     <>
@@ -127,9 +138,9 @@ function Transactions({ snapshot, userId, reading, failed, pending, reload }: Pr
               </button>
             </div>
             <div className={styles.period}>
-              {!filter.dates && month > firstMonth ? <Arrow label="Bulan sebelumnya" path="M15 5l-7 7 7 7" onClick={() => goTo(shiftMonth(month, -1))} /> : <span />}
-              <p aria-live="polite">{filter.dates ? rangeLabel(filter.dates) : formatMonth(month)}</p>
-              {!filter.dates && month < thisMonth ? <Arrow label="Bulan berikutnya" path="M9 5l7 7-7 7" onClick={() => goTo(shiftMonth(month, 1))} /> : <span />}
+              {before ? <Arrow label={`${unit} sebelumnya`} path="M15 5l-7 7 7 7" onClick={before} /> : <span />}
+              <p aria-live="polite">{filter.dates || filter.period ? rangeLabel(range) : formatMonth(month)}</p>
+              {after ? <Arrow label={`${unit} berikutnya`} path="M9 5l7 7-7 7" onClick={after} /> : <span />}
             </div>
             {showTotals && (
               <dl className={styles.totals}>
@@ -188,9 +199,9 @@ function Transactions({ snapshot, userId, reading, failed, pending, reload }: Pr
           )}
           {result.count === 0 && (
             <div className={styles.empty}>
-              <p>{narrowed ? "Tidak ada transaksi yang cocok." : "Belum ada transaksi di bulan ini."}</p>
+              <p>{narrowed ? "Tidak ada transaksi yang cocok." : `Belum ada transaksi di ${filter.period ? "periode" : "bulan"} ini.`}</p>
               {narrowed && (
-                <button className={buttons.neutral} type="button" onClick={() => change({ ...noFilter, month: filter.dates ? null : filter.month })}>
+                <button className={buttons.neutral} type="button" onClick={() => change(clearFilter(filter))}>
                   Hapus filter
                 </button>
               )}

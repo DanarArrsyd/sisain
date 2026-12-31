@@ -5,14 +5,14 @@ import { BottomSheet } from "@/components/bottom-sheet";
 import buttons from "@/components/button.module.css";
 import { ChoiceChips } from "@/components/choice-chips";
 import { DateInput, SelectInput, TextInput } from "@/components/field";
-import { monthOf, monthRange } from "@/domain/date";
 import { liquidAccounts } from "@/domain/entry-choices";
 import { history } from "@/domain/history";
 import type { Ledger } from "@/domain/ledger";
 import styles from "./filter-sheet.module.css";
-import { noFilter, type HistoryFilter } from "./history-filter";
+import { clearFilter, rangeOf, type HistoryFilter } from "./history-filter";
 
 const BY_MONTH = "Per bulan";
+const BY_PERIOD = "Periode gajian";
 const BY_DATE = "Pilih tanggal";
 const ALL_ACCOUNTS = "Semua akun";
 const ALL_CATEGORIES = "Semua kategori";
@@ -31,9 +31,9 @@ export function FilterSheet({ ledger, filter, today, onApply, onClose }: Props) 
   useEffect(() => dialog.current?.showModal(), []);
 
   const change = (changes: Partial<HistoryFilter>) => setDraft({ ...draft, ...changes });
-  const month = monthRange(draft.month ?? monthOf(today));
+  const range = rangeOf(draft, ledger, today);
   const problem = draft.dates ? dateProblem(draft.dates) : undefined;
-  const count = problem ? 0 : history(ledger, { ...draft, ...(draft.dates ?? month) }).count;
+  const count = problem ? 0 : history(ledger, { ...draft, ...range }).count;
   const categories = [...new Set(ledger.categories.map(({ name }) => name))];
 
   function apply(event: FormEvent) {
@@ -50,7 +50,7 @@ export function FilterSheet({ ledger, filter, today, onApply, onClose }: Props) 
       dismissible
       onClose={onClose}
       action={
-        <button className={styles.clear} type="button" onClick={() => setDraft({ ...noFilter, month: draft.dates ? null : draft.month })}>
+        <button className={styles.clear} type="button" onClick={() => setDraft(clearFilter(draft))}>
           Hapus filter
         </button>
       }
@@ -59,9 +59,12 @@ export function FilterSheet({ ledger, filter, today, onApply, onClose }: Props) 
         <TextInput label="Cari" placeholder="Nama atau catatan" value={draft.search} maxLength={200} onChange={(search) => change({ search })} />
         <ChoiceChips
           label="Rentang"
-          options={[BY_MONTH, BY_DATE]}
-          value={draft.dates ? BY_DATE : BY_MONTH}
-          onChange={(value) => change({ dates: value === BY_MONTH ? null : (draft.dates ?? { from: month.from, to: month.to < today ? month.to : today }) })}
+          options={[BY_MONTH, BY_PERIOD, BY_DATE]}
+          value={draft.dates ? BY_DATE : draft.period ? BY_PERIOD : BY_MONTH}
+          onChange={(value) => {
+            if (value === BY_DATE) change({ dates: draft.dates ?? { from: range.from, to: range.to < today ? range.to : today } });
+            else change({ dates: null, period: value === BY_PERIOD ? (draft.period ?? { from: null }) : null });
+          }}
         />
         {draft.dates && (
           <>
