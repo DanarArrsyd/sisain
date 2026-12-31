@@ -1,5 +1,5 @@
-import { toSheetDate } from "../../domain/date.ts";
 import type { InitialBalance } from "../../domain/initial-balance.ts";
+import { accountsRequest } from "./account-rows.ts";
 import { firstAccounts, metaKeys, tabs } from "./schema.ts";
 import { toRow, type Table } from "./table.ts";
 
@@ -18,20 +18,7 @@ export function initialBalanceRequests(accounts: Table, meta: Table, input: Init
     else if (existing.tipe !== account.tipe || existing.saldo_awal !== account.amount) return null;
   }
   if (missing.length) {
-    requests.push({
-      appendCells: {
-        sheetId: tabs.accounts.sheetId,
-        rows: missing.map(({ nama, tipe, amount }) =>
-          toRow(accounts.columns, {
-            nama,
-            tipe,
-            saldo_awal: amount,
-            tanggal_saldo_awal: toSheetDate(today),
-            ikut_dihitung: true,
-          })),
-        fields: "userEnteredValue",
-      },
-    });
+    requests.push(accountsRequest(accounts, missing, today));
   }
 
   if (input.nextPayday) {
