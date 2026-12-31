@@ -7,15 +7,15 @@ Tahap 3, kewajiban dan periode. Tahap 2 ditutup pemilik pada 2027-01-01. Status 
 ## Done
 - Tahap 1, lewat PR 1 sampai 5.
 - 2a Beranda (PR 6), 2b belanja dan tarik tunai (PR 7), perbaikan tab lama (PR 8), 2c offline (PR 9), 2d uang masuk serta akun (PR 10), 2e Riwayat (PR 11), dan 2f ubah serta hapus (PR 12). Semuanya sudah di `main` dan diuji pemilik dengan Google asli serta iPhone 13.
-- Terakhir: 112 test unit dan 206 test alur dengan Google tiruan. Rincian putaran terakhirnya di `docs/PROGRESS.md`.
+- Terakhir: 121 test unit dan 218 test alur lulus dengan Google tiruan.
 
 ## In progress
-- Tidak ada kode yang setengah jadi. Semua potongan tahap 2 sudah di `main`.
+- 3a selesai dibangun di branch `feat/3a-gaji-periode`, tetapi belum di-commit. Working tree-nya juga memuat dokumen pembagian tahap 3.
 
 ## Next step
-1. Buat branch baru dari `main`, lalu tulis rencana tahap 3 dan pembagian potongannya. Tunggu persetujuan pemilik sebelum menulis kode.
-2. Baca kriteria tahap 3 di `docs/PRD.md`, aturan Periode dan "Aman dipakai hari ini" di `docs/RULES.md`, serta `design/overview/tahap-3.png`.
-3. Yang ditunda ke tahap 3: Gaji, Refund, Paylater, patungan, utang, "Ikut dihitung", rentang Periode gajian di Riwayat, dan mengubah transaksi jenis itu dari app.
+1. Tunggu pemilik meninjau 3a. Commit, PR, dan deploy hanya setelah diminta.
+2. Setelah deploy, minta pemilik menguji gaji, perkiraan, dan Periode gajian, serta mengetik satu baris Gaji di Sheet tanpa menyentuh kotak `mulai_periode`. Kalau gaji itu tidak memulai periode, bahas aturannya sebelum merge.
+3. Setelah 3a di-merge, tulis rencana 3b (tagihan, skema Sheet versi 2). Pembagian 3a sampai 3g ada di `docs/PROGRESS.md`.
 
 ## Decisions
 - Keputusan tahap 1 dan 2 ada di `docs/PROGRESS.md`, aturan uangnya di `docs/RULES.md`.
@@ -26,7 +26,7 @@ Tahap 3, kewajiban dan periode. Tahap 2 ditutup pemilik pada 2027-01-01. Status 
 - Kalau internet putus saat Beranda sudah terbuka, sentuhan pertama ke baris akun atau transaksi membuka Riwayat tanpa pilihan itu. Datanya tetap benar.
 - Kalau Sheet disortir tepat saat app mengubah atau menghapus, baris yang salah bisa kena. App memperingatkan, tetapi tidak memulihkannya.
 - Akun test itu juga akun Google sehari-hari pemilik. Hanya sentuh folder dan Sheet yang dibuat Sisain.
-- `sisain-dev.vercel.app` menjalankan commit `dfa5f27`, dan kode app-nya sama dengan `main`.
+- `sisain-dev.vercel.app` menjalankan commit `dfa5f27`, dan kode app-nya sama dengan `main`, belum memuat 3a.
 - Belum dicoba dengan Google asli: beberapa catatan offline sekaligus, kiriman offline ganda, tarik tunai offline, baris salinan, belanja dengan e-wallet, konflik saat menghapus, dan pergantian akun di tab lama.
 - Beranda pemilik kemungkinan masih menampilkan peringatan Perlu dicek. Alasannya belum diketahui.
 - Kalau sinyal sangat lemah tetapi tidak putus, membuka app tetap menunggu server.
