@@ -265,8 +265,11 @@ Pekerjaannya: menemukan satu transaksi, atau melihat total satu rentang. Dibuka 
 
 - Warna nominal mengikuti bagian Warna uang. Total Keluar dan Masuk tampil di dua kotak berwarna.
 - Pilihan cepat yang aktif memakai warna jenisnya: Keluar merah, Masuk hijau, Pindah biru. Semua tetap `lime`.
-- Filter yang aktif selalu terlihat di tombol Filter.
-- Kalau hasilnya kosong: "Tidak ada transaksi yang cocok." dengan tombol "Hapus filter".
+- Filter yang aktif selalu terlihat di tombol Filter, misalnya "M-Banking" atau "M-Banking +1". Rentang tidak ikut, karena sudah terlihat di judulnya.
+- Di lembar Filter, akun memakai pilihan dan kategori memakai dropdown. "Pilih tanggal" memunculkan kolom Dari dan Sampai. Escape atau menyentuh area gelap membatalkan perubahan.
+- Panah bulan berhenti di bulan ini dan di bulan saldo awal paling lama. Panah hilang saat tanggal dipilih sendiri.
+- Tampil 50 kejadian sekali muat, lalu "Tampilkan lebih banyak".
+- Kalau hasilnya kosong: "Tidak ada transaksi yang cocok." dengan tombol "Hapus filter", yang juga mengembalikan jenis ke Semua. Bulan kosong tanpa filter: "Belum ada transaksi di bulan ini." Kotak total disembunyikan kalau tidak ada yang bisa dihitung.
 - Tanpa Si Sisa, karena layar ini untuk membaca data.
 
 ### Catat belanja

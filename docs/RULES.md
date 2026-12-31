@@ -115,10 +115,12 @@ aman_dipakai = jatah_harian - belanja_harian_hari_ini
 ## Riwayat
 
 - Total Keluar = `Keluar` - `Refund`. Total Masuk = `Masuk`. `Pindah`, `Sisih`, dan `Lepas` tidak masuk total mana pun.
-- Total di atas daftar mengikuti rentang, akun, dan kategori, tetapi tidak berubah oleh pilihan jenis.
+- Total di atas daftar mengikuti rentang, akun, kategori, dan pencarian, tetapi tidak berubah oleh pilihan jenis. Total harian mengikuti semua filter, termasuk jenis.
+- `Refund` ikut di pilihan Keluar, karena mengurangi total Keluar. `Sisih` dan `Lepas` hanya tampil di Semua.
 - `Pindah` tampil netral tanpa tanda. Kalau salah satu akunnya sedang dipilih, tampilkan `-` untuk akun asal dan `+` untuk akun tujuan.
 - Saldo berjalan dihitung dari semua transaksi akun itu, bukan dari hasil filter. Hanya tampil saat tepat satu akun dipilih.
-- Baris dengan `grup` yang sama, misalnya bayar cicilan dan biayanya, tampil sebagai satu kejadian dan dirinci di detail.
+- Baris dengan `grup` dan tanggal yang sama, misalnya bayar cicilan dan biayanya, tampil sebagai satu kejadian dan dirinci di detail. Nominalnya dari baris `Pindah`, biayanya disebut di keterangan, dan saldo berjalannya sudah setelah semua baris. Beranda memakai tampilan yang sama.
+- Jenis, akun, dan kategori menyaring per baris, jadi biaya admin bisa tampil sendiri di pilihan Keluar. Pencarian berlaku untuk satu kejadian utuh, berdasarkan nama, kategori, dan catatan.
 - Urutan: tanggal terbaru, lalu jam terbaru, lalu baris yang lebih bawah di Sheet. Baris dari Sheet tanpa jam diletakkan paling bawah di harinya.
 - Saldo berjalan baris paling baru harus sama dengan saldo akun di Beranda.
 
