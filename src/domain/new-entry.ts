@@ -9,11 +9,13 @@ export const MAX_NOTE = 200;
 type Base = { id: string; date: string; time: string; amount: number };
 export type Expense = Base & { kind: "expense"; category: string; method: string; from: string; note: string | null };
 export type Income = Base & { kind: "income"; category: string; to: string; note: string | null };
+/** Kategorinya selalu Gaji. NextPayday null berarti perkiraan yang tersimpan tidak diubah. */
+export type Salary = Base & { kind: "salary"; to: string; note: string | null; startsPeriod: boolean; nextPayday: string | null };
 export type Withdrawal = Base & { kind: "withdrawal"; from: string; to: string; fee: number };
 export type Transfer = Base & { kind: "transfer"; from: string; to: string; fee: number };
 /** Nominalnya selisih. Expected adalah saldo yang dilihat pengguna, supaya selisih yang sudah basi bisa ditolak. */
 export type Adjustment = Base & { kind: "adjustment"; account: string; direction: Category["direction"]; expected: number };
-export type Entry = Expense | Income | Withdrawal | Transfer | Adjustment;
+export type Entry = Expense | Income | Salary | Withdrawal | Transfer | Adjustment;
 
 /** Selisih uang asli terhadap saldo di Sisain. Uang asli kurang berarti keluar. */
 export const balanceGap = (expected: number, actual: number): Pick<Adjustment, "amount" | "direction"> => ({
@@ -21,7 +23,7 @@ export const balanceGap = (expected: number, actual: number): Pick<Adjustment, "
   direction: actual < expected ? "out" : "in",
 });
 
-export type EntryField = "entry" | "amount" | "category" | "from" | "to" | "date" | "note" | "fee";
+export type EntryField = "entry" | "amount" | "category" | "from" | "to" | "date" | "note" | "fee" | "payday";
 export type EntryResult =
   | { ok: true; transactions: Transaction[]; newCategory: Category | null }
   | { ok: false; field: EntryField; problem: string };
@@ -41,6 +43,8 @@ export function entryTransactions(entry: Entry): Transaction[] {
       return [{ ...base, kind: "expense", from: entry.from, category: entry.category, method: entry.method, note: tidyNote(entry.note) }];
     case "income":
       return [{ ...base, kind: "income", to: entry.to, category: entry.category, note: tidyNote(entry.note) }];
+    case "salary":
+      return [{ ...base, kind: "income", to: entry.to, category: SALARY_CATEGORY, startsPeriod: entry.startsPeriod, note: tidyNote(entry.note) }];
     case "adjustment": {
       const row = { ...base, category: UNTRACKED_CATEGORY, note: "Cocokkan saldo" };
       return [entry.direction === "out" ? { ...row, kind: "expense", from: entry.account } : { ...row, kind: "income", to: entry.account }];
@@ -57,13 +61,14 @@ export function entryTransactions(entry: Entry): Transaction[] {
 const isId = (value: unknown) => typeof value === "string" && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(value);
 const isTime = (value: unknown) => typeof value === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
 
-const entryKinds = ["expense", "income", "withdrawal", "transfer", "adjustment"];
+const entryKinds = ["expense", "income", "salary", "withdrawal", "transfer", "adjustment"];
 /** Kategori bawaan yang boleh dibuat app kalau belum ada di Sheet. */
 const creatable: readonly Category[] = [
   { name: FEE_CATEGORY, direction: "out" },
   { name: UNTRACKED_CATEGORY, direction: "out" },
   { name: UNTRACKED_CATEGORY, direction: "in" },
   { name: BONUS_CATEGORY, direction: "in" },
+  { name: SALARY_CATEGORY, direction: "in" },
 ];
 
 /** Memeriksa isian dari HP. Dipakai di form dan sekali lagi di server terhadap isi Sheet yang baru dibaca. */
@@ -88,6 +93,14 @@ export function checkEntry(input: unknown, context: CheckContext): EntryResult {
       if (!usable(entry.category, "in") || entry.category === SALARY_CATEGORY) return fail("category", "Pilih dari mana uangnya.");
       if (!liquidAccounts(accounts).includes(entry.to)) return fail("to", "Pilih akun yang menerima uang.");
       if (!noteFits(entry.note)) return fail("note", `Catatan paling panjang ${MAX_NOTE} huruf.`);
+      break;
+    case "salary":
+      if (!liquidAccounts(accounts).includes(entry.to)) return fail("to", "Pilih akun yang menerima uang.");
+      if (!noteFits(entry.note)) return fail("note", `Catatan paling panjang ${MAX_NOTE} huruf.`);
+      if (typeof entry.startsPeriod !== "boolean") return fail("entry", "Catatan tidak dikenal");
+      if (entry.nextPayday !== null && !(entry.startsPeriod && isDate(entry.nextPayday) && entry.nextPayday >= context.today)) {
+        return fail("payday", "Pilih hari ini atau tanggal sesudahnya.");
+      }
       break;
     case "adjustment":
       if (!liquidAccounts(accounts).includes(entry.account)) return fail("from", "Pilih akun yang dicocokkan.");

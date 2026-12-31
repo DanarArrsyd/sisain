@@ -19,12 +19,12 @@ const lunch: Entry = { ...base, kind: "expense", amount: 25_000, category: "Maka
 /** Menulis seperti Google, lalu membacanya lagi seperti app. */
 function roundTrip(entry: Entry, columns: string[], newCategory: Parameters<typeof entryRequests>[2] = null) {
   const rows: Record<number, Cell[][]> = { [tabs.transactions.sheetId]: [columns], [tabs.categories.sheetId]: [...categoryRows] };
-  const tables = { transactions: readTable(rows[tabs.transactions.sheetId]), accounts: readTable(accountRows), categories: readTable(rows[tabs.categories.sheetId]) };
+  const tables = { transactions: readTable(rows[tabs.transactions.sheetId]), accounts: readTable(accountRows), categories: readTable(rows[tabs.categories.sheetId]), meta: readTable([["kunci", "nilai"]]) };
   const requests = entryRequests(tables, entryTransactions(entry), newCategory) as Append[];
   for (const { appendCells } of requests) {
     rows[appendCells.sheetId]!.push(...appendCells.rows.map(({ values }) => values.map(({ userEnteredValue }) => (userEnteredValue ? Object.values(userEnteredValue)[0]! : ""))));
   }
-  const parsed = parseLedger({ transactions: readTable(rows[tabs.transactions.sheetId]), accounts: tables.accounts, categories: readTable(rows[tabs.categories.sheetId]) }, "2026-12-27", () => "baru");
+  const parsed = parseLedger({ transactions: readTable(rows[tabs.transactions.sheetId]), accounts: tables.accounts, categories: readTable(rows[tabs.categories.sheetId]), meta: readTable([["kunci", "nilai"]]) }, "2026-12-27", () => "baru");
   return { requests, ...parsed };
 }
 
@@ -42,4 +42,13 @@ test("catatan berawalan sama dengan ditulis sebagai teks", () => {
   assert.equal(requests.length, 1);
   assert.deepEqual(requests[0]!.appendCells.rows[0]!.values[12], { userEnteredValue: { stringValue: "=1+1" } });
   assert.equal(ledger.transactions[0]!.note, "=1+1");
+});
+
+test("gaji susulan ditulis FALSE supaya tidak terbaca memulai periode", () => {
+  for (const startsPeriod of [true, false]) {
+    const salary: Entry = { ...base, kind: "salary", amount: 5_000_000, to: "M-Banking", note: null, startsPeriod, nextPayday: null };
+    const { requests, ledger } = roundTrip(salary, names(tabs.transactions), { name: "Gaji", direction: "in" });
+    assert.deepEqual(requests.at(-1)!.appendCells.rows[0]!.values[11], { userEnteredValue: { boolValue: startsPeriod } });
+    assert.equal(ledger.transactions[0]!.startsPeriod, startsPeriod);
+  }
 });

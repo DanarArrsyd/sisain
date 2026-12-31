@@ -2,8 +2,8 @@
 
 Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 
-**Tahap aktif:** 3. Kewajiban dan periode. Rencananya belum ditulis.
-**Langkah berikutnya:** tulis rencana tahap 3 dan minta persetujuan pemilik. Jangan menulis kode sebelum itu.
+**Tahap aktif:** 3. Kewajiban dan periode. Pembagian potongannya disetujui 2027-01-01.
+**Langkah berikutnya:** tulis rencana 3b (tagihan) dan minta persetujuan pemilik. Jangan menulis kode sebelum itu.
 **Terhambat oleh:** tidak ada. Pada 2026-12-27 pemilik menetapkan akun Google dari tahap 1 sebagai akun test, dan akun itu tidak akan dipakai untuk transaksi asli.
 
 ## Tahap
@@ -12,10 +12,31 @@ Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 | --- | --- | --- |
 | 1. Akun dan Sheet otomatis | Selesai 2026-12-27 | Tabel potongan dan catatan sesi di bawah |
 | 2. Input harian | Selesai 2027-01-01 | Tabel potongan, bukti kriteria, dan catatan sesi di bawah |
-| 3. Kewajiban dan periode | Belum mulai | |
+| 3. Kewajiban dan periode | Berjalan | |
 | 4. Rencana pribadi dan Dashboard | Belum mulai | |
 | 5. Rencana bersama | Belum mulai | |
 | 6. Siap dibuka ke umum | Belum mulai | |
+
+## Potongan tahap 3
+
+| Potongan | Isi | Status |
+| --- | --- | --- |
+| 3a | Gaji, mulai periode, perkiraan gajian, rentang Periode gajian di Riwayat | Selesai, di-merge lewat PR 14. Diuji pemilik dengan Google asli dan iPhone 13. Isolasi dua akun baru terbukti dengan Google tiruan |
+| 3b | Tagihan rutin dan menu Tagihan. Skema Sheet naik ke versi 2 | Belum mulai |
+| 3c | Aman dipakai hari ini, "Ikut dihitung", dan ucapan Si Sisa | Belum mulai |
+| 3d | Paylater dan cicilan | Belum mulai |
+| 3e | Patungan, utang, dan piutang | Belum mulai |
+| 3f | Refund | Belum mulai |
+| 3g | Kategori dan budget | Belum mulai |
+
+Keputusan yang disetujui bersama pembagian ini, selain yang sudah masuk `docs/RULES.md` dan `docs/ARCHITECTURE.md`:
+
+- Refund memilih belanja asalnya. Kategori dan akunnya terisi sendiri.
+- Layar yang belum punya gambar disusun dari pola yang sudah disetujui, dan disebut di rencana potongannya: ubah atau hentikan tagihan, catat utang manual, Beranda tanpa perkiraan gajian, dan tagihan setelah gajian.
+- Gaji, Paylater, patungan, refund, dan bayar kewajiban butuh internet.
+- Tempat menu Rencana di navigasi dikosongkan sampai tahap 4, supaya koin Catat tetap di tengah.
+- Mengganti nama kategori ikut mengganti namanya di transaksi dan tagihan lewat `findReplace` milik Google Sheets.
+- Warna garis budget, `lime` menurut dokumen atau biru menurut gambar, diputuskan di rencana 3g.
 
 ## Potongan tahap 2
 
@@ -88,6 +109,16 @@ Keputusan yang disetujui bersama rencana:
 ## Catatan sesi
 
 Terbaru di atas. Simpan 10 catatan terakhir, sisanya hapus karena riwayat ada di Git.
+
+### 2027-01-01, Claude Code (kode 3a)
+Selesai: Gaji di Uang masuk dengan "Mulai periode baru" dan perkiraan gajian, layar Perkiraan gajian di Lainnya, rentang Periode gajian di Riwayat, serta ubah dan hapus gaji. Pembagian tahap 3 dan aturannya sudah masuk dokumen.
+Bukti: typecheck, lint, dan `npm test` (121 test) lulus. `npm run test:e2e` lulus 218 dari 218 di WebKit dengan Google tiruan. Tabel periode di `docs/RULES.md` dijalankan di `src/domain/`, dan urutan yang sama dengan tanggal lain dijalankan lewat app, lalu cocok di Riwayat, tab Transaksi, dan `_meta`. Screenshot 390 dan 360 dibandingkan dengan gambar acuan. `npm audit` tanpa temuan.
+Di-deploy ke `sisain-dev` dari commit `4dc3105`. Di versi live, route barunya menjawab 401 tanpa sesi dan 403 dari situs lain.
+Uji pemilik: semua langkah dinyatakan sesuai. Log pukul 01.01 sampai 01.05 mencatat dua penyimpanan perkiraan, dua penyimpanan catatan, satu perubahan, dan satu penghapusan, semuanya berstatus 200 tanpa error. Urutannya cocok dengan langkah gaji, susulan, ubah, lalu hapus.
+Gaji yang diketik di Sheet tanpa menyentuh kotak `mulai_periode` memunculkan periode baru, menurut pemilik. Log mencatat Sheet dibaca ulang pukul 01.08.03, lalu Riwayat dibuka pukul 01.08.22.
+Belum selesai: isolasi dua akun dan gaji tanpa internet baru terbukti dengan Google tiruan. Agent tidak melihat isi Sheet maupun layar iPhone.
+Beda dari gambar: Refund disembunyikan sampai 3f, kalimat "Aman dipakai" di layar perkiraan disembunyikan sampai 3c, dan form Gaji tetap punya tanggal serta catatan.
+Perlu diketahui sesi berikutnya: periode dihitung di `src/domain/period.ts`. Gaji memakai jenis catatan `salary` dan `submitNow`, jadi tidak masuk antrean. `Ledger` memuat `nextPayday`, dan data lama di HP dilengkapi di `snapshot-store.ts`. Gaji ketikan yang sudah ada di Sheet sekarang ikut memulai periode. `SwitchRow` bisa dipakai lagi di 3b dan 3c.
 
 ### 2027-01-01, Claude Code (kode 2f)
 Selesai: detail transaksi dari Riwayat dan Beranda, ubah belanja, uang masuk, dan pindah beserta biayanya, hapus satu kejadian utuh, serta lembar konflik.
@@ -163,12 +194,6 @@ Bukti: log mencatat zona waktu, pemulihan, dan pemutusan yang berhasil. Setelah 
 Perbaikan: setelah hubungkan ulang, app selalu menampilkan "Sheet sudah jadi" walaupun saldonya sudah ada. Sekarang server yang menentukan layar berikutnya. Test lama menerima dua layar sehingga tidak menangkapnya, dan sudah diperketat.
 Pencabutan dari halaman akun Google juga diuji: token lama ditolak dengan `invalid_grant`, app menampilkan "Koneksi Google terputus", dan setelah dihubungkan ulang app langsung kembali ke Sheet yang sama dengan semua isinya.
 Belum selesai: layar Sheet terhapus permanen belum diuji lewat app dengan Google asli.
-
-### 2026-12-27, Claude Code (kode 1e)
-Selesai: layar Sheet di Sampah, Sheet terhapus permanen, dan Google terputus. Zona waktu dan putuskan Google Drive di Akun Google.
-Bukti: typecheck, lint, dan `npm test` (42 test) lulus. `npm run test:e2e` lulus 68 dari 68 di WebKit dengan Google tiruan. Perilaku Sampah, pulihkan, dan hapus permanen dicek di file sementara di Google asli, lalu filenya dihapus.
-Belum selesai: **menghubungkan ulang setelah izin dicabut belum terbukti dengan Google asli.** Jawaban Google di forum tahun 2015 menyebut app kehilangan akses `drive.file` ke file lama setelah izinnya dicabut. Kalau masih begitu, Sheet yang masih utuh akan tampil sebagai "dihapus permanen", dan app membuat Sheet baru yang kosong. Ini harus dibuktikan sebelum tahap 1 dianggap selesai.
-Perlu diketahui sesi berikutnya: mengganti zona waktu hanya mengubah profil, belum zona waktu di Sheet. Dialog putuskan belum punya gambar acuan dan mengikuti `hapus-akun.png`. "Rencana bersama tidak ikut hilang", jumlah transaksi tertunda, panah kembali, dan "Hapus akun" disembunyikan sampai fiturnya ada. Pembatasan jumlah permintaan belum ada.
 
 Format:
 

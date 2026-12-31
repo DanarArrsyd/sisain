@@ -63,7 +63,8 @@ test("angka uji potongan 2d dijalankan lewat app, cocok di Beranda dan di Sheet"
   await shoot(page, info.outputPath("beranda.png"));
   await page.getByRole("link", { name: "Uang masuk" }).click();
   await expect(amount(page)).toBeFocused();
-  await expect(chip(page, "Gaji")).toHaveCount(0);
+  await expect(chip(page, "Refund")).toHaveCount(0);
+  await expect(page.getByRole("switch")).toHaveCount(0);
   await expect(chip(page, "Tidak tercatat")).toHaveCount(0);
   await page.keyboard.type("150000");
   await chip(page, "Jualan").click();

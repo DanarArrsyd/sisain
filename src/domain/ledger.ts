@@ -19,7 +19,7 @@ export type Transaction = {
   note: string | null;
 };
 export type RowIssue = { tab: string; row: number; problem: string };
-export type Ledger = { accounts: Account[]; categories: Category[]; transactions: Transaction[]; issues: RowIssue[] };
+export type Ledger = { accounts: Account[]; categories: Category[]; transactions: Transaction[]; issues: RowIssue[]; /** Perkiraan gajian berikutnya. Null kalau belum diisi. */ nextPayday: string | null };
 
 const liquidTypes: readonly AccountType[] = ["bank", "cash", "ewallet"];
 export const isLiquid = ({ type }: Account) => liquidTypes.includes(type);

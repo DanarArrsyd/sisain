@@ -24,7 +24,7 @@ test("akun yang ditulis terbaca lagi sama, juga kalau kolom digeser, dan namanya
     assert.equal(hasAccount(written, { ...gopay, balance: 1 }, today), false);
     assert.deepEqual(takenNames(written), ["M-Banking", "Rusak", "=GoPay"]);
     const empty = readTable([["id"]]);
-    const parse = (accounts: typeof written) => parseLedger({ transactions: empty, accounts, categories: empty }, today, () => "x").ledger.accounts;
+    const parse = (accounts: typeof written) => parseLedger({ transactions: empty, accounts, categories: empty, meta: empty }, today, () => "x").ledger.accounts;
     assert.deepEqual(parse(withAccount(table, gopay, today)), parse(written));
   }
 });

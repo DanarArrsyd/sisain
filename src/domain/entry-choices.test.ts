@@ -36,11 +36,11 @@ test("tarik tunai butuh akun bank atau e-wallet, dan akun tunai", () => {
   assert.equal(canWithdraw([accounts[1]!]), false);
 });
 
-test("asal uang masuk tanpa Gaji, dengan Bonus walaupun belum ada di Sheet, dan yang otomatis di belakang", () => {
+test("asal uang masuk: Gaji di depan, Bonus ada walaupun belum ada di Sheet, dan yang otomatis di belakang", () => {
   const names = (list: string[], transactions: Transaction[] = []) => incomeCategories({ categories: list.map((name) => ({ name, direction: "in" })), transactions });
-  assert.deepEqual(names(["Tidak tercatat", "Gaji", "Jualan"]), ["Bonus", "Jualan", "Tidak tercatat"]);
+  assert.deepEqual(names(["Tidak tercatat", "Gaji", "Jualan"]), ["Gaji", "Bonus", "Jualan", "Tidak tercatat"]);
   const sale: Transaction = { ...expense("Jualan", null, "2026-12-01"), kind: "income", from: null, to: "Cash" };
-  assert.deepEqual(names(["Gaji", "Bonus", "Jualan"], [sale]), ["Jualan", "Bonus", "Tidak tercatat"]);
+  assert.deepEqual(names(["Gaji", "Bonus", "Jualan"], [sale]), ["Gaji", "Jualan", "Bonus", "Tidak tercatat"]);
   assert.equal(lastIncomeAccount({ accounts, transactions: [sale] }), "Cash");
   assert.equal(lastIncomeAccount({ accounts, transactions: [] }), "M-Banking");
 });

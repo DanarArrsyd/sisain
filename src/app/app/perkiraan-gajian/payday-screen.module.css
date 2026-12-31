@@ -1,0 +1,44 @@
+.label {
+  margin-top: 10px;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+}
+
+.date {
+  font-size: 40px;
+  line-height: 48px;
+  font-weight: 800;
+  font-variant-numeric: proportional-nums;
+  letter-spacing: -0.04em;
+}
+
+.distance {
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.field {
+  margin-top: 18px;
+}
+
+.notice {
+  margin: 14px 0;
+}
+
+.hint {
+  margin-top: 14px;
+  color: var(--ink-muted);
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.spacer {
+  flex: 1;
+  min-height: 20px;
+}
+
+.failure {
+  margin-bottom: 12px;
+}

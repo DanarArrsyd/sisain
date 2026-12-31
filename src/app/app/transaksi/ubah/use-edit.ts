@@ -8,11 +8,14 @@ import { balances, type Transaction } from "@/domain/ledger";
 import type { LedgerSnapshot } from "@/domain/ledger-reply";
 import type { EntryField } from "@/domain/new-entry";
 import { currentLedger, editEntry } from "@/offline/use-ledger";
-import type { Draft, EntryState, Failure } from "../../entry-form";
+import type { Draft as EntryDraft, EntryState, Failure } from "../../entry-form";
 import { findEvent, leaveNotice, type Notice } from "../opened";
 
 export type Original = { rows: Transaction[]; draft: EditDraft };
 export type Conflict = { sheet: Original; mine: EditDraft };
+
+/** Isian form tanpa tanggalnya, yang disimpan terpisah. */
+type Draft = EditDraft extends infer E ? (E extends EditDraft ? Omit<E, "date" | "time"> : never) : never;
 
 const nowIn = (timeZone: string) => {
   const now = new Date();
@@ -64,7 +67,7 @@ export function useEdit(snapshot: LedgerSnapshot, original: Original) {
     setConflict({ sheet: { rows: current, draft: sheetDraft }, mine: draft });
   }
 
-  const withMoment = (draft: Draft): EditDraft => {
+  const withMoment = (draft: Draft | EntryDraft): EditDraft => {
     const [date = "", time = ""] = (when ?? "").split("T");
     return { ...draft, date, time: dateOnly ? null : time.slice(0, 5) } as EditDraft;
   };

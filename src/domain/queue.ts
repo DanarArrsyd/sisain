@@ -23,6 +23,8 @@ export function describeEntry(entry: Entry): { name: string; place: string } {
       return { name: entry.category, place: entry.from };
     case "income":
       return { name: entry.category, place: entry.to };
+    case "salary":
+      return { name: "Gaji", place: entry.to };
     case "adjustment":
       return { name: "Cocokkan saldo", place: entry.account };
     default:

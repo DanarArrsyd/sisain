@@ -1,3 +1,4 @@
+import { isSalary } from "../../domain/period.ts";
 import { toSheetDate, toSheetTime } from "../../domain/date.ts";
 import type { Category, Transaction } from "../../domain/ledger.ts";
 import type { LedgerTables } from "./parse-ledger.ts";
@@ -19,7 +20,8 @@ export function transactionCells({ id, date, time, kind, amount, from, to, categ
     jam: time === null ? null : toSheetTime(time),
     kaitan: link,
     grup: group,
-    mulai_periode: startsPeriod || null,
+    // Gaji susulan ditulis FALSE, karena yang kosong berarti memulai periode.
+    mulai_periode: isSalary({ kind, category }) ? startsPeriod : null,
     catatan: note,
   };
   return Object.fromEntries(Object.entries(cells).filter((entry): entry is [string, Cell] => entry[1] !== null));

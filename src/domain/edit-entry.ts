@@ -7,7 +7,7 @@ import { checkEntry, feeId, tidyNote, type EntryField } from "./new-entry.ts";
 
 type Moment = { amount: number; date: string; /** Null untuk baris Sheet yang jamnya kosong. */ time: string | null };
 export type ExpenseEdit = Moment & { kind: "expense"; category: string; method: string; from: string; note: string | null };
-export type IncomeEdit = Moment & { kind: "income"; category: string; to: string; note: string | null };
+export type IncomeEdit = Moment & { kind: "income"; category: string; to: string; note: string | null; /** Hanya berlaku untuk Gaji. */ startsPeriod: boolean };
 export type TransferEdit = Moment & { kind: "transfer"; from: string; to: string; fee: number };
 /** Isian form ubah untuk satu kejadian. Jenisnya tidak bisa diganti. */
 export type EditDraft = ExpenseEdit | IncomeEdit | TransferEdit;
@@ -47,7 +47,7 @@ export function draftOf(rows: readonly Transaction[], accounts: readonly Account
   }
   if (fee || category === null) return null;
   if (main.kind === "expense" && from) return { ...moment, kind: "expense", category, method: methodOf(main, from), from: from.name, note };
-  if (main.kind === "income" && to && category !== SALARY_CATEGORY && !main.startsPeriod) return { ...moment, kind: "income", category, to: to.name, note };
+  if (main.kind === "income" && to) return { ...moment, kind: "income", category, to: to.name, note, startsPeriod: main.startsPeriod };
   return null;
 }
 
@@ -57,7 +57,7 @@ export function editedRows([main, fee]: readonly Transaction[], draft: EditDraft
   const row: Transaction = { ...main!, amount, date, time };
   if (draft.kind !== "transfer") {
     const note = draft.note === main!.note ? draft.note : tidyNote(draft.note);
-    return [draft.kind === "expense" ? { ...row, category: draft.category, method: draft.method, from: draft.from, note } : { ...row, category: draft.category, to: draft.to, note }];
+    return [draft.kind === "expense" ? { ...row, category: draft.category, method: draft.method, from: draft.from, note } : { ...row, category: draft.category, to: draft.to, note, startsPeriod: draft.category === SALARY_CATEGORY && draft.startsPeriod }];
   }
   const { from, to } = draft;
   if (draft.fee === 0) return [{ ...row, from, to, group: fee ? null : row.group }];
@@ -76,7 +76,8 @@ export function checkEdit(rows: readonly Transaction[], input: unknown, context:
   const draft = input as EditDraft;
   if (typeof input !== "object" || input === null || draft.kind !== current.kind) return { ok: false, field: "entry", problem: "Perubahan tidak dikenal" };
   const note = "note" in draft && "note" in current && draft.note === current.note ? null : (draft as ExpenseEdit).note;
-  const checked = checkEntry({ ...draft, note, id: SOME_ID, time: draft.time ?? "00:00" }, context);
+  const kind = draft.kind === "income" && draft.category === SALARY_CATEGORY ? "salary" : draft.kind;
+  const checked = checkEntry({ ...draft, kind, nextPayday: null, note, id: SOME_ID, time: draft.time ?? "00:00" }, context);
   return checked.ok ? { ok: true, draft, newCategory: checked.newCategory } : checked;
 }
 
@@ -97,6 +98,7 @@ export function differences(sheet: EditDraft, mine: EditDraft): Difference[] {
     Dari: (draft) => ("from" in draft ? draft.from : undefined),
     Ke: (draft) => ("to" in draft ? draft.to : undefined),
     "Biaya admin": (draft) => ("fee" in draft ? formatRupiah(draft.fee) : undefined),
+    "Mulai periode": (draft) => ("startsPeriod" in draft && draft.category === SALARY_CATEGORY ? (draft.startsPeriod ? "ya" : "tidak") : undefined),
     Tanggal: ({ date }) => formatDate(date),
     Jam: ({ time }) => time?.replace(":", "."),
     Catatan: (draft) => ("note" in draft ? tidyNote(draft.note) : undefined),

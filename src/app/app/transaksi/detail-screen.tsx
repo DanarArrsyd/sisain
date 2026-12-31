@@ -15,6 +15,7 @@ import { everything, history, transactionTitle } from "@/domain/history";
 import type { Ledger, Transaction } from "@/domain/ledger";
 import type { LedgerSnapshot } from "@/domain/ledger-reply";
 import { formatRupiah } from "@/domain/money";
+import { isSalary } from "@/domain/period";
 import { deleteEntry, useSavedLedger, useSavedPending } from "@/offline/use-ledger";
 import { SheetLink } from "../sheet-link";
 import styles from "./detail-screen.module.css";
@@ -57,6 +58,7 @@ function fieldsOf(ledger: Ledger, rows: readonly Transaction[]): [label: string,
     ["Dari akun", from],
     [kind === "transfer" ? "Ke akun" : "Masuk ke", to],
     ...rows.slice(1).map((row): [string, string] => [transactionTitle(row), formatRupiah(row.amount)]),
+    ["Mulai periode baru", isSalary(main) ? (main.startsPeriod ? "Ya" : "Tidak") : null],
     ["Tanggal", [formatDate(date), time?.replace(":", ".")].filter(Boolean).join(", ")],
     // Selain belanja, catatannya sudah menjadi judul.
     ["Catatan", note === transactionTitle(main) ? null : note],

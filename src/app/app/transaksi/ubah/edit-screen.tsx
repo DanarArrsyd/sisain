@@ -42,7 +42,7 @@ function EditForm({ snapshot, original }: { snapshot: LedgerSnapshot; original: 
   return (
     <>
       {draft.kind === "expense" && <ExpenseFields {...texts} snapshot={snapshot} entry={entry} initial={draft} onSubmit={save} />}
-      {draft.kind === "income" && <IncomeFields {...texts} snapshot={snapshot} entry={entry} initial={draft} onSubmit={save} />}
+      {draft.kind === "income" && <IncomeFields {...texts} submit={() => texts.submit} snapshot={snapshot} entry={entry} initial={draft} onSubmit={({ kind, amount, category, to, note, startsPeriod }) => save({ kind, amount, category, to, note, startsPeriod })} />}
       {draft.kind === "transfer" && (
         <TransferFields
           {...texts}

@@ -275,6 +275,10 @@ export async function submitOnline(entry: Entry): Promise<SendOutcome | "pending
   return outcome;
 }
 
+/** Langsung ke server tanpa antrean, dan tidak bergantung pada catatan yang belum terkirim. */
+export const submitNow = async (entry: Entry): Promise<SendOutcome> => (owner ? send(owner, entry) : "closed");
+export const savePayday = async (userId: string, date: string): Promise<Outcome<"payday">> => add<"payday">(userId, "/api/sheet/payday", { date });
+
 export type AccountOutcome = Outcome<NewAccountField>;
 export const addAccount = async (userId: string, account: NewAccount): Promise<AccountOutcome> => add<NewAccountField>(userId, "/api/sheet/account", account);
 

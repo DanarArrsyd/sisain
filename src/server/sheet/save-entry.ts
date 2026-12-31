@@ -3,8 +3,10 @@ import { balances } from "@/domain/ledger";
 import type { SaveReply } from "@/domain/ledger-reply";
 import { checkEntry, feeId, sameTransactions, type Entry, type EntryField } from "@/domain/new-entry";
 import type { SessionUser } from "@/server/auth/session";
+import { currentPeriod } from "@/domain/period";
 import { changeLedger, type Current } from "./change-ledger";
 import { entryRequests } from "./entry-requests";
+import { paydayRequests } from "./meta-rows";
 
 export function saveEntry(user: SessionUser, input: unknown): Promise<SaveReply<EntryField>> {
   return changeLedger<EntryField>(user, (current) => {
@@ -22,14 +24,18 @@ export function saveEntry(user: SessionUser, input: unknown): Promise<SaveReply<
     if (entry.kind === "adjustment" && balances(ledger.accounts, ledger.transactions).get(entry.account) !== entry.expected) {
       return { invalid: "amount", problem: "Saldonya baru saja berubah. Periksa selisihnya lagi." };
     }
+    // Gaji lama yang baru dicatat tidak boleh mengubah perkiraan periode yang sedang berjalan.
+    const isLatest = entry.kind === "salary" && entry.date >= currentPeriod(ledger, today).from;
+    const nextPayday = isLatest ? (entry.nextPayday ?? ledger.nextPayday) : ledger.nextPayday;
     return {
-      requests: entryRequests(tables, transactions, newCategory),
+      requests: [...entryRequests(tables, transactions, newCategory), ...(nextPayday === null ? [] : paydayRequests(tables.meta, nextPayday))],
       ledger: {
         ...ledger,
+        nextPayday,
         transactions: [...ledger.transactions, ...transactions],
         categories: newCategory ? [...ledger.categories, newCategory] : ledger.categories,
       },
-      isWritten: (after) => sameTransactions(findRows(after, id).transactions, transactions),
+      isWritten: (after) => sameTransactions(findRows(after, id).transactions, transactions) && (!isLatest || after.ledger.nextPayday === nextPayday),
     };
   });
 }

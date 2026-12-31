@@ -11,14 +11,14 @@ import { fixRequests, missingColumns, parseLedger, type LedgerTables } from "./p
 import { readTabs } from "./read-tabs";
 import { tabs } from "./schema";
 
-const needed = [tabs.transactions, tabs.accounts, tabs.categories] as const;
+const needed = [tabs.transactions, tabs.accounts, tabs.categories, tabs.meta] as const;
 const url = (spreadsheetId: string) => `${currentEndpoints().sheets}/spreadsheets/${spreadsheetId}`;
 
 export async function readTables(token: string, spreadsheetId: string): Promise<LedgerTables | { missing: string[] }> {
   try {
     const tables = await readTabs(token, spreadsheetId, needed.map(({ title }) => title));
     const missing = needed.flatMap((tab, index) => missingColumns(tab, tables[index]!).map((name) => `kolom ${name} di tab ${tab.title}`));
-    return missing.length ? { missing } : { transactions: tables[0]!, accounts: tables[1]!, categories: tables[2]! };
+    return missing.length ? { missing } : { transactions: tables[0]!, accounts: tables[1]!, categories: tables[2]!, meta: tables[3]! };
   } catch (error) {
     // Google menolak seluruh pembacaan kalau satu tab tidak ada, tanpa menyebut tab mana.
     if (!(error instanceof GoogleApiError) || error.status !== 400) throw error;

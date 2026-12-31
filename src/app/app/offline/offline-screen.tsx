@@ -12,6 +12,7 @@ import { ExpenseScreen } from "../catat/expense-screen";
 import { HomeScreen } from "../home-screen";
 import { MoreScreen } from "../lainnya/more-screen";
 import AppLoading from "../loading";
+import { PaydayScreen } from "../perkiraan-gajian/payday-screen";
 import { TransferScreen } from "../pindah/transfer-screen";
 import { HistoryScreen } from "../riwayat/history-screen";
 import { AccountsScreen } from "../saldo/accounts-screen";
@@ -28,6 +29,7 @@ const screens: Record<string, (userId: string, spreadsheetId: string) => ReactNo
   "/app/uang-masuk": () => <IncomeScreen />,
   "/app/pindah": () => <TransferScreen />,
   "/app/lainnya": (_, spreadsheetId) => <MoreScreen spreadsheetId={spreadsheetId} />,
+  "/app/perkiraan-gajian": (userId) => <PaydayScreen userId={userId} />,
   "/app/riwayat": (userId) => <HistoryScreen userId={userId} />,
   "/app/transaksi": () => <DetailScreen />,
   "/app/transaksi/ubah": () => <EditScreen />,

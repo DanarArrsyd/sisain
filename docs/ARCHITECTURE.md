@@ -105,7 +105,7 @@ Perilaku Google yang sudah dicek di file asli, 2026-12-27:
 | Transaksi | `id`, `tanggal`, `jenis`, `nominal`, `akun_asal`, `akun_tujuan`, `kategori`, `metode`, `jam`, `kaitan`, `grup`, `mulai_periode`, `catatan`, `cek` |
 | Akun | `nama`, `tipe`, `saldo_awal`, `tanggal_saldo_awal`, `ikut_dihitung` |
 | Kategori | `nama`, `arah` (masuk atau keluar), `budget` |
-| Tagihan | `id`, `nama`, `nominal`, `tanggal_jatuh_tempo`, `aktif` |
+| Tagihan | `id`, `nama`, `nominal`, `tanggal_jatuh_tempo`, `aktif`. Mulai skema versi 2 di potongan 3b: `kategori` dan `berulang` |
 | Cicilan | `id`, `transaksi_id`, `ke`, `pokok`, `biaya`, `jatuh_tempo`, `status` |
 | Utang Piutang | `id`, `orang`, `arah`, `nominal`, `jatuh_tempo`, `sisa` |
 | Rencana | `id`, `nama`, `tipe`, `target`, `tenggat`, `jatah_periode`, dan item |
@@ -113,10 +113,12 @@ Perilaku Google yang sudah dicek di file asli, 2026-12-27:
 | Dashboard | Rumus dan grafik |
 | `_meta` | Versi skema dan perkiraan gajian. Tersembunyi |
 
-- `kaitan` berformat `tagihan:<id>`, `cicilan:<id>`, `rencana:<id>`, atau `orang:<id>`.
+- `kaitan` berformat `tagihan:<id>:<YYYY-MM>`, `cicilan:<id>`, `rencana:<id>`, `orang:<id>`, atau `transaksi:<id>` untuk refund.
 - Baca kolom berdasarkan nama header, bukan urutan.
 - Kolom `id`, `cek`, dan tab Rencana Bersama diberi proteksi peringatan. Pengguna adalah pemilik file, jadi proteksi tidak bisa benar-benar mengunci. App harus tetap aman kalau isinya diubah.
 - `_meta` menyimpan versi skema. Perubahan struktur butuh migrasi per file yang aman diulang, karena Sheet setiap pengguna bisa berada di versi berbeda.
+- Perkiraan gajian di `_meta` dibaca bersama tab lain. Isi yang bukan tanggal dianggap belum diisi. Gaji dan perkiraannya ditulis dalam satu batch.
+- Migrasi dijalankan di dalam kunci, dalam satu batch yang juga menaikkan versinya. Kolom hanya ditambah di paling kanan, supaya app versi lama tetap bisa membaca.
 
 ### Edit manual
 

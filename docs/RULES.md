@@ -51,12 +51,14 @@ Kejadian dengan lebih dari satu baris memakai nilai `grup` yang sama dan ditulis
 | Uang masuk | `Masuk` ke akun yang dipilih |
 | Pindah antar akun sendiri | `Pindah`, ditambah `Keluar` kategori "Biaya admin" dari akun asal kalau ada |
 | Tambah akun | Tidak ada baris. Saldonya menjadi saldo awal, bertanggal hari itu |
+| Bayar tagihan | `Keluar` kategori tagihannya, `kaitan` ke tagihan dan bulannya |
 | Beli pakai Paylater | `Keluar` dari akun Paylater, ditambah jadwal di tab Cicilan |
-| Bayar cicilan | `Pindah` pokok M-Banking ke Paylater, `Keluar` biaya |
+| Bayar cicilan | `Pindah` pokok M-Banking ke Paylater, `Keluar` biaya kategori "Biaya admin" |
 | Nalangin | `Keluar` jatah sendiri, `Pindah` sisanya ke Piutang |
 | Piutang dibayar | `Pindah` Piutang ke akun penerima |
 | Ditalangin | `Keluar` jatah sendiri dari akun Utang teman |
 | Bayar utang ke teman | `Pindah` akun bayar ke Utang teman |
+| Refund | `Refund` ke akun belanja asalnya, dengan kategori yang sama dan `kaitan` ke belanja itu |
 | Refund belanja Paylater | `Refund` ke akun Paylater |
 | Cocokkan saldo, uang asli kurang | `Keluar` kategori "Tidak tercatat" |
 | Cocokkan saldo, uang asli lebih | `Masuk` kategori "Tidak tercatat" |
@@ -72,18 +74,34 @@ Dana Rencana yang dipegang sendiri = `Sisih` - `Lepas` - `Keluar` dari akun liku
 
 - Yang diubah atau dihapus selalu satu kejadian utuh, termasuk biaya adminnya. ID barisnya tidak berubah.
 - Jenis tidak bisa diganti. Hapus, lalu catat lagi.
-- App hanya mengubah yang bisa diwakili form-nya: belanja, uang masuk selain Gaji, dan pindah dengan paling banyak satu "Biaya admin", semuanya di akun `bank`, `tunai`, atau `ewallet`. Selain itu diubah di Google Sheet.
+- App hanya mengubah yang bisa diwakili form-nya: belanja, uang masuk, dan pindah dengan paling banyak satu "Biaya admin", semuanya di akun `bank`, `tunai`, atau `ewallet`. Selain itu diubah di Google Sheet.
 - Baris yang punya `kaitan` tidak bisa diubah atau dihapus dari app.
 - Baris tanpa jam tetap tanpa jam.
 
 ## Periode
 
 - Periode dimulai pada tanggal transaksi `Masuk` kategori Gaji dengan `mulai_periode` = TRUE. Nilai awalnya TRUE dan bisa dimatikan untuk gaji susulan.
+- Gaji yang diketik di Sheet dengan `mulai_periode` kosong dianggap TRUE. FALSE harus ditulis.
 - Bonus dan THR tidak memulai periode.
 - Periode lama berakhir sehari sebelum periode baru. Periode pertama dimulai pada tanggal saldo awal.
 - Perkiraan gajian berikutnya: akhir bulan terdekat yang jaraknya minimal 15 hari dari tanggal gaji. Pengguna bisa mengubahnya.
 - Kalau perkiraan sudah lewat tanpa gaji baru, periode tetap berjalan dan app menanyakan apakah gaji sudah masuk.
 - Budget mulai dari nol di setiap periode. Sisa budget tidak dibawa.
+- Hanya `Masuk` kategori Gaji yang bisa memulai periode. Centang di baris lain diabaikan. Dua gaji pemula di tanggal yang sama tetap satu periode.
+- Perkiraan gajian hanya berubah saat gaji pemula dicatat atau tanggalnya diubah pengguna. Gaji susulan, gaji bertanggal sebelum periode yang sedang berjalan, serta ubah dan hapus gaji tidak mengubahnya.
+
+Contoh periode dengan saldo awal 1 Des 2026 dan hari ini 10 Feb 2027. Setiap baris melanjutkan baris sebelumnya.
+
+| Gaji yang tercatat | Periode |
+| --- | --- |
+| Belum ada | 1 Des sampai sekarang |
+| 28 Des, mulai | 1 Des sampai 27 Des, 28 Des sampai sekarang |
+| 5 Jan, susulan | Tidak berubah |
+| 2 Feb, mulai (terlambat dari 31 Jan) | 1 Des sampai 27 Des, 28 Des sampai 1 Feb, 2 Feb sampai sekarang |
+| Yang 2 Feb diubah ke 29 Jan (lebih awal) | 1 Des sampai 27 Des, 28 Des sampai 28 Jan, 29 Jan sampai sekarang |
+| Yang 28 Des dihapus | 1 Des sampai 28 Jan, 29 Jan sampai sekarang |
+
+Perkiraan gajian berikutnya menurut tanggal gajinya:
 
 | Tanggal gaji | Perkiraan berikutnya |
 | --- | --- |
@@ -92,6 +110,14 @@ Dana Rencana yang dipegang sendiri = `Sisih` - `Lepas` - `Keluar` dari akun liku
 | 2027-01-02 | 2027-01-31 |
 | 2027-01-16 | 2027-01-31 |
 | 2027-01-17 | 2027-02-28 |
+
+## Kewajiban
+
+- Lunas atau belum dihitung dari transaksi yang `kaitan`-nya menunjuk ke kewajiban itu. Menghapus pembayarannya membuat kewajiban itu belum dibayar lagi. Kolom `status` dan `sisa` di Sheet hanya tampilan yang diisi app.
+- Tagihan berulang jatuh tempo tiap bulan di tanggal yang sama. Tanggal yang tidak ada di bulan itu menjadi akhir bulan. Tagihan yang tidak berulang hanya jatuh tempo sekali.
+- Nominal tagihan bisa diubah saat membayar. Nominal cicilan tetap.
+- Akun Paylater, Piutang teman, dan Utang teman dibuat saat pertama dipakai, dengan saldo awal 0 dan tanggal saldo awal yang sama dengan akun paling lama.
+- Belanja Paylater yang cicilannya sudah dibayar baru bisa dihapus setelah pembayarannya dihapus.
 
 ## Aman dipakai hari ini
 
@@ -109,7 +135,9 @@ aman_dipakai = jatah_harian - belanja_harian_hari_ini
 ```
 
 - Yang sudah lewat jatuh tempo dan belum dibayar tetap dipotong.
+- Utang ke teman tanpa jatuh tempo juga dipotong.
 - Piutang tidak dihitung sebagai uang yang tersedia.
+- Tanpa perkiraan gajian, angka ini tidak dihitung. Beranda menampilkan "Uang yang ada" dan mengajak mengisi tanggalnya.
 - `belanja_harian_hari_ini` = `Keluar` hari ini dari akun likuid tanpa `kaitan` ke tagihan, cicilan, atau Rencana.
 - Akun dengan "ikut dihitung" = FALSE tidak masuk saldo likuid di rumus ini.
 - Kalau `dana_bebas` negatif, tampilkan jumlah kekurangannya, bukan jatah negatif.
