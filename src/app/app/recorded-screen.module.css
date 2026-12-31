@@ -118,3 +118,22 @@
     animation: none;
   }
 }
+
+.queued {
+  width: fit-content;
+  margin: 14px auto 0;
+  padding: 8px 14px;
+  border-radius: var(--radius-control);
+  background: var(--warning-soft);
+  color: var(--warning);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+/* Di layar pendek Si Sisa duduk lebih dalam di saku, supaya kepalanya tidak terpotong. */
+@media (max-height: 700px) {
+  .mascot {
+    bottom: -120px;
+  }
+}

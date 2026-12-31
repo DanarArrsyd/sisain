@@ -3,20 +3,30 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { FORM_OWNER_HEADER, type LedgerReply, type LedgerSnapshot, type OwnedReply, type SaveReply } from "@/domain/ledger-reply";
 import type { Entry, EntryField } from "@/domain/new-entry";
-import { clearSnapshots, deleteSnapshot, loadSnapshot, saveSnapshot } from "./snapshot-store";
+import { isUnsent, refusal, withQueue, type QueuedEntry } from "@/domain/queue";
+import { deleteQueue, loadQueue, putQueued, removeQueued } from "./queue-store";
+import { clearSnapshots, deleteSnapshot, loadSnapshot, savedUser, saveSnapshot } from "./snapshot-store";
 
 const FRESH_MS = 60_000;
 
 type Gate = Exclude<LedgerReply, { state: "ready" }> | { state: "disconnected" | "signed-out" };
-export type LedgerView = {
-  snapshot: LedgerSnapshot | null;
+type State = {
+  /** Isi Sheet menurut pembacaan terakhir, tanpa antrean. */
+  sheet: LedgerSnapshot | null;
+  queue: QueuedEntry[];
   /** Keadaan yang menggantikan Beranda, misalnya Sheet ada di Sampah. */
   gate: Gate | null;
   reading: boolean;
-  failed: boolean;
+  sending: boolean;
+  failed: "google" | "offline" | null;
+};
+export type LedgerView = Omit<State, "sheet"> & {
+  /** Isi Sheet ditambah catatan yang belum terkirim. */
+  snapshot: LedgerSnapshot | null;
+  pending: ReadonlySet<string>;
 };
 
-const initial: LedgerView = { snapshot: null, gate: null, reading: true, failed: false };
+const initial: State & LedgerView = { sheet: null, snapshot: null, queue: [], pending: new Set(), gate: null, reading: true, sending: false, failed: null };
 let owner: string | null = null;
 let view = initial;
 let running: Promise<void> | null = null;
@@ -27,40 +37,70 @@ let generation = 0;
 let saves = 0;
 const listeners = new Set<() => void>();
 
-function update(changes: Partial<LedgerView>) {
+function update(changes: Partial<State>) {
   view = { ...view, ...changes };
+  if ("sheet" in changes || "queue" in changes) {
+    const merged = view.sheet && withQueue(view.sheet.ledger, view.queue);
+    view.snapshot = view.sheet && merged ? { ...view.sheet, ledger: merged.ledger } : null;
+    view.pending = merged?.pending ?? new Set();
+  }
   listeners.forEach((listener) => listener());
+}
+
+function reset(userId: string | null) {
+  owner = userId;
+  view = initial;
+  checkedAt = 0;
+  running = null;
 }
 
 const CHANNEL = "sisain-session";
 
-/** Sesinya habis, diakhiri, atau sudah berganti akun. Data akun ini tidak boleh tersisa di layar maupun di HP. */
+/**
+ * Sesinya habis, diakhiri, atau sudah berganti akun. Data akun ini tidak boleh tersisa di layar maupun di HP.
+ * Antreannya tetap ada tanpa ditampilkan, dan dikirim setelah akun yang sama masuk lagi.
+ */
 async function dropUser(userId: string): Promise<void> {
   generation++;
   checkedAt = 0;
-  update({ snapshot: null, gate: { state: "signed-out" }, reading: false, failed: false });
+  update({ sheet: null, queue: [], gate: { state: "signed-out" }, reading: false, failed: null });
   await deleteSnapshot(userId);
 }
 
-async function keep(userId: string, { spreadsheetId, ledger, readAt, timeZone }: LedgerSnapshot, changes: Partial<LedgerView>): Promise<void> {
+async function keep(userId: string, { spreadsheetId, ledger, readAt, timeZone }: LedgerSnapshot, changes: Partial<State>): Promise<void> {
   const started = generation;
-  const snapshot = { spreadsheetId, ledger, readAt, timeZone };
+  const sheet = { spreadsheetId, ledger, readAt, timeZone };
   checkedAt = Date.now();
-  update({ snapshot, gate: null, failed: false, ...changes });
-  await saveSnapshot(userId, snapshot);
+  update({ sheet, gate: null, failed: null, ...changes });
+  await saveSnapshot(userId, sheet);
   // Pengguna bisa keluar di tab lain tepat saat data sedang ditulis.
   if (owner !== userId || generation !== started) await deleteSnapshot(userId);
 }
+
+let queueLoads = 0;
+/** Antrean di HP yang menjadi acuan, karena tab lain juga bisa mengubahnya. */
+async function syncQueue(userId: string): Promise<void> {
+  const load = ++queueLoads;
+  const started = generation;
+  const queue = await loadQueue(userId);
+  if (load === queueLoads && owner === userId && generation === started) update({ queue });
+}
+
+/** Menampilkan yang sudah ada di HP sebelum bertanya ke server. */
+async function restore(userId: string): Promise<void> {
+  const started = generation;
+  const [saved] = await Promise.all([view.sheet ? undefined : loadSnapshot(userId), syncQueue(userId)]);
+  if (owner === userId && generation === started && saved && !view.sheet) update({ sheet: saved });
+}
+
+/** Fetch hanya melempar TypeError kalau servernya tidak bisa dihubungi. */
+const failureOf = (error: unknown) => (error instanceof TypeError ? "offline" : "google");
 
 async function read(userId: string): Promise<void> {
   const started = generation;
   const savesBefore = saves;
   const outdated = () => owner !== userId || generation !== started;
-  update({ reading: true, failed: false });
-  if (!view.snapshot) {
-    const saved = await loadSnapshot(userId);
-    if (!outdated() && saved && !view.snapshot) update({ snapshot: saved });
-  }
+  update({ reading: true, failed: null });
   try {
     const response = await fetch("/api/sheet/ledger", { method: "POST", headers: { [FORM_OWNER_HEADER]: userId }, signal: AbortSignal.timeout(60_000) });
     const reply = response.status === 401 ? null : ((await response.json()) as OwnedReply);
@@ -68,51 +108,25 @@ async function read(userId: string): Promise<void> {
     if (!reply || reply.userId !== userId) return await dropUser(userId);
     if ("error" in reply) {
       if (reply.error !== "disconnected") throw new Error(reply.error);
-      update({ gate: { state: "disconnected" }, reading: false });
+      update({ gate: { state: "disconnected" }, reading: false, failed: null });
     } else if (reply.state === "ready") {
       if (saves !== savesBefore) return await read(userId);
       await keep(userId, reply, { reading: false });
     } else {
-      update({ gate: reply, reading: false });
+      update({ gate: reply, reading: false, failed: null });
     }
-  } catch {
-    if (!outdated()) update({ reading: false, failed: true });
+  } catch (error) {
+    if (!outdated()) update({ reading: false, failed: failureOf(error) });
   }
 }
 
-// Didengar selama tab hidup, bukan hanya saat Beranda terbuka, karena pembacaan bisa masih berjalan di layar lain.
-if (typeof window !== "undefined") {
-  new BroadcastChannel(CHANNEL).onmessage = () => {
-    if (owner) void dropUser(owner);
-  };
-}
-
-function refresh(userId: string, force: boolean): Promise<void> {
-  if (running) return running;
-  if (!force && !view.gate && !view.failed && checkedAt > 0 && Date.now() - checkedAt < FRESH_MS) return Promise.resolve();
-  running = read(userId).finally(() => {
-    running = null;
-  });
-  return running;
-}
-
-const subscribe = (listener: () => void) => {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-};
-
-/** Data yang sudah ada di layar sebelumnya, untuk form. Null kalau app belum membaca apa pun. */
-export const useSavedLedger = (): LedgerSnapshot | null => useSyncExternalStore(subscribe, () => view.snapshot, () => null);
-
-export type SaveOutcome = "saved" | "closed" | "busy" | "conflict" | "google" | "offline" | { invalid: EntryField; problem: string };
+type SendOutcome = "saved" | "closed" | "busy" | "conflict" | "google" | "offline" | { invalid: EntryField; problem: string };
 
 const BUSY_ATTEMPTS = 6;
 const BUSY_DELAY_MS = 1_500;
 
 /** Aman diulang dengan isi yang sama, karena server mengenali ID-nya. "closed" berarti layar berikutnya ditentukan Beranda. */
-export async function saveEntry(entry: Entry): Promise<SaveOutcome> {
-  const userId = owner;
-  if (!userId) return "closed";
+async function send(userId: string, entry: Entry): Promise<SendOutcome> {
   const started = generation;
   const outdated = () => owner !== userId || generation !== started;
   // Kalau hasilnya tidak pasti, Beranda harus membaca Sheet lagi.
@@ -142,12 +156,158 @@ export async function saveEntry(entry: Entry): Promise<SaveOutcome> {
       await new Promise((resolve) => setTimeout(resolve, BUSY_DELAY_MS));
       if (outdated()) return "closed";
     }
-  } catch {
-    return navigator.onLine ? "google" : "offline";
+  } catch (error) {
+    return failureOf(error);
   }
 }
 
-/** Dibaca saat app dibuka, kembali ke depan, atau diminta. Tidak ada polling. */
+/** Queued berarti sudah aman di HP. "queued-offline" kalau penyebabnya tidak ada internet. */
+export type SaveOutcome = SendOutcome | "queued" | "queued-offline";
+/** Form yang masih menunggu hasil catatannya. */
+const waiting = new Map<string, (outcome: SaveOutcome) => void>();
+const CONFLICT = "Sudah ada di Sheet dengan isi yang berbeda.";
+
+/** Dikirim berurutan. Yang ditolak dilewati, dan yang gagal menghentikan antrean sampai pemicu berikutnya. */
+async function sendQueue(userId: string): Promise<void> {
+  const started = generation;
+  const tried = new Set<string>();
+  update({ sending: true });
+  try {
+    for (;;) {
+      // Dibaca ulang setiap kali, karena tab lain bisa sudah mengirimnya.
+      const item = (await loadQueue(userId)).find((queued) => isUnsent(queued) && !tried.has(queued.entry.id));
+      if (!item || owner !== userId || generation !== started) return;
+      const { id } = item.entry;
+      tried.add(id);
+      const outcome = await send(userId, item.entry);
+      const form = waiting.get(id);
+      if (outcome === "saved") {
+        await removeQueued(userId, id);
+        await syncQueue(userId);
+        form?.("saved");
+      } else if (outcome === "conflict" || typeof outcome === "object") {
+        // Form yang masih terbuka menampilkan sendiri alasannya, dan isinya bisa langsung dibetulkan.
+        if (form) await removeQueued(userId, id);
+        else await putQueued({ ...item, problem: typeof outcome === "object" ? refusal(item.entry, outcome.invalid, outcome.problem) : CONFLICT }).catch(() => {});
+        await syncQueue(userId);
+        form?.(outcome);
+      } else {
+        if (outcome === "offline" || outcome === "google") update({ failed: outcome });
+        // Catatan sesudahnya juga tidak dikirim sekarang, jadi form-nya tidak perlu menunggu.
+        waiting.forEach((resolve) => resolve(outcome === "offline" ? "queued-offline" : "queued"));
+        return;
+      }
+    }
+  } finally {
+    update({ sending: false });
+  }
+}
+
+let flushing: Promise<void> | null = null;
+let wanted = false;
+
+/** Selalu untuk akun yang sedang tampil, karena akunnya bisa berganti saat pengiriman berjalan. */
+function flush(): Promise<void> {
+  wanted = true;
+  const run = async () => {
+    try {
+      while (wanted) {
+        wanted = false;
+        // Tanpa Web Locks, dua tab bisa mengirim bersamaan. Hasilnya tetap satu baris, karena server mengenali ID-nya.
+        const sendOwn = async () => {
+          if (owner) await sendQueue(owner);
+        };
+        await (navigator.locks ? navigator.locks.request("sisain-queue", sendOwn) : sendOwn());
+      }
+    } finally {
+      flushing = null;
+    }
+  };
+  flushing ??= run();
+  return flushing;
+}
+
+const FORM_WAIT_MS = 5_000;
+
+/** Disimpan di HP dulu, baru dikirim. Lewat dari batas tunggu, pengirimannya lanjut di belakang. */
+export async function submitEntry(entry: Entry): Promise<SaveOutcome> {
+  const userId = owner;
+  if (!userId) return "closed";
+  try {
+    await putQueued({ userId, entry, queuedAt: Date.now() });
+  } catch {
+    // HP menolak menyimpan, jadi hanya jawaban server yang bisa dipercaya.
+    return send(userId, entry);
+  }
+  await syncQueue(userId);
+  const outcome = await new Promise<SaveOutcome>((resolve) => {
+    waiting.set(entry.id, resolve);
+    setTimeout(() => resolve("queued"), FORM_WAIT_MS);
+    void flush();
+  });
+  waiting.delete(entry.id);
+  return outcome;
+}
+
+export async function retryQueued({ userId, entry, queuedAt }: QueuedEntry): Promise<void> {
+  await putQueued({ userId, entry, queuedAt });
+  await syncQueue(userId);
+  await flush();
+}
+
+export async function discardQueued({ userId, entry }: QueuedEntry): Promise<void> {
+  await removeQueued(userId, entry.id);
+  await syncQueue(userId);
+}
+
+/** Termasuk yang ditolak, karena semuanya ikut hilang saat keluar. */
+export const countQueued = async (userId: string): Promise<number> => (await loadQueue(userId)).length;
+
+if (typeof window !== "undefined") {
+  // Didengar selama tab hidup, bukan hanya saat Beranda terbuka, karena pembacaan bisa masih berjalan di layar lain.
+  new BroadcastChannel(CHANNEL).onmessage = () => {
+    if (owner) void dropUser(owner);
+  };
+  const wake = () => {
+    if (owner && document.visibilityState === "visible" && view.queue.some(isUnsent)) void flush();
+  };
+  window.addEventListener("online", wake);
+  document.addEventListener("visibilitychange", wake);
+}
+
+function refresh(userId: string, force: boolean): Promise<void> {
+  running ??= (async () => {
+    const isFresh = () => !force && !view.gate && !view.failed && checkedAt > 0 && Date.now() - checkedAt < FRESH_MS;
+    if (!isFresh()) update({ reading: true });
+    await restore(userId);
+    if (owner === userId && view.queue.some(isUnsent)) await flush();
+    if (owner !== userId || view.gate?.state === "signed-out") return;
+    if (isFresh()) update({ reading: false });
+    else await read(userId);
+  })().finally(() => {
+    running = null;
+  });
+  return running;
+}
+
+const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+};
+
+/** Data yang sudah ada di layar sebelumnya, untuk form. Null kalau app belum membaca apa pun. */
+export const useSavedLedger = (): LedgerSnapshot | null => useSyncExternalStore(subscribe, () => view.snapshot, () => null);
+
+/** Untuk halaman offline. Null kalau tidak ada data yang bisa ditampilkan. */
+export async function openSaved(): Promise<string | null> {
+  const userId = owner ?? (await savedUser());
+  if (!userId) return null;
+  if (owner !== userId) reset(userId);
+  await restore(userId);
+  return view.sheet ? userId : null;
+}
+
+/** Dibaca saat app dibuka, kembali ke depan, kembali online, atau diminta. Tidak ada polling. */
 export function useLedger(userId: string): LedgerView & { reload: () => void } {
   const current = useSyncExternalStore(
     subscribe,
@@ -156,40 +316,35 @@ export function useLedger(userId: string): LedgerView & { reload: () => void } {
   );
 
   useEffect(() => {
-    if (owner !== userId) {
-      owner = userId;
-      view = initial;
-      checkedAt = 0;
-      running = null;
-    }
+    if (owner !== userId) reset(userId);
     void refresh(userId, false);
     const onVisible = () => document.visibilityState === "visible" && void refresh(userId, false);
+    const onOnline = () => void refresh(userId, true);
     document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("online", onOnline);
     return () => {
       document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("online", onOnline);
       // Keadaan seperti "saldo belum diisi" bisa berubah di layar lain, jadi tidak boleh dipakai lagi saat kembali.
       if (view.gate) view = { ...view, gate: null, reading: true };
-      if (!view.snapshot) checkedAt = 0;
+      if (!view.sheet) checkedAt = 0;
     };
   }, [userId]);
 
   return { ...current, reload: () => void refresh(userId, true) };
 }
 
+/** Tombol Keluar. Antreannya ikut dihapus, dan pengguna sudah diberi tahu lebih dulu. */
 export async function forgetUser(userId: string): Promise<void> {
-  owner = null;
-  view = initial;
-  checkedAt = 0;
   generation++;
-  await deleteSnapshot(userId);
+  reset(null);
+  await Promise.all([deleteSnapshot(userId), deleteQueue(userId)]);
 }
 
-/** Dipanggil layar masuk. Tidak ada sesi, jadi data di HP dibersihkan dan tab lain ikut keluar. */
+/** Dipanggil layar masuk. Tidak ada sesi, jadi data keuangan dibersihkan dan tab lain ikut keluar. Antrean menunggu pemiliknya. */
 export async function forgetEveryone(): Promise<void> {
-  owner = null;
-  view = initial;
-  checkedAt = 0;
   generation++;
+  reset(null);
   await clearSnapshots();
   const channel = new BroadcastChannel(CHANNEL);
   channel.postMessage("signed-out");

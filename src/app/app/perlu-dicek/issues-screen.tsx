@@ -9,13 +9,16 @@ import { LoadingIcon } from "@/components/loading-icon";
 import { ErrorNotice } from "@/components/notice";
 import { PocketScreen } from "@/components/pocket-screen";
 import { ScreenTitle } from "@/components/screen-title";
+import { isUnsent } from "@/domain/queue";
 import { useLedger } from "@/offline/use-ledger";
 import { SheetLink } from "../sheet-link";
+import { RefusedRow } from "./refused-row";
 import styles from "./issues-screen.module.css";
 
 export function IssuesScreen({ userId, sheetIds, mainTab }: { userId: string; sheetIds: Record<string, number>; mainTab: string }) {
   const router = useRouter();
-  const { snapshot, gate, reading, failed, reload } = useLedger(userId);
+  const { snapshot, gate, queue, reading, failed, reload } = useLedger(userId);
+  const refused = queue.filter((item) => !isUnsent(item));
   const issues = snapshot?.ledger.issues ?? [];
 
   // Keadaan seperti Sheet di Sampah ditangani Beranda.
@@ -29,7 +32,17 @@ export function IssuesScreen({ userId, sheetIds, mainTab }: { userId: string; sh
         <Loading>Membaca Google Sheet</Loading>
       ) : (
         <AfterLoading>
-          {snapshot && (
+          {refused.length > 0 && (
+            <>
+              <p className={styles.intro}>{refused.length} transaksi di HP tidak bisa dikirim dan belum dihitung.</p>
+              <ul className={styles.list}>
+                {refused.map((item) => (
+                  <RefusedRow key={item.entry.id} item={item} />
+                ))}
+              </ul>
+            </>
+          )}
+          {snapshot && (issues.length > 0 || !refused.length) && (
             <p className={styles.intro} aria-live="polite">
               {issues.length
                 ? `${issues.length} baris di Sheet belum dihitung. Perbaiki langsung di Sheet, lalu muat ulang.`

@@ -8,10 +8,10 @@ import type { LedgerSnapshot } from "@/domain/ledger-reply";
 import { formatRupiah } from "@/domain/money";
 import styles from "./recorded-screen.module.css";
 
-type Props = { snapshot: LedgerSnapshot; text: string; extra?: string; account: string; onRestart: () => void };
+type Props = { snapshot: LedgerSnapshot; text: string; extra?: string; queued?: string; account: string; onRestart: () => void };
 
 /** Sampai "Aman dipakai" ada di tahap 3, angkanya sisa saldo akun yang dipakai. */
-export function RecordedScreen({ snapshot, text, extra, account, onRestart }: Props) {
+export function RecordedScreen({ snapshot, text, extra, queued, account, onRestart }: Props) {
   const balance = balances(snapshot.ledger.accounts, snapshot.ledger.transactions).get(account) ?? 0;
   const amount = formatRupiah(balance);
   const size = amount.length <= 12 ? styles.amount : styles.longAmount;
@@ -25,6 +25,7 @@ export function RecordedScreen({ snapshot, text, extra, account, onRestart }: Pr
               <h1 className={styles.title}>Tercatat!</h1>
               <p className={styles.text}>{text}</p>
               {extra && <p className={styles.text}>{extra}</p>}
+              {queued && <p className={styles.queued}>{queued}</p>}
             </div>
             <p className={styles.label}>Saldo {accountLabel(account)}</p>
             <p className={balance < 0 ? `${size} ${styles.negative}` : size}>{amount}</p>
