@@ -3,7 +3,7 @@
 Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 
 **Tahap aktif:** 2. Input harian. Rencana disetujui 2026-12-27.
-**Langkah berikutnya:** tulis rencana 2e dan minta persetujuan pemilik. Ringkasan serah terima ada di `docs/HANDOFF.md`.
+**Langkah berikutnya:** tulis rencana 2e dan minta persetujuan pemilik. Bekalnya ada di `docs/HANDOFF.md`, dan branch-nya `feat/2e-riwayat`.
 **Terhambat oleh:** tidak ada. Pada 2026-12-27 pemilik menetapkan akun Google dari tahap 1 sebagai akun test, dan akun itu tidak akan dipakai untuk transaksi asli.
 
 ## Tahap
