@@ -7,15 +7,16 @@ Tahap 3, kewajiban dan periode. Tahap 2 ditutup pemilik pada 2027-01-01. Status 
 ## Done
 - Tahap 1, lewat PR 1 sampai 5.
 - 2a Beranda (PR 6), 2b belanja dan tarik tunai (PR 7), perbaikan tab lama (PR 8), 2c offline (PR 9), 2d uang masuk serta akun (PR 10), 2e Riwayat (PR 11), dan 2f ubah serta hapus (PR 12). Semuanya sudah di `main` dan diuji pemilik dengan Google asli serta iPhone 13.
-- Terakhir: 121 test unit dan 218 test alur lulus dengan Google tiruan.
+- 3a Gaji dan periode (PR 14).
+- Terakhir: 139 test unit dan 234 test alur lulus dengan Google tiruan.
 
 ## In progress
-- Tidak ada kode yang setengah jadi. 3a sudah di `main` lewat PR 14 dan diuji pemilik dengan Google asli.
+- 3b (tagihan rutin) selesai dibangun di branch `feat/3b-tagihan`, belum di-commit. Bukti dan batasannya ada di `docs/PROGRESS.md`.
 
 ## Next step
-1. Buat branch baru dari `main`, tulis rencana 3b (tagihan rutin), lalu tunggu persetujuan pemilik. Jangan menulis kode sebelum itu.
-2. 3b menaikkan skema Sheet ke versi 2: kolom `kategori` dan `berulang` di tab Tagihan, dengan migrasi untuk Sheet yang sudah ada. Migrasinya diuji di file sementara di Google asli dulu.
-3. Pembagian 3a sampai 3g dan keputusannya ada di `docs/PROGRESS.md`.
+1. Setelah pemilik meminta: commit, push, buka PR, dan deploy ke `sisain-dev`.
+2. Pemilik menguji di iPhone 13 dengan Google asli, lalu agent mencocokkan log. Merge hanya kalau disetujui.
+3. Tulis rencana 3c (Aman dipakai hari ini), lalu tunggu persetujuan.
 
 ## Decisions
 - Keputusan tahap 1 dan 2 ada di `docs/PROGRESS.md`, aturan uangnya di `docs/RULES.md`.
@@ -23,6 +24,7 @@ Tahap 3, kewajiban dan periode. Tahap 2 ditutup pemilik pada 2027-01-01. Status 
 - 2026-12-27: akun Google dari tahap 1 menjadi akun test, dan tidak akan dipakai untuk transaksi asli di produksi.
 
 ## Open issues / risks
+- Mulai 3b, tab Tagihan wajib ada. Kalau pengguna pernah menghapus atau mengganti namanya, Beranda menampilkan pesan tab hilang.
 - Kalau internet putus saat Beranda sudah terbuka, sentuhan pertama ke baris akun atau transaksi membuka Riwayat tanpa pilihan itu. Datanya tetap benar.
 - Kalau Sheet disortir tepat saat app mengubah atau menghapus, baris yang salah bisa kena. App memperingatkan, tetapi tidak memulihkannya.
 - Akun test itu juga akun Google sehari-hari pemilik. Hanya sentuh folder dan Sheet yang dibuat Sisain.

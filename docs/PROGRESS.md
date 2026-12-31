@@ -3,7 +3,7 @@
 Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 
 **Tahap aktif:** 3. Kewajiban dan periode. Pembagian potongannya disetujui 2027-01-01.
-**Langkah berikutnya:** tulis rencana 3b (tagihan) dan minta persetujuan pemilik. Jangan menulis kode sebelum itu.
+**Langkah berikutnya:** 3b sudah dibangun di branch `feat/3b-tagihan`. Tunggu pemilik meminta commit dan deploy, lalu uji di iPhone 13 dengan Google asli.
 **Terhambat oleh:** tidak ada. Pada 2026-12-27 pemilik menetapkan akun Google dari tahap 1 sebagai akun test, dan akun itu tidak akan dipakai untuk transaksi asli.
 
 ## Tahap
@@ -22,7 +22,7 @@ Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 | Potongan | Isi | Status |
 | --- | --- | --- |
 | 3a | Gaji, mulai periode, perkiraan gajian, rentang Periode gajian di Riwayat | Selesai, di-merge lewat PR 14. Diuji pemilik dengan Google asli dan iPhone 13. Isolasi dua akun baru terbukti dengan Google tiruan |
-| 3b | Tagihan rutin dan menu Tagihan. Skema Sheet naik ke versi 2 | Belum mulai |
+| 3b | Tagihan rutin dan menu Tagihan. Skema Sheet naik ke versi 2 | Dibangun, belum di-commit dan belum di-deploy. Migrasinya terbukti di file sementara di Google asli, sisanya baru dengan Google tiruan |
 | 3c | Aman dipakai hari ini, "Ikut dihitung", dan ucapan Si Sisa | Belum mulai |
 | 3d | Paylater dan cicilan | Belum mulai |
 | 3e | Patungan, utang, dan piutang | Belum mulai |
@@ -110,6 +110,14 @@ Keputusan yang disetujui bersama rencana:
 
 Terbaru di atas. Simpan 10 catatan terakhir, sisanya hapus karena riwayat ada di Git.
 
+### 2027-01-01, Claude Code (kode 3b)
+Selesai: layar Tagihan dengan Sudah lewat, Perlu dibayar, Beres, dan Setelah gajian, lalu tambah, ubah, hentikan, dan bayar tagihan. Beranda menampilkan tagihan terdekat, dan pembayaran tagihan bisa dihapus dari detail transaksi. Sheet versi 1 naik ke versi 2 saat tagihan pertama disimpan.
+Bukti: typecheck, lint, dan `npm test` (139 test) lulus. Dari 234 test alur di WebKit dengan Google tiruan, 230 lulus dalam satu putaran. Empat yang gagal adalah dua test di dua ukuran layar, karena email test tagihan sama dengan email di file lain. Emailnya dibedakan, lalu ketiga file yang terdampak lulus 42 dari 42. Angka uji tagihan di `docs/RULES.md` dijalankan di `src/domain/` dan lewat app. Screenshot 390 dan 360 dibandingkan dengan gambar acuan. `npm audit` tanpa temuan.
+Migrasi di Google asli: diuji di satu file sementara di akun test, dibuat dari template versi 1 dan diberi satu kolom milik pengguna. Kolom baru masuk di kanannya, isi lama tetap, dropdown dan format terpasang, migrasi ulang tidak menulis apa pun, dan kode versi lama masih bisa membacanya. File itu sudah dipindahkan ke Sampah.
+Belum selesai: belum di-deploy, jadi alur lewat app belum dicoba dengan Google asli maupun iPhone 13. Isolasi dua akun baru terbukti dengan Google tiruan.
+Beda dari gambar: Si Sisa dan kalimat jatah harian menunggu 3c, cicilan menunggu 3d, lembar bayar punya kolom Nominal dan baris Jatuh tempo, form Tambah menyebut jatuh tempo pertama, dan keterangan Berulang tertulis "setiap bulan" sesuai aturan. Tanpa gambar: Ubah tagihan, dialog Hentikan, Setelah gajian, dan pesan setelah membayar.
+Perlu diketahui sesi berikutnya: perhitungan ada di `src/domain/bills.ts`, dan `billsNow` bisa dipakai lagi untuk Aman dipakai di 3c. Kolom baru di `schema.ts` diberi `since`, sehingga tidak dianggap hilang di Sheet lama. `migrateBills` hanya untuk tab Tagihan. Tab Tagihan sekarang wajib ada.
+
 ### 2027-01-01, Claude Code (kode 3a)
 Selesai: Gaji di Uang masuk dengan "Mulai periode baru" dan perkiraan gajian, layar Perkiraan gajian di Lainnya, rentang Periode gajian di Riwayat, serta ubah dan hapus gaji. Pembagian tahap 3 dan aturannya sudah masuk dokumen.
 Bukti: typecheck, lint, dan `npm test` (121 test) lulus. `npm run test:e2e` lulus 218 dari 218 di WebKit dengan Google tiruan. Tabel periode di `docs/RULES.md` dijalankan di `src/domain/`, dan urutan yang sama dengan tanggal lain dijalankan lewat app, lalu cocok di Riwayat, tab Transaksi, dan `_meta`. Screenshot 390 dan 360 dibandingkan dengan gambar acuan. `npm audit` tanpa temuan.
@@ -187,13 +195,6 @@ Bukti: typecheck, lint, dan `npm test` (62 test) lulus. `npm run test:e2e` lulus
 Perbaikan: review keamanan menemukan data akun lain bisa tersimpan atas nama akun yang salah kalau sesi berganti di tab lain, dan data tertinggal di HP kalau sesi habis. Review susulan menemukan hal yang sama untuk jawaban gagal dan untuk pembacaan yang masih berjalan saat keluar di tab lain. Keempatnya direproduksi dengan test, lalu ditutup.
 Belum selesai: belum diuji dengan Google asli, karena akun yang ada bukan akun khusus test. Belum di-deploy.
 Perlu diketahui sesi berikutnya: `/app` sekarang membuka Beranda, dan status Sampah, terhapus, atau terputus datang dari `/api/sheet/ledger`. Transaksi yang ditambah lewat app harus memanggil `reload` dari `useLedger`. Nomor baris hanya dipakai di dalam kunci, langsung setelah pembacaan. Judul belanja di daftar memakai kategori, dan catatannya masuk keterangan. Sheet yang dibuat sebelum 2a belum punya kategori "Biaya admin" dan "Bonus".
-
-### 2026-12-27, Claude Code (uji 1e dengan Google asli)
-Selesai: deploy 1e ke `sisain-dev`, lalu pemilik menguji zona waktu, Sampah, dan putuskan Drive.
-Bukti: log mencatat zona waktu, pemulihan, dan pemutusan yang berhasil. Setelah izin dicabut lewat app dan dihubungkan ulang, folder dan Sheet yang tersambung sama persis dengan sebelumnya, masih terbaca, dan tidak ada file baru. Risiko kehilangan akses di catatan sebelumnya tidak terjadi lewat jalur ini.
-Perbaikan: setelah hubungkan ulang, app selalu menampilkan "Sheet sudah jadi" walaupun saldonya sudah ada. Sekarang server yang menentukan layar berikutnya. Test lama menerima dua layar sehingga tidak menangkapnya, dan sudah diperketat.
-Pencabutan dari halaman akun Google juga diuji: token lama ditolak dengan `invalid_grant`, app menampilkan "Koneksi Google terputus", dan setelah dihubungkan ulang app langsung kembali ke Sheet yang sama dengan semua isinya.
-Belum selesai: layar Sheet terhapus permanen belum diuji lewat app dengan Google asli.
 
 Format:
 
