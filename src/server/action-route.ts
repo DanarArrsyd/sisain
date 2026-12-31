@@ -9,7 +9,7 @@ const headers = { "cache-control": "private, no-store" };
 export const reply = (body: object, status = 200) => NextResponse.json(body, { status, headers });
 
 export const saveReply = (user: SessionUser, result: SaveReply<string>) =>
-  reply({ ...result, userId: user.id }, "invalid" in result ? 422 : "error" in result ? 409 : 200);
+  reply({ ...result, userId: user.id }, "invalid" in result ? 422 : "error" in result || result.state === "mismatch" ? 409 : 200);
 
 /** Pemeriksaan yang sama untuk semua route yang mengubah data: asal permintaan, sesi, pemilik form, lalu kegagalan Google. */
 export function actionRoute(label: string, run: (user: SessionUser, request: NextRequest) => Promise<NextResponse>) {
