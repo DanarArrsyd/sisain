@@ -207,31 +207,40 @@ test("jawaban Google yang hilang setelah tertulis tetap dianggap tersimpan", asy
   expect(await rows(request, email)).toHaveLength(2);
 });
 
-test("Google gagal: tidak ada baris yang tertulis separuh, isian tetap ada, lalu bisa disimpan lagi", async ({ page, request }, info) => {
+test("Google gagal: tidak ada baris yang tertulis separuh, dan catatannya dikirim lagi dari HP", async ({ page, request }, info) => {
   const email = emailFor(info, "tolak");
   await readySheet(page, email);
   await page.getByRole("link", { name: "Tarik tunai" }).click();
   await chip(page, "500 rb").click();
   await page.getByLabel("Biaya admin").fill("6500");
   await page.getByRole("button", { name: "Simpan tarik tunai" }).click();
-  await expect(page.getByText(/^Google Sheet tidak menjawab\./)).toBeVisible();
-  await shoot(page, info.outputPath("gagal.png"));
+  await expect(page.getByText("Tersimpan di HP. Dikirim lagi otomatis.")).toBeVisible();
   expect([await rows(request, email), (await table(request, email, "Kategori")).length]).toEqual([[], 3]);
-  await expect(amount(page)).toHaveValue("500.000");
-  await page.getByRole("button", { name: "Simpan tarik tunai" }).click();
-  await expect(recorded(page)).toBeVisible();
-  expect(await rows(request, email)).toHaveLength(2);
+  await page.getByRole("link", { name: "Ke Beranda" }).click();
+  await hero(page, "Rp2.993.500");
+  await expect.poll(async () => (await rows(request, email)).length).toBe(2);
+  await expect(page.getByText("Belum terkirim")).toHaveCount(0);
+  await hero(page, "Rp2.993.500");
 });
 
-test("internet putus disebutkan, dan isiannya bisa disimpan setelah tersambung", async ({ page, context, request }, info) => {
+test("HP yang menolak menyimpan: form mengatakan belum tersimpan, isian tetap ada, lalu bisa disimpan lagi", async ({ page, context, request }, info) => {
   const email = emailFor(info, "sinyal");
   await readySheet(page, email);
   await openRecord(page);
+  await page.evaluate(() => {
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (...values: Parameters<typeof put>) {
+      if (this.name === "queue") throw new DOMException("penuh", "QuotaExceededError");
+      return put.apply(this, values);
+    };
+  });
   await chip(page, "10 rb").click();
   await chip(page, "Makan").click();
   await context.setOffline(true);
   await page.getByRole("button", { name: "Simpan belanja" }).click();
-  await expect(page.getByText(/^Tidak ada internet\./)).toBeVisible();
+  await expect(page.getByText(/^Tidak ada internet\. Catatan belum tersimpan\./)).toBeVisible();
+  await shoot(page, info.outputPath("gagal.png"));
+  await expect(amount(page)).toHaveValue("10.000");
   await context.setOffline(false);
   await page.getByRole("button", { name: "Simpan belanja" }).click();
   await expect(recorded(page)).toBeVisible();

@@ -13,7 +13,8 @@ const env = {
 export default defineConfig({
   testDir: "e2e",
   fullyParallel: true,
-  use: { baseURL: "http://localhost:3100", locale: "id-ID" },
+  // Service worker hanya dinyalakan di offline.spec.ts, karena bisa melewati page.route di test lain.
+  use: { baseURL: "http://localhost:3100", locale: "id-ID", serviceWorkers: "block" },
   projects: [
     { name: "iphone-13", use: { ...devices["iPhone 13"], viewport: { width: 390, height: 844 } } },
     { name: "lebar-360", use: { ...devices["iPhone 13"], viewport: { width: 360, height: 640 } } },

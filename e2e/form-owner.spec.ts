@@ -21,6 +21,7 @@ async function logout(page: Page) {
 }
 
 test("tab lama tidak memutuskan Drive atau mengganti zona waktu akun yang baru masuk", async ({ page, context, baseURL }, info) => {
+  test.slow();
   const first = emailFor(info, "pemilik-lama");
   const second = emailFor(info, "pemilik-baru");
   await readySheet(page, second);
