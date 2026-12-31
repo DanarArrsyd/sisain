@@ -3,7 +3,7 @@
 Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 
 **Tahap aktif:** 2. Input harian. Rencana disetujui 2026-12-27.
-**Langkah berikutnya:** deploy 2c setelah disetujui, lalu uji mode pesawat di iPhone 13. Ringkasan serah terima ada di `docs/HANDOFF.md`.
+**Langkah berikutnya:** uji 2c dengan mode pesawat di iPhone 13. Ringkasan serah terima ada di `docs/HANDOFF.md`.
 **Terhambat oleh:** tidak ada. Pada 2026-12-27 pemilik menetapkan akun Google dari tahap 1 sebagai akun test, dan akun itu tidak akan dipakai untuk transaksi asli.
 
 ## Tahap
@@ -23,7 +23,7 @@ Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 | --- | --- | --- |
 | 2a | Beranda dari Sheet, navigasi, baris bermasalah, Lainnya | Selesai. Diuji pemilik dengan Google asli dan di iPhone 13. Isolasi dua akun baru terbukti dengan Google tiruan |
 | 2b | Catat belanja dan tarik tunai | Selesai, di-merge lewat PR 7. Diuji pemilik dengan Google asli dan iPhone 13. Isolasi dua akun baru terbukti dengan Google tiruan |
-| 2c | Offline untuk belanja dan tarik tunai | Kode selesai di branch `feat/2c-offline`. Belum di-deploy dan belum diuji di iPhone 13 |
+| 2c | Offline untuk belanja dan tarik tunai | Kode selesai di PR 9 yang belum di-merge. Sudah di-deploy ke `sisain-dev`, belum diuji dengan Google asli dan iPhone 13 |
 | 2d | Uang masuk, pindah, tambah akun, cocokkan saldo | Belum mulai |
 | 2e | Riwayat dan filter | Belum mulai |
 | 2f | Detail, ubah, hapus, konflik | Belum mulai |
@@ -78,7 +78,8 @@ Terbaru di atas. Simpan 10 catatan terakhir, sisanya hapus karena riwayat ada di
 Selesai: antrean di HP untuk belanja dan tarik tunai, app yang terbuka tanpa internet lewat service worker, tanda "Belum terkirim", penanganan catatan yang ditolak, dan pertanyaan sebelum keluar.
 Bukti: typecheck, lint, dan `npm test` (81 test) lulus. `npm run test:e2e` lulus 162 dari 162 di WebKit dengan Google tiruan, termasuk app yang ditutup dan dibuka tanpa internet, dua tab, jawaban yang hilang, sesi habis, dan isi cache service worker. Screenshot 390 dan 360 dibandingkan dengan `beranda-offline.png`. `npm audit` tanpa temuan.
 Perbaikan: test menemukan catatan kedua saat offline selalu menunggu 5 detik, karena form-nya tidak dikabari saat antrean berhenti.
-Belum selesai: belum di-deploy. Mode pesawat dari ikon Home Screen baru bisa dibuktikan di iPhone 13. Kalau sinyal sangat lemah tetapi tidak putus, pembukaan app tetap menunggu server sampai browser menyerah.
+Di-deploy ke `sisain-dev` dari commit `5e004b7`. Di versi live, service worker terpasang dan halaman offline terbuka di WebKit tanpa login.
+Belum selesai: mode pesawat dari ikon Home Screen baru bisa dibuktikan di iPhone 13. Kalau sinyal sangat lemah tetapi tidak putus, pembukaan app tetap menunggu server sampai browser menyerah.
 Perlu diketahui sesi berikutnya: database di HP naik ke versi 2 lewat `src/offline/database.ts`. Service worker dimatikan di semua test kecuali `e2e/offline.spec.ts`. Layar tanpa gambar acuan: catatan ditolak, butuh internet, dan dialog keluar.
 
 ### 2026-12-27, Claude Code (perbaikan tab lama)
