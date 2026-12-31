@@ -13,9 +13,8 @@ Tahap 3, kewajiban dan periode. Tahap 2 ditutup pemilik pada 2027-01-01. Status 
 - 3a ada di branch `feat/3a-gaji-periode`, PR 14, dan sudah di-deploy ke `sisain-dev`. Gaji, perkiraan, ubah, dan hapus terbukti di log Google asli. PR itu juga memuat dokumen pembagian tahap 3.
 
 ## Next step
-1. Pastikan dengan pemilik: satu baris Gaji yang diketik di Sheet tanpa menyentuh kotak `mulai_periode` memunculkan periode baru di Riwayat. App baru membaca Sheet lagi kalau datanya lebih dari 1 menit. Kalau periodenya tidak muncul, bahas aturannya sebelum merge.
-2. Merge PR 14 hanya setelah itu dan setelah disetujui.
-3. Setelah 3a di-merge, tulis rencana 3b (tagihan, skema Sheet versi 2). Pembagian 3a sampai 3g ada di `docs/PROGRESS.md`.
+1. Merge PR 14 hanya kalau pemilik menyetujui. Semua ujinya sudah dinyatakan sesuai.
+2. Setelah 3a di-merge, tulis rencana 3b (tagihan, skema Sheet versi 2). Pembagian 3a sampai 3g ada di `docs/PROGRESS.md`.
 
 ## Decisions
 - Keputusan tahap 1 dan 2 ada di `docs/PROGRESS.md`, aturan uangnya di `docs/RULES.md`.
