@@ -56,6 +56,7 @@
 /* Merah di atas biru tidak terbaca, jadi angka negatif ditaruh di kotak putih. */
 .negative {
   width: fit-content;
+  margin: 6px 0;
   padding: 0 12px;
   border-radius: var(--radius-control);
   background: var(--surface);
@@ -69,36 +70,6 @@
   margin-top: 4px;
   font-size: 14px;
   line-height: 20px;
-}
-
-.mascot {
-  position: absolute;
-  right: 16px;
-  bottom: -40px;
-}
-
-.bubble {
-  position: absolute;
-  bottom: 26px;
-  left: 20px;
-  display: flex;
-  align-items: center;
-  width: calc(100% - 168px);
-  min-height: 56px;
-  padding: 8px 14px;
-  border-radius: var(--radius-control);
-  background: var(--surface);
-  color: var(--ink);
-  font-size: 15px;
-  line-height: 20px;
-  font-weight: 700;
-}
-
-.tail {
-  position: absolute;
-  top: 22px;
-  right: -12px;
-  fill: var(--surface);
 }
 
 .first,
@@ -118,6 +89,33 @@
 
 .shortcuts > * {
   flex: 1;
+}
+
+.issues.invite {
+  color: var(--primary-hover);
+}
+
+.question {
+  margin-top: 18px;
+}
+
+.explanation {
+  margin-top: 4px;
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.shortcuts > .wide {
+  flex: 1.5;
+}
+
+.shortcuts > .answer {
+  height: var(--control-height);
+  font-size: 16px;
+}
+
+.balances {
+  margin-top: 20px;
 }
 
 .retry {

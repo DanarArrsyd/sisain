@@ -45,7 +45,7 @@ Bubble di sebelah Si Sisa berganti tiap 5 detik, paling banyak 5 ucapan, lalu be
 | Syarat | Ucapan |
 | --- | --- |
 | Aman dipakai masih di atas 50% jatah | "Masih aman. Jajan dikit boleh." |
-| Aman dipakai minimal Rp25.000 | "Kopi 25 ribu? Masih masuk." |
+| Aman dipakai minimal Rp25.000, dan minimal 25% jatah | "Kopi 25 ribu? Masih masuk." |
 | Aman dipakai di bawah 25% jatah | "Tinggal dikit. Pelan-pelan, ya." |
 | Belum ada belanja hari ini | "Belum jajan hari ini. Rekor?" |
 | Ada belanja hari ini | "Makan hari ini 40 ribu. Kenyang?" |
@@ -54,7 +54,9 @@ Bubble di sebelah Si Sisa berganti tiap 5 detik, paling banyak 5 ucapan, lalu be
 | Gajian besok | "Besok gajian. Akhirnya." |
 | Gaji baru masuk | "Gajian! Sisain dulu, baru jajan." |
 
-Saat "Aman dipakai" 0 atau kurang, Si Sisa dan bubble tidak tampil. Beranda memakai kalimat biasa yang menjelaskan keadaan dan tindakan berikutnya.
+Ucapan yang lebih dari 50 karakter karena nama tagihannya panjang dilewati. Di hari gaji pemula dicatat, ucapan gajian tampil pertama.
+
+Saat "Aman dipakai" 0 atau kurang, atau perkiraan gajian sudah lewat, Si Sisa dan bubble tidak tampil. Beranda memakai kalimat biasa yang menjelaskan keadaan dan tindakan berikutnya.
 
 ## Motif saku
 

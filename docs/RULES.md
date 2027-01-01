@@ -118,7 +118,7 @@ Perkiraan gajian berikutnya menurut tanggal gajinya:
 - Nominal tagihan bisa diubah saat membayar. Nominal cicilan tetap.
 - Jatuh tempo pertama tagihan berulang adalah tanggal terdekat mulai hari ini. Yang jatuh sebelum tanggal saldo awal paling lama tidak ditagih.
 - Satu pembayaran melunasi satu bulan tagihan, berapa pun nominalnya. Bulan yang terlewat tetap ditagih sendiri-sendiri. Tagihan yang tidak berulang lunas dengan satu pembayaran.
-- "Belum dibayar sebelum gajian" = tagihan yang sudah lewat, ditambah yang jatuh tempo sebelum perkiraan gajian. Yang jatuh tepat di hari gajian tidak masuk. Tanpa perkiraan gajian, batasnya akhir bulan ini.
+- "Belum dibayar sebelum gajian" = tagihan yang sudah lewat, ditambah yang jatuh tempo sebelum perkiraan gajian. Yang jatuh tepat di hari gajian tidak masuk. Yang jatuh tempo hari ini selalu masuk, juga saat perkiraan gajian hari ini atau sudah lewat. Tanpa perkiraan gajian, batasnya akhir bulan ini.
 - Menghentikan tagihan mengisi `aktif` dengan FALSE. Semua yang belum dibayar tidak lagi ditagih, dan pembayaran lama tetap ada.
 - Berulang atau tidaknya tagihan tidak bisa diganti dari app. Hentikan, lalu tambah lagi.
 - Tagihan yang diketik di Sheet: `kategori` kosong berarti Tagihan, sedangkan `berulang` dan `aktif` kosong berarti TRUE.
@@ -133,7 +133,7 @@ dana_bebas = saldo likuid
            - dana Rencana yang dipegang sendiri
            - jatah Rencana periode ini yang belum disisihkan
            - tagihan, cicilan, dan utang yang belum dibayar
-             dan jatuh tempo sebelum perkiraan gajian
+             dan jatuh tempo sebelum perkiraan gajian atau hari ini
 
 sisa_hari    = max(1, perkiraan_gajian - hari_ini)
 jatah_harian = floor((dana_bebas + belanja_harian_hari_ini) / sisa_hari)
@@ -144,7 +144,7 @@ aman_dipakai = jatah_harian - belanja_harian_hari_ini
 - Utang ke teman tanpa jatuh tempo juga dipotong.
 - Piutang tidak dihitung sebagai uang yang tersedia.
 - Tanpa perkiraan gajian, angka ini tidak dihitung. Beranda menampilkan "Uang yang ada" dan mengajak mengisi tanggalnya.
-- `belanja_harian_hari_ini` = `Keluar` hari ini dari akun likuid tanpa `kaitan` ke tagihan, cicilan, atau Rencana.
+- `belanja_harian_hari_ini` = `Keluar` hari ini dari akun likuid yang ikut dihitung, tanpa `kaitan` ke tagihan, cicilan, atau Rencana.
 - Akun dengan "ikut dihitung" = FALSE tidak masuk saldo likuid di rumus ini.
 - Kalau `dana_bebas` negatif, tampilkan jumlah kekurangannya, bukan jatah negatif.
 
@@ -153,6 +153,28 @@ aman_dipakai = jatah_harian - belanja_harian_hari_ini
 | 4.000.000 | 900.000 | 1.000.000 | 14 | 0 | 150.000 |
 | 3.960.000 | 900.000 | 1.000.000 | 14 | 40.000 | 110.000 |
 | 1.000.000 | 1.200.000 | 0 | 5 | 0 | Kurang 200.000 |
+
+- Kalau `dana_bebas` cukup tetapi `aman_dipakai` negatif, tampilkan jumlah yang lewat dari jatah hari ini.
+
+Lanjutan dari baris 3 angka uji berurutan: uang 2.935.000, belanja hari ini 65.000, hari ini 27 Des 2026, dan perkiraan gajian 10 Jan 2027. Setiap baris melanjutkan baris sebelumnya.
+
+| Kejadian | Dana bebas | Hasil |
+| --- | --- | --- |
+| Belum ada tagihan | 2.935.000 | Aman 149.285 |
+| Tambah Internet 150.000, tanggal 8 | 2.785.000 | Aman 138.571 |
+| Tambah GoPay 500.000, tidak ikut dihitung | 2.785.000 | Aman 138.571 |
+| Belanja 20.000 pakai GoPay | 2.785.000 | Aman 138.571 |
+| Belanja 150.000 pakai Cash | 2.635.000 | Lewat 11.429 |
+| Bayar Internet 150.000 dari M-Banking | 2.635.000 | Lewat 11.429 |
+| Perkiraan gajian diubah ke 28 Des | 2.635.000 | Aman 2.635.000 |
+| Tambah tagihan 3.000.000, jatuh tempo hari ini | -365.000 | Kurang 365.000 |
+
+Saat gajian tiba atau sudah lewat, dengan uang 1.000.000, tagihan 300.000 yang jatuh tempo hari ini, dan belum ada belanja:
+
+| Perkiraan gajian | Hari ini | Hasil |
+| --- | --- | --- |
+| 2027-01-10 | 2027-01-12 | Aman 700.000 |
+| 2027-01-12 | 2027-01-12 | Aman 700.000 |
 
 ## Riwayat
 

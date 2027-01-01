@@ -14,10 +14,12 @@ import { MoneyText } from "@/components/money-text";
 import { ErrorNotice, infoClass, warningClass } from "@/components/notice";
 import { PocketScreen } from "@/components/pocket-screen";
 import { ScreenTitle } from "@/components/screen-title";
+import { TalkingSiSisa } from "@/components/talking-si-sisa";
 import { billsNow, dueLabel, type Due } from "@/domain/bills";
 import { formatReadTime, todayIn } from "@/domain/date";
 import type { LedgerSnapshot } from "@/domain/ledger-reply";
 import { formatRupiah } from "@/domain/money";
+import { safeToSpend } from "@/domain/safe-to-spend";
 import { useLedger } from "@/offline/use-ledger";
 import { BillsPlaceholder } from "./bills-placeholder";
 import styles from "./bills-screen.module.css";
@@ -77,6 +79,8 @@ function Bills({ snapshot, reading, failed, reload }: Props) {
   const count = overdue.length + upcoming.length;
   const isEmpty = count + settled.length + later.length === 0;
   const amount = formatRupiah(total);
+  const safety = safeToSpend(ledger, today);
+  const isCovered = !reading && failed !== "google" && total > 0 && !overdue.length && safety !== null && safety.free >= 0;
 
   const add = (
     <Link className={styles.add} href="/app/tagihan/tambah" onClick={openNumberKeyboard}>
@@ -114,6 +118,7 @@ function Bills({ snapshot, reading, failed, reload }: Props) {
   return (
     <>
       <PocketScreen
+        variant={isCovered ? "home" : "short"}
         nav={<BottomNav />}
         top={
           <>
@@ -124,6 +129,7 @@ function Bills({ snapshot, reading, failed, reload }: Props) {
               {reading && <LoadingIcon variant="onPrimary" />}
               {reading ? "Memuat yang terbaru" : count > 0 && `${count} tagihan${overdue.length ? `, ${overdue.length} sudah lewat` : ""}`}
             </p>
+            {isCovered && <TalkingSiSisa texts={["Uangnya udah disisain. Tinggal bayar."]} />}
           </>
         }
       >
@@ -152,7 +158,7 @@ function Bills({ snapshot, reading, failed, reload }: Props) {
           {isEmpty ? (
             <>
               <h2 className={`${styles.heading} ${styles.first}`}>Belum ada tagihan</h2>
-              <p className={styles.empty}>Tambahkan yang rutin dibayar, misalnya kos, listrik, atau internet.</p>
+              <p className={styles.empty}>Tambahkan yang rutin dibayar, misalnya kos, listrik, atau internet. Nanti otomatis dipotong dari jatah harian.</p>
               <Link className={buttons.primary} href="/app/tagihan/tambah" onClick={openNumberKeyboard}>
                 Tambah tagihan
               </Link>

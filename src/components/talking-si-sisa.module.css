@@ -1,0 +1,78 @@
+.mascot {
+  position: absolute;
+  right: 16px;
+  bottom: -40px;
+  width: 112px;
+  height: 112px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.mascot:focus-visible {
+  outline-color: var(--on-primary);
+}
+
+.mascot[data-hidden] * {
+  animation-play-state: paused;
+}
+
+.mascot > span {
+  display: block;
+}
+
+.jump {
+  animation: jump 0.5s ease-out;
+}
+
+.bubble {
+  position: absolute;
+  bottom: 26px;
+  left: 20px;
+  display: flex;
+  align-items: center;
+  width: calc(100% - 168px);
+  min-height: 56px;
+  padding: 8px 14px;
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 700;
+  transform-origin: right center;
+  animation: appear 0.38s ease-out;
+}
+
+.tail {
+  position: absolute;
+  top: 22px;
+  right: -12px;
+  fill: var(--surface);
+}
+
+@keyframes jump {
+  40% {
+    transform: translateY(-18px);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+
+  65% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jump,
+  .bubble {
+    animation: none;
+  }
+}

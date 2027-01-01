@@ -3,9 +3,9 @@ import type { NewAccount } from "../../domain/new-account.ts";
 import { accountTypes, tabs } from "./schema.ts";
 import { toRow, type Cell, type Table } from "./table.ts";
 
-type Row = { nama: string; tipe: string; amount: number };
+type Row = { nama: string; tipe: string; amount: number; counted?: boolean };
 
-const cellsOf = ({ nama, tipe, amount }: Row, today: string) => ({ nama, tipe, saldo_awal: amount, tanggal_saldo_awal: toSheetDate(today), ikut_dihitung: true }) satisfies Record<string, Cell>;
+const cellsOf = ({ nama, tipe, amount, counted = true }: Row, today: string) => ({ nama, tipe, saldo_awal: amount, tanggal_saldo_awal: toSheetDate(today), ikut_dihitung: counted }) satisfies Record<string, Cell>;
 
 /** Akun baru selalu ditambahkan di bawah. Baris yang sudah ada tidak pernah diubah. */
 export const accountsRequest = (accounts: Table, rows: readonly Row[], today: string) => ({
@@ -15,7 +15,7 @@ export const accountsRequest = (accounts: Table, rows: readonly Row[], today: st
 /** Dari baris mentah, supaya nama di baris yang bermasalah juga tidak dipakai ulang. */
 export const takenNames = (accounts: Table): string[] => accounts.rows.flatMap(({ nama }) => (nama === undefined ? [] : [String(nama).trim()]));
 
-export const toAccountRow = ({ name, type, balance }: NewAccount): Row => ({ nama: name, tipe: Object.keys(accountTypes).find((key) => accountTypes[key] === type)!, amount: balance });
+export const toAccountRow = ({ name, type, balance, counted }: NewAccount): Row => ({ nama: name, tipe: Object.keys(accountTypes).find((key) => accountTypes[key] === type)!, amount: balance, counted });
 
 /** Kiriman ulang dikenali dari isinya, karena tab Akun tidak punya kolom ID. */
 export function hasAccount(accounts: Table, account: NewAccount, today: string): boolean {

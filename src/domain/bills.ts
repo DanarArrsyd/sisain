@@ -44,9 +44,12 @@ export type Settled = { bill: Bill; amount: number; id: string | null };
 export type BillsNow = { overdue: Due[]; upcoming: Due[]; /** Yang sudah lewat dan yang jatuh sebelum batas. */ total: number; settled: Settled[]; /** Tagihan yang tidak muncul di bagian lain. */ later: Due[] };
 
 export function billsNow({ accounts, transactions, bills, nextPayday }: Pick<Ledger, "accounts" | "transactions" | "bills" | "nextPayday">, today: string): BillsNow {
-  const limit = nextPayday ?? shiftDay(monthRange(monthOf(today)).to, 1);
+  const tomorrow = shiftDay(today, 1);
+  const payday = nextPayday ?? shiftDay(monthRange(monthOf(today)).to, 1);
+  // Yang jatuh tempo hari ini tetap harus dibayar, walaupun gajiannya hari ini atau sudah lewat.
+  const limit = payday > tomorrow ? payday : tomorrow;
   const opening = accounts.reduce((first, { openingDate }) => (openingDate < first ? openingDate : first), today);
-  const isCounted = (date: string) => date < today || date < limit;
+  const isCounted = (date: string) => date < limit;
   const active = bills.filter((bill) => bill.active);
 
   const counted: Due[] = [];

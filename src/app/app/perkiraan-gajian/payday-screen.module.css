@@ -27,6 +27,14 @@
   margin: 14px 0;
 }
 
+.effect {
+  margin-top: 14px;
+}
+
+.notice + .effect {
+  margin-top: 0;
+}
+
 .hint {
   margin-top: 14px;
   color: var(--ink-muted);
