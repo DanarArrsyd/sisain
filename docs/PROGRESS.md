@@ -3,7 +3,7 @@
 Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 
 **Tahap aktif:** 3. Kewajiban dan periode. Pembagian potongannya disetujui 2027-01-01.
-**Langkah berikutnya:** 3b sudah dibangun di branch `feat/3b-tagihan`. PR 15 terbuka dan versi ini sudah di-deploy ke `sisain-dev`. Tunggu hasil uji pemilik di iPhone 13 dengan Google asli.
+**Langkah berikutnya:** 3b sudah dibangun di branch `feat/3b-tagihan`. Sudah diuji pemilik. Tunggu persetujuan merge PR 15, lalu tulis rencana 3c.
 **Terhambat oleh:** tidak ada. Pada 2026-12-27 pemilik menetapkan akun Google dari tahap 1 sebagai akun test, dan akun itu tidak akan dipakai untuk transaksi asli.
 
 ## Tahap
@@ -22,7 +22,7 @@ Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 | Potongan | Isi | Status |
 | --- | --- | --- |
 | 3a | Gaji, mulai periode, perkiraan gajian, rentang Periode gajian di Riwayat | Selesai, di-merge lewat PR 14. Diuji pemilik dengan Google asli dan iPhone 13. Isolasi dua akun baru terbukti dengan Google tiruan |
-| 3b | Tagihan rutin dan menu Tagihan. Skema Sheet naik ke versi 2 | Dibangun dan di-deploy, PR 15 belum di-merge. Migrasinya terbukti di file sementara di Google asli, sisanya baru dengan Google tiruan |
+| 3b | Tagihan rutin dan menu Tagihan. Skema Sheet naik ke versi 2 | Selesai, PR 15 menunggu persetujuan merge. Diuji pemilik dengan Google asli dan iPhone 13. Isolasi dua akun baru terbukti dengan Google tiruan |
 | 3c | Aman dipakai hari ini, "Ikut dihitung", dan ucapan Si Sisa | Belum mulai |
 | 3d | Paylater dan cicilan | Belum mulai |
 | 3e | Patungan, utang, dan piutang | Belum mulai |
@@ -115,7 +115,8 @@ Selesai: layar Tagihan dengan Sudah lewat, Perlu dibayar, Beres, dan Setelah gaj
 Bukti: typecheck, lint, dan `npm test` (139 test) lulus. Dari 234 test alur di WebKit dengan Google tiruan, 230 lulus dalam satu putaran. Empat yang gagal adalah dua test di dua ukuran layar, karena email test tagihan sama dengan email di file lain. Emailnya dibedakan, lalu ketiga file yang terdampak lulus 42 dari 42. Angka uji tagihan di `docs/RULES.md` dijalankan di `src/domain/` dan lewat app. Screenshot 390 dan 360 dibandingkan dengan gambar acuan. `npm audit` tanpa temuan.
 Migrasi di Google asli: diuji di satu file sementara di akun test, dibuat dari template versi 1 dan diberi satu kolom milik pengguna. Kolom baru masuk di kanannya, isi lama tetap, dropdown dan format terpasang, migrasi ulang tidak menulis apa pun, dan kode versi lama masih bisa membacanya. File itu sudah dipindahkan ke Sampah.
 Di-deploy ke `sisain-dev` dari commit `81c498e`. Di versi live, kedua route baru menjawab 401 tanpa sesi dan 403 dari situs lain.
-Belum selesai: alur lewat app belum dicoba dengan Google asli maupun iPhone 13. Isolasi dua akun baru terbukti dengan Google tiruan.
+Uji pemilik: semua 13 langkah dinyatakan sesuai. Log pukul 13.05 sampai 13.11 mencatat tiga tagihan baru, dua pembayaran, satu penghapusan, dua perubahan (ubah dan hentikan), lalu satu pembayaran setelah kembali online. Semuanya berstatus 200 tanpa error, dan urutannya cocok dengan langkah uji. Layar Perkiraan gajian dibuka, tetapi tidak ada penyimpanan di log, jadi kemungkinan tanggalnya memang sudah 31 Jan dari uji 3a.
+Belum selesai: isolasi dua akun baru terbukti dengan Google tiruan. Log tidak memuat nominal, percobaan bayar saat offline, atau isi Sheet, jadi ketiganya berdasarkan pernyataan pemilik. Agent tidak melihat layar iPhone.
 Beda dari gambar: Si Sisa dan kalimat jatah harian menunggu 3c, cicilan menunggu 3d, lembar bayar punya kolom Nominal dan baris Jatuh tempo, form Tambah menyebut jatuh tempo pertama, dan keterangan Berulang tertulis "setiap bulan" sesuai aturan. Tanpa gambar: Ubah tagihan, dialog Hentikan, Setelah gajian, dan pesan setelah membayar.
 Perlu diketahui sesi berikutnya: perhitungan ada di `src/domain/bills.ts`, dan `billsNow` bisa dipakai lagi untuk Aman dipakai di 3c. Kolom baru di `schema.ts` diberi `since`, sehingga tidak dianggap hilang di Sheet lama. `migrateBills` hanya untuk tab Tagihan. Tab Tagihan sekarang wajib ada.
 

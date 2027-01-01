@@ -11,10 +11,10 @@ Tahap 3, kewajiban dan periode. Tahap 2 ditutup pemilik pada 2027-01-01. Status 
 - Terakhir: 139 test unit dan 234 test alur lulus dengan Google tiruan.
 
 ## In progress
-- 3b (tagihan rutin) sudah di-deploy dari branch `feat/3b-tagihan`, PR 15, dan menunggu uji pemilik. Bukti dan batasannya ada di `docs/PROGRESS.md`.
+- 3b (tagihan rutin) sudah di-deploy dan diuji pemilik dengan Google asli serta iPhone 13. PR 15 menunggu persetujuan merge. Bukti dan batasannya ada di `docs/PROGRESS.md`.
 
 ## Next step
-1. Pemilik menguji di iPhone 13 dengan Google asli, lalu agent mencocokkan log untuk `/api/sheet/bill` dan `/api/sheet/entry`. Merge hanya kalau disetujui.
+1. Merge PR 15, hanya kalau disetujui pemilik.
 2. Tulis rencana 3c (Aman dipakai hari ini), lalu tunggu persetujuan.
 
 ## Decisions
