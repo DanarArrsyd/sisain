@@ -8,13 +8,16 @@ Tahap 3, kewajiban dan periode. Tahap 2 ditutup pemilik pada 2027-01-01. Status 
 - Tahap 1, lewat PR 1 sampai 5.
 - 2a Beranda (PR 6), 2b belanja dan tarik tunai (PR 7), perbaikan tab lama (PR 8), 2c offline (PR 9), 2d uang masuk serta akun (PR 10), 2e Riwayat (PR 11), dan 2f ubah serta hapus (PR 12). Semuanya sudah di `main` dan diuji pemilik dengan Google asli serta iPhone 13.
 - 3a Gaji dan periode (PR 14).
-- Terakhir: 139 test unit dan 234 test alur lulus dengan Google tiruan.
+- 3b Tagihan rutin (PR 15).
+- Terakhir: 146 test unit dan 246 test alur lulus dengan Google tiruan.
 
 ## In progress
-- Tidak ada kode yang setengah jadi. 3b (tagihan rutin) sudah di `main` lewat PR 15 dan diuji pemilik dengan Google asli serta iPhone 13. Bukti dan batasannya ada di `docs/PROGRESS.md`.
+- 3c (Aman dipakai hari ini) selesai dibangun di branch `feat/3c-aman-dipakai`, belum di-commit. Bukti dan batasannya ada di `docs/PROGRESS.md`.
 
 ## Next step
-1. Tulis rencana 3c (Aman dipakai hari ini), lalu tunggu persetujuan.
+1. Setelah pemilik meminta: commit, push, buka PR, dan deploy ke `sisain-dev`.
+2. Pemilik menguji di iPhone 13 dengan Google asli, lalu agent mencocokkan log. Merge hanya kalau disetujui.
+3. Tulis rencana 3d (Paylater dan cicilan), lalu tunggu persetujuan.
 
 ## Decisions
 - Keputusan tahap 1 dan 2 ada di `docs/PROGRESS.md`, aturan uangnya di `docs/RULES.md`.

@@ -3,7 +3,7 @@
 Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 
 **Tahap aktif:** 3. Kewajiban dan periode. Pembagian potongannya disetujui 2027-01-01.
-**Langkah berikutnya:** tulis rencana 3c (Aman dipakai hari ini) dan minta persetujuan pemilik. Jangan menulis kode sebelum itu.
+**Langkah berikutnya:** 3c sudah dibangun di branch `feat/3c-aman-dipakai`. Tunggu pemilik meminta commit dan deploy, lalu uji di iPhone 13 dengan Google asli.
 **Terhambat oleh:** tidak ada. Pada 2026-12-27 pemilik menetapkan akun Google dari tahap 1 sebagai akun test, dan akun itu tidak akan dipakai untuk transaksi asli.
 
 ## Tahap
@@ -23,7 +23,7 @@ Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 | --- | --- | --- |
 | 3a | Gaji, mulai periode, perkiraan gajian, rentang Periode gajian di Riwayat | Selesai, di-merge lewat PR 14. Diuji pemilik dengan Google asli dan iPhone 13. Isolasi dua akun baru terbukti dengan Google tiruan |
 | 3b | Tagihan rutin dan menu Tagihan. Skema Sheet naik ke versi 2 | Selesai, di-merge lewat PR 15. Diuji pemilik dengan Google asli dan iPhone 13. Isolasi dua akun baru terbukti dengan Google tiruan |
-| 3c | Aman dipakai hari ini, "Ikut dihitung", dan ucapan Si Sisa | Belum mulai |
+| 3c | Aman dipakai hari ini, "Ikut dihitung", dan ucapan Si Sisa | Dibangun, belum di-commit dan belum di-deploy. Baru terbukti dengan Google tiruan |
 | 3d | Paylater dan cicilan | Belum mulai |
 | 3e | Patungan, utang, dan piutang | Belum mulai |
 | 3f | Refund | Belum mulai |
@@ -110,6 +110,15 @@ Keputusan yang disetujui bersama rencana:
 
 Terbaru di atas. Simpan 10 catatan terakhir, sisanya hapus karena riwayat ada di Git.
 
+### 2027-01-01, Claude Code (kode 3c)
+Selesai: Aman dipakai hari ini di Beranda beserta keadaan kurang, jatah terlewati, gajian lewat, dan belum ada perkiraan. Layar Tercatat setelah belanja, Perkiraan gajian, dan Tagihan memakai hitungan yang sama. Akun baru bisa tidak ikut dihitung, dan ucapan Si Sisa berganti sendiri.
+Bukti: typecheck, lint, dan `npm test` (146 test) lulus. Dari 246 test alur di WebKit dengan Google tiruan, 244 lulus dalam satu putaran. Dua yang gagal adalah satu test saldo awal di dua ukuran layar, yang masih mengharapkan "Uang yang ada" walaupun perkiraan gajiannya diisi. Harapannya diperbarui, lalu file itu beserta test 3c dan gaji lulus 38 dari 38. Angka uji di `docs/RULES.md` dijalankan di `src/domain/` dan lewat app. Screenshot 390 dan 360 dibandingkan dengan gambar acuan. `npm audit` tanpa temuan.
+Belum selesai: belum di-deploy, jadi belum dicoba dengan Google asli maupun iPhone 13.
+Keputusan pemilik: tagihan yang jatuh tempo hari ini selalu dipotong, belanja dari akun yang tidak ikut dihitung tidak mengurangi jatah, dan daftar Hari ini tetap tampil saat dana kurang.
+Beda dari gambar: daftar Hari ini di keadaan kurang, dan pilihan Paylater di Tambah akun menunggu 3d. Tanpa gambar: Beranda saat jatah terlewati, ajakan mengisi perkiraan gajian, serta kurang dan gajian lewat sekaligus.
+Batasan: cicilan, utang, titipan, dan dana Rencana belum memotong angkanya. "Ikut dihitung" untuk akun lama hanya bisa diubah di Sheet. Saat gajian lewat, sisa hari dihitung 1, jadi semua dana bebas menjadi jatah hari ini.
+Perlu diketahui sesi berikutnya: perhitungan dan ucapan ada di `src/domain/safe-to-spend.ts`. Kewajiban baru di 3d dan 3e ditambahkan ke `due` di sana. Di test alur, Beranda berjudul "Uang yang ada" hanya kalau perkiraan gajian kosong.
+
 ### 2027-01-01, Claude Code (kode 3b)
 Selesai: layar Tagihan dengan Sudah lewat, Perlu dibayar, Beres, dan Setelah gajian, lalu tambah, ubah, hentikan, dan bayar tagihan. Beranda menampilkan tagihan terdekat, dan pembayaran tagihan bisa dihapus dari detail transaksi. Sheet versi 1 naik ke versi 2 saat tagihan pertama disimpan.
 Bukti: typecheck, lint, dan `npm test` (139 test) lulus. Dari 234 test alur di WebKit dengan Google tiruan, 230 lulus dalam satu putaran. Empat yang gagal adalah dua test di dua ukuran layar, karena email test tagihan sama dengan email di file lain. Emailnya dibedakan, lalu ketiga file yang terdampak lulus 42 dari 42. Angka uji tagihan di `docs/RULES.md` dijalankan di `src/domain/` dan lewat app. Screenshot 390 dan 360 dibandingkan dengan gambar acuan. `npm audit` tanpa temuan.
@@ -190,13 +199,6 @@ Bukti: pemilik menyatakan semua langkah uji sesuai: saldo, pengisian ID, baris s
 Belum selesai: agent tidak melihat isi Sheet asli maupun screenshot iPhone dari uji 2a. Isolasi dua akun di 2a baru terbukti dengan Google tiruan.
 Susulan: atas masukan pemilik, ikon sekarang selalu terisi penuh sebelum isi halaman naik dari bawah. `npm run test:e2e` lulus 108 dari 108, termasuk pencatatan isian ikon per frame. Saldo besar di Beranda juga tidak lagi menyentuh tepi kanan di layar sempit. Sudah di-deploy dari commit `8fd5ba5`, dan pemilik menyatakan hasilnya pas di iPhone 13.
 Perlu diketahui sesi berikutnya: isi halaman dibungkus `AfterLoading`, supaya menunggu ikon penuh. Setiap halaman baru di `src/app/app/` perlu `loading.tsx` dengan judul yang sama. Tanpa itu, yang tampil adalah layar memuat umum. Karena halamannya sekarang dikirim bertahap, halaman tanpa sesi bisa dialihkan dengan status 200 atau 307. API tetap menjawab 401.
-
-### 2026-12-27, Claude Code (kode 2a)
-Selesai: perhitungan saldo dan pemeriksaan baris di `src/domain/`, pembacaan Sheet yang mengisi ID dan menandai baris salah, Beranda, navigasi bawah, Lainnya, dan layar Perlu dicek. Data terakhir disimpan di IndexedDB per pengguna dan dihapus saat keluar.
-Bukti: typecheck, lint, dan `npm test` (62 test) lulus. `npm run test:e2e` lulus 92 dari 92 di WebKit dengan Google tiruan. Angka uji baris 1 sampai 3 di `docs/RULES.md` cocok di `src/domain/` dan di Beranda.
-Perbaikan: review keamanan menemukan data akun lain bisa tersimpan atas nama akun yang salah kalau sesi berganti di tab lain, dan data tertinggal di HP kalau sesi habis. Review susulan menemukan hal yang sama untuk jawaban gagal dan untuk pembacaan yang masih berjalan saat keluar di tab lain. Keempatnya direproduksi dengan test, lalu ditutup.
-Belum selesai: belum diuji dengan Google asli, karena akun yang ada bukan akun khusus test. Belum di-deploy.
-Perlu diketahui sesi berikutnya: `/app` sekarang membuka Beranda, dan status Sampah, terhapus, atau terputus datang dari `/api/sheet/ledger`. Transaksi yang ditambah lewat app harus memanggil `reload` dari `useLedger`. Nomor baris hanya dipakai di dalam kunci, langsung setelah pembacaan. Judul belanja di daftar memakai kategori, dan catatannya masuk keterangan. Sheet yang dibuat sebelum 2a belum punya kategori "Biaya admin" dan "Bonus".
 
 Format:
 
