@@ -1,6 +1,6 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { formatDate, monthOf, shiftDay, shiftMonth, todayIn, toSheetDate } from "../src/domain/date.ts";
-import { emailFor, expectHome, readySheet, send } from "./helpers";
+import { emailFor, readySheet, send } from "./helpers";
 
 const fake = "http://127.0.0.1:54999/google";
 const today = todayIn("Asia/Jakarta", new Date());
@@ -186,8 +186,7 @@ test("perkiraan gajian diisi dan diubah dari Lainnya", async ({ page, request },
 
   await put(request, email, "_meta", [["kunci", "nilai"], ["versi_skema", "1"], ["perkiraan_gajian", shiftDay(today, -2)]]);
   await page.goto("/app");
-  await expectHome(page);
-  await expect(page.getByText("M-Banking dan Cash")).toBeVisible();
+  await expect(page.getByText("Perkiraan gajian sudah lewat")).toBeVisible({ timeout: 15_000 });
   await page.goto("/app/perkiraan-gajian");
   await title(page, "Sudah lewat 2 hari");
 });

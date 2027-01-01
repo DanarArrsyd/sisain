@@ -31,7 +31,9 @@ test("saldo awal di docs/RULES.md tertulis di Sheet, lalu app langsung terbuka",
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: info.outputPath("saldo.png"), fullPage: true });
   await save(page).click();
-  await saved(page);
+  // Tanggalnya diisi, jadi Beranda langsung menampilkan jatah hari ini: 3.000.000 dibagi 14 hari.
+  const safe = page.getByRole("heading", { name: "Aman dipakai hari ini" }).locator("+ p");
+  await expect(safe).toHaveText("Rp214.285", { timeout: 15_000 });
 
   const { Akun, _meta } = await tablesOf(request, email);
   expect(Akun.slice(1)).toEqual([
@@ -40,7 +42,7 @@ test("saldo awal di docs/RULES.md tertulis di Sheet, lalu app langsung terbuka",
   ]);
   expect(_meta.slice(2)).toEqual([["perkiraan_gajian", inDays(14)]]);
   await page.goto("/app");
-  await saved(page);
+  await expect(safe).toHaveText("Rp214.285", { timeout: 15_000 });
   await expect(page.getByText("Rp3.000.000").first()).toBeVisible();
 });
 
