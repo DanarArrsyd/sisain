@@ -9,6 +9,7 @@ import { HeroAmountInput, TextInput } from "@/components/field";
 import { useKeyboardInset } from "@/components/keyboard";
 import { ErrorNotice } from "@/components/notice";
 import { PocketScreen } from "@/components/pocket-screen";
+import { SwitchRow } from "@/components/switch-row";
 import { accountTypeLabels } from "@/domain/account-label";
 import { MAX_NAME, checkNewAccount, newAccountTypes, type NewAccount, type NewAccountField } from "@/domain/new-account";
 import { addAccount, useLedger } from "@/offline/use-ledger";
@@ -30,6 +31,7 @@ export function AccountForm({ userId }: { userId: string }) {
   const [balance, setBalance] = useState(0);
   const [type, setType] = useState<NewAccount["type"] | null>(null);
   const [name, setName] = useState("");
+  const [counted, setCounted] = useState(true);
   const [saving, setSaving] = useState(false);
   const [invalid, setInvalid] = useState<{ field: NewAccountField; problem: string }>();
   const [failure, setFailure] = useState<keyof typeof failures>();
@@ -45,7 +47,7 @@ export function AccountForm({ userId }: { userId: string }) {
     if (saving) return;
     setFailure(undefined);
     // Nama yang sudah dipakai hanya diperiksa server, supaya kiriman ulang yang sudah tersimpan tidak ikut ditolak.
-    const checked = checkNewAccount({ name, type, balance }, []);
+    const checked = checkNewAccount({ name, type, balance, counted }, []);
     setInvalid(checked.ok ? undefined : checked);
     if (!checked.ok) return;
     setSaving(true);
@@ -88,6 +90,7 @@ export function AccountForm({ userId }: { userId: string }) {
         <div className={styles.field}>
           <TextInput label="Nama akun" placeholder="Contoh: GoPay" maxLength={MAX_NAME} value={name} onChange={change(setName)} error={problem("name")} />
         </div>
+        <SwitchRow title="Ikut dihitung" detail="Masuk ke Aman dipakai hari ini" checked={counted} onChange={change(setCounted)} />
         <div className={styles.spacer} />
         <div ref={footer} className={styles.footer}>
           {failure && <ErrorNotice>{failures[failure]}</ErrorNotice>}

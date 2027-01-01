@@ -9,7 +9,10 @@ import { ErrorNotice, infoClass } from "@/components/notice";
 import { PocketScreen } from "@/components/pocket-screen";
 import { ScreenTitle } from "@/components/screen-title";
 import { daysBetween, formatDate, isDate, todayIn } from "@/domain/date";
+import type { Ledger } from "@/domain/ledger";
 import type { LedgerSnapshot } from "@/domain/ledger-reply";
+import { formatRupiah } from "@/domain/money";
+import { safeToSpend } from "@/domain/safe-to-spend";
 import { savePayday, useLedger } from "@/offline/use-ledger";
 import styles from "./payday-screen.module.css";
 
@@ -52,6 +55,15 @@ function distance(today: string, date: string): string {
   const days = daysBetween(today, date);
   if (days < 0) return `Sudah lewat ${-days} hari`;
   return days === 0 ? "Hari ini" : `${days} hari lagi`;
+}
+
+/** Akibat tanggal yang sedang dipilih, sebelum disimpan. */
+function effect(ledger: Ledger, date: string, today: string): string {
+  const { free, safe } = safeToSpend({ ...ledger, nextPayday: date }, today)!;
+  if (free < 0) return `Dengan tanggal ini, uangnya kurang ${formatRupiah(-free)} sampai gajian.`;
+  if (safe < 0) return `Dengan tanggal ini, jatah hari ini lewat ${formatRupiah(-safe)}.`;
+  const isSame = ledger.nextPayday !== null && safeToSpend(ledger, today)!.safe === safe;
+  return `Aman dipakai hari ini ${isSame ? "tetap" : "jadi"} ${formatRupiah(safe)} dengan tanggal ini.`;
 }
 
 function PaydayForm({ snapshot, userId }: { snapshot: LedgerSnapshot; userId: string }) {
@@ -114,6 +126,7 @@ function PaydayForm({ snapshot, userId }: { snapshot: LedgerSnapshot; userId: st
               Perkiraan gajian tersimpan di Google Sheet.
             </p>
           )}
+          {isDate(date) && date >= today && <p className={`${infoClass} ${styles.effect}`}>{effect(snapshot.ledger, date, today)}</p>}
           <p className={styles.hint}>Periode baru tetap dimulai saat gaji dicatat, bukan otomatis di tanggal ini.</p>
           <div className={styles.spacer} />
           {failure && (

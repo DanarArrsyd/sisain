@@ -59,10 +59,10 @@ export function AccountsScreen({ userId }: { userId: string }) {
           </Link>
         </div>
         <ul className={styles.list}>
-          {liquid.map(({ name, type }) => (
+          {liquid.map(({ name, type, counted }) => (
             <li key={name}>
               <Link className={rowClass} href="/app/riwayat" onClick={() => startHistory(userId, name)}>
-                <RowText title={accountLabel(name)} detail={accountTypeLabels[type]} />
+                <RowText title={accountLabel(name)} detail={`${accountTypeLabels[type]}${counted ? "" : ", tidak ikut dihitung"}`} />
                 <MoneyText amount={all.get(name)!} />
                 <Chevron />
               </Link>

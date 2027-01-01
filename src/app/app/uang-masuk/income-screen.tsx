@@ -13,12 +13,21 @@ import { currentPeriod, suggestPayday } from "@/domain/period";
 import { submitNow } from "@/offline/use-ledger";
 import { EntryFrame, EntryScreen, WhenInput, useEntry, type EntryState } from "../entry-form";
 import styles from "../entry-form.module.css";
+import { startIncome, startsWithSalary } from "./start";
 import { RecordedScreen } from "../recorded-screen";
 
 const SHOWN_CATEGORIES = 3;
 
 export function IncomeScreen() {
-  return <EntryScreen>{(snapshot, restart) => <IncomeForm snapshot={snapshot} onRestart={restart} />}</EntryScreen>;
+  return <EntryScreen>{(snapshot, restart) => (
+    <IncomeForm
+      snapshot={snapshot}
+      onRestart={() => {
+        startIncome(false);
+        restart();
+      }}
+    />
+  )}</EntryScreen>;
 }
 
 function IncomeForm({ snapshot, onRestart }: { snapshot: LedgerSnapshot; onRestart: () => void }) {
@@ -65,7 +74,7 @@ export function IncomeFields({ snapshot, entry, initial, title, submit, back, on
   // Kategori yang sudah terpilih harus terlihat.
   const [allCategories, setAllCategories] = useState(initial !== undefined && !shown.includes(initial.category));
   const [amount, setAmount] = useState(initial?.amount ?? 0);
-  const [category, setCategory] = useState<string | null>(initial?.category ?? null);
+  const [category, setCategory] = useState<string | null>(() => initial?.category ?? (startsWithSalary() ? SALARY_CATEGORY : null));
   const [to, setTo] = useState(() => initial?.to ?? lastIncomeAccount(ledger));
   const [note, setNote] = useState(initial?.note ?? "");
   const [startsPeriod, setStartsPeriod] = useState(initial?.category === SALARY_CATEGORY ? initial.startsPeriod : true);

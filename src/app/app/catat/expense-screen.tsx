@@ -21,7 +21,7 @@ function ExpenseForm({ snapshot, onRestart }: { snapshot: LedgerSnapshot; onRest
   const entry = useEntry(snapshot);
   if (entry.saved?.kind === "expense") {
     const { saved } = entry;
-    return <RecordedScreen snapshot={snapshot} text={`${saved.category} ${formatRupiah(saved.amount)} pakai ${saved.method}`} queued={entry.queued} account={saved.from} onRestart={onRestart} />;
+    return <RecordedScreen snapshot={snapshot} text={`${saved.category} ${formatRupiah(saved.amount)} pakai ${saved.method}`} queued={entry.queued} account={saved.from} daily onRestart={onRestart} />;
   }
   return <ExpenseFields snapshot={snapshot} entry={entry} title="Catat belanja" submit="Simpan belanja" onSubmit={(draft) => entry.save(draft)} />;
 }

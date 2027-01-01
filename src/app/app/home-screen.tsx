@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { BottomNav } from "@/components/bottom-nav";
 import buttons from "@/components/button.module.css";
 import { RowText, rowClass } from "@/components/list-row";
@@ -11,32 +11,43 @@ import { AfterLoading, Loading, LoadingEnd } from "@/components/loading";
 import { LoadingIcon } from "@/components/loading-icon";
 import { openNumberKeyboard } from "@/components/keyboard";
 import { MoneyText } from "@/components/money-text";
-import { ErrorNotice, warningClass } from "@/components/notice";
+import { ErrorNotice, infoClass, warningClass } from "@/components/notice";
 import { PocketScreen } from "@/components/pocket-screen";
-import { SiSisa } from "@/components/si-sisa";
+import { TalkingSiSisa } from "@/components/talking-si-sisa";
 import { TransactionRow } from "@/components/transaction-row";
 import { accountLabel, listAccounts } from "@/domain/account-label";
 import { billsNow } from "@/domain/bills";
 import { canWithdraw } from "@/domain/entry-choices";
 import { daysBetween, formatReadTime, formatShortDate, todayIn } from "@/domain/date";
 import { groupEvents } from "@/domain/history";
-import { availableMoney, balances, isLiquid, spentOn, type Ledger } from "@/domain/ledger";
+import { availableMoney, balances, isLiquid } from "@/domain/ledger";
 import type { LedgerSnapshot } from "@/domain/ledger-reply";
-import { formatRupiah, speakRupiah } from "@/domain/money";
+import { formatRupiah } from "@/domain/money";
 import { isUnsent } from "@/domain/queue";
+import { safeToSpend, speeches, type Safety } from "@/domain/safe-to-spend";
 import { registerOffline } from "@/offline/register";
 import { useLedger } from "@/offline/use-ledger";
 import styles from "./home-screen.module.css";
 import { MissingScreen, TrashedScreen } from "./recovery-screen";
 import { startHistory } from "./riwayat/history-filter";
 import { SheetLink } from "./sheet-link";
+import { startIncome } from "./uang-masuk/start";
 import { ReturnScroll, openTransaction } from "./transaksi/opened";
 
-/** Hanya ucapan yang datanya ada. Yang membutuhkan "Aman dipakai" menyusul di tahap 3. */
-function speech({ transactions }: Ledger, today: string): string | null {
-  if (spentOn(transactions, today) === 0) return "Belum jajan hari ini. Rekor?";
-  const food = spentOn(transactions, today, "Makan");
-  return food > 0 ? `Makan hari ini ${speakRupiah(food)}. Kenyang?` : null;
+/** Angka utama Beranda. Yang kurang atau lewat tampil merah di kotak putih. */
+type Hero = { label: string; amount: number; isBad: boolean; caption: string };
+
+function countdown({ daysLeft }: Safety): string {
+  if (daysLeft < 0) return "Perkiraan gajian sudah lewat";
+  return daysLeft === 0 ? "Perkiraan gajian hari ini" : `${daysLeft} hari lagi ke gajian`;
+}
+
+function heroOf(safety: Safety | null, total: number, names: readonly string[]): Hero {
+  if (!safety) return { label: "Uang yang ada", amount: total, isBad: total < 0, caption: listAccounts(names) };
+  const caption = countdown(safety);
+  if (safety.free < 0) return { label: "Kurang sampai gajian", amount: -safety.free, isBad: true, caption };
+  if (safety.safe < 0) return { label: "Lewat dari jatah hari ini", amount: -safety.safe, isBad: true, caption };
+  return { label: "Aman dipakai hari ini", amount: safety.safe, isBad: false, caption };
 }
 
 const amountSize = (text: string) => (text.length <= 12 ? styles.hero : text.length <= 14 ? styles.heroLong : styles.heroLongest);
@@ -110,10 +121,17 @@ export function HomeScreen({ userId, timeZone, fileName, offlinePage = false }: 
   return <Overview {...ledger} snapshot={snapshot} userId={userId} timeZone={timeZone} />;
 }
 
+function openIncome(isSalary: boolean) {
+  startIncome(isSalary);
+  openNumberKeyboard();
+}
+
 type OverviewProps = Omit<ReturnType<typeof useLedger>, "snapshot"> & { snapshot: LedgerSnapshot; userId: string; timeZone: string };
 
 function Overview({ snapshot, userId, timeZone, reading, sending, failed, queue, pending, reload }: OverviewProps) {
   const phase = useFillHold();
+  // Ditentukan sekali, supaya urutan ucapannya tidak berganti saat data dimuat ulang.
+  const [seed] = useState(Math.random);
   const nav = <BottomNav />;
   const wordmark = <p className={styles.wordmark}>sisain</p>;
   if (phase !== "idle") {
@@ -131,7 +149,11 @@ function Overview({ snapshot, userId, timeZone, reading, sending, failed, queue,
   const liquid = ledger.accounts.filter(isLiquid);
   const all = balances(ledger.accounts, ledger.transactions);
   const total = availableMoney(ledger.accounts, ledger.transactions);
-  const amount = formatRupiah(total);
+  const safety = safeToSpend(ledger, today);
+  const hero = heroOf(safety, total, liquid.map(({ name }) => name));
+  const amount = formatRupiah(hero.amount);
+  const isShort = safety !== null && safety.free < 0;
+  const isLate = safety !== null && safety.daysLeft < 0;
   const todays = groupEvents(ledger.transactions.filter(({ date }) => date === today));
   // Tanpa internet, data di HP tetap lengkap bersama catatan yang belum terkirim.
   const settled = !reading && failed !== "google";
@@ -139,34 +161,22 @@ function Overview({ snapshot, userId, timeZone, reading, sending, failed, queue,
   const refused = queue.length - unsent;
   const bills = billsNow(ledger, today);
   const nearest = bills.overdue[0] ?? bills.upcoming[0];
-  const words = settled && total > 0 ? speech(ledger, today) : null;
+  const isHappy = settled && !hero.isBad && !isLate && hero.amount > 0;
 
   return (
     <PocketScreen
-      variant={settled && total > 0 ? "home" : "short"}
+      variant={isHappy ? "home" : "short"}
       nav={nav}
       top={
         <>
           {wordmark}
-          <h1 className={`${styles.label} ${styles.reveal}`}>Uang yang ada</h1>
-          <p className={`${styles.reveal} ${amountSize(amount)} ${total < 0 ? styles.negative : ""}`}>{amount}</p>
+          <h1 className={`${styles.label} ${styles.reveal}`}>{hero.label}</h1>
+          <p className={`${styles.reveal} ${amountSize(amount)} ${hero.isBad ? styles.negative : ""}`}>{amount}</p>
           <p className={styles.caption} aria-live="polite">
             {reading && <LoadingIcon variant="onPrimary" />}
-            {failed ? `Data terakhir ${readTime}` : reading ? `Diperbarui ${readTime}, memuat yang terbaru` : listAccounts(liquid.map(({ name }) => name))}
+            {failed ? `Data terakhir ${readTime}` : reading ? `Diperbarui ${readTime}, memuat yang terbaru` : hero.caption}
           </p>
-          {settled && total > 0 && (
-            <div className={styles.mascot}>
-              <SiSisa size={112} />
-            </div>
-          )}
-          {words && (
-            <p className={styles.bubble}>
-              {words}
-              <svg className={styles.tail} width="14" height="18" viewBox="0 0 14 18" aria-hidden="true">
-                <path d="M0 0L14 11L0 18Z" />
-              </svg>
-            </p>
-          )}
+          {isHappy && <TalkingSiSisa texts={speeches(ledger, today, seed)} />}
         </>
       }
     >
@@ -207,18 +217,63 @@ function Overview({ snapshot, userId, timeZone, reading, sending, failed, queue,
             {ledger.issues.length} baris di Sheet perlu dicek dan belum dihitung.
           </Link>
         )}
-        {liquid.length > 0 && (
+        {!safety && liquid.length > 0 && (
+          <Link className={`${infoClass} ${styles.issues} ${styles.invite}`} href="/app/perkiraan-gajian">
+            Isi perkiraan gajian untuk melihat jatah harian.
+          </Link>
+        )}
+        {safety && !isShort && safety.safe < 0 && <p className={`${infoClass} ${styles.first}`}>Jatah hari berikutnya ikut menyesuaikan.</p>}
+        {isLate && (
+          <section>
+            <h2 className={`${styles.heading} ${styles.question}`}>Apakah gaji sudah masuk?</h2>
+            <p className={styles.explanation}>Perkiraannya {formatShortDate(ledger.nextPayday!)}. Catat gaji untuk memulai periode baru.</p>
+            <div className={styles.shortcuts}>
+              <Link className={`${buttons.neutral} ${styles.wide}`} href="/app/perkiraan-gajian">
+                Belum, ubah tanggal
+              </Link>
+              <Link className={`${buttons.success} ${styles.answer}`} href="/app/uang-masuk" onClick={() => openIncome(true)}>
+                Catat gaji
+              </Link>
+            </div>
+          </section>
+        )}
+        {isShort && (
+          <section>
+            <h2 className={`${styles.heading} ${styles.question}`}>Yang bikin kurang</h2>
+            <ul className={styles.list}>
+              <li className={rowClass}>
+                <RowText title="Uang yang ada" detail={listAccounts(safety.accounts)} />
+                <MoneyText amount={safety.money} />
+              </li>
+              {safety.dueCount > 0 && (
+                <li className={rowClass}>
+                  <RowText title="Harus dibayar sebelum gajian" detail={`${safety.dueCount} tagihan`} />
+                  <MoneyText amount={safety.due} />
+                </li>
+              )}
+            </ul>
+          </section>
+        )}
+        {liquid.length > 0 && (isShort || !isLate) && (
           <div className={styles.shortcuts}>
-            {canWithdraw(ledger.accounts) && (
+            {isShort && safety.dueCount > 0 && (
+              <Link className={`${buttons.primary} ${styles.answer}`} href="/app/tagihan">
+                Lihat tagihan
+              </Link>
+            )}
+            {!isShort && canWithdraw(ledger.accounts) && (
               <Link className={buttons.soft} href="/app/tarik-tunai" onClick={openNumberKeyboard}>
                 Tarik tunai
               </Link>
             )}
-            <Link className={buttons.income} href="/app/uang-masuk" onClick={openNumberKeyboard}>
-              Uang masuk
-            </Link>
+            {!isLate && (
+              <Link className={buttons.income} href="/app/uang-masuk" onClick={() => openIncome(false)}>
+                Uang masuk
+              </Link>
+            )}
           </div>
         )}
+        {isShort && <h2 className={`${styles.heading} ${styles.balances}`}>Saldo</h2>}
         <ul className={styles.accounts}>
           {liquid.map(({ name }) => (
             <li key={name}>
@@ -228,7 +283,7 @@ function Overview({ snapshot, userId, timeZone, reading, sending, failed, queue,
               </Link>
             </li>
           ))}
-          {nearest && (
+          {nearest && !isShort && (
             <li>
               <Link className={rowClass} href="/app/tagihan">
                 {nearest.date < today ? (
