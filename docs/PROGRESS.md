@@ -3,7 +3,7 @@
 Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 
 **Tahap aktif:** 3. Kewajiban dan periode. Pembagian potongannya disetujui 2027-01-01.
-**Langkah berikutnya:** 3c sudah dibangun di branch `feat/3c-aman-dipakai`. Tunggu pemilik meminta commit dan deploy, lalu uji di iPhone 13 dengan Google asli.
+**Langkah berikutnya:** 3c sudah dibangun di branch `feat/3c-aman-dipakai`. PR 16 terbuka dan versi ini sudah di-deploy ke `sisain-dev`. Tunggu hasil uji pemilik di iPhone 13 dengan Google asli.
 **Terhambat oleh:** tidak ada. Pada 2026-12-27 pemilik menetapkan akun Google dari tahap 1 sebagai akun test, dan akun itu tidak akan dipakai untuk transaksi asli.
 
 ## Tahap
@@ -23,7 +23,7 @@ Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 | --- | --- | --- |
 | 3a | Gaji, mulai periode, perkiraan gajian, rentang Periode gajian di Riwayat | Selesai, di-merge lewat PR 14. Diuji pemilik dengan Google asli dan iPhone 13. Isolasi dua akun baru terbukti dengan Google tiruan |
 | 3b | Tagihan rutin dan menu Tagihan. Skema Sheet naik ke versi 2 | Selesai, di-merge lewat PR 15. Diuji pemilik dengan Google asli dan iPhone 13. Isolasi dua akun baru terbukti dengan Google tiruan |
-| 3c | Aman dipakai hari ini, "Ikut dihitung", dan ucapan Si Sisa | Dibangun, belum di-commit dan belum di-deploy. Baru terbukti dengan Google tiruan |
+| 3c | Aman dipakai hari ini, "Ikut dihitung", dan ucapan Si Sisa | Dibangun dan di-deploy, PR 16 belum di-merge. Baru terbukti dengan Google tiruan |
 | 3d | Paylater dan cicilan | Belum mulai |
 | 3e | Patungan, utang, dan piutang | Belum mulai |
 | 3f | Refund | Belum mulai |
@@ -113,7 +113,8 @@ Terbaru di atas. Simpan 10 catatan terakhir, sisanya hapus karena riwayat ada di
 ### 2027-01-01, Claude Code (kode 3c)
 Selesai: Aman dipakai hari ini di Beranda beserta keadaan kurang, jatah terlewati, gajian lewat, dan belum ada perkiraan. Layar Tercatat setelah belanja, Perkiraan gajian, dan Tagihan memakai hitungan yang sama. Akun baru bisa tidak ikut dihitung, dan ucapan Si Sisa berganti sendiri.
 Bukti: typecheck, lint, dan `npm test` (146 test) lulus. Dari 246 test alur di WebKit dengan Google tiruan, 244 lulus dalam satu putaran. Dua yang gagal adalah satu test saldo awal di dua ukuran layar, yang masih mengharapkan "Uang yang ada" walaupun perkiraan gajiannya diisi. Harapannya diperbarui, lalu file itu beserta test 3c dan gaji lulus 38 dari 38. Angka uji di `docs/RULES.md` dijalankan di `src/domain/` dan lewat app. Screenshot 390 dan 360 dibandingkan dengan gambar acuan. `npm audit` tanpa temuan.
-Belum selesai: belum di-deploy, jadi belum dicoba dengan Google asli maupun iPhone 13.
+Di-deploy ke `sisain-dev` dari commit `85fdd55`. Di versi live, route penyimpanan menjawab 401 tanpa sesi dan 403 dari situs lain.
+Belum selesai: belum dicoba dengan Google asli maupun iPhone 13.
 Keputusan pemilik: tagihan yang jatuh tempo hari ini selalu dipotong, belanja dari akun yang tidak ikut dihitung tidak mengurangi jatah, dan daftar Hari ini tetap tampil saat dana kurang.
 Beda dari gambar: daftar Hari ini di keadaan kurang, dan pilihan Paylater di Tambah akun menunggu 3d. Tanpa gambar: Beranda saat jatah terlewati, ajakan mengisi perkiraan gajian, serta kurang dan gajian lewat sekaligus.
 Batasan: cicilan, utang, titipan, dan dana Rencana belum memotong angkanya. "Ikut dihitung" untuk akun lama hanya bisa diubah di Sheet. Saat gajian lewat, sisa hari dihitung 1, jadi semua dana bebas menjadi jatah hari ini.
