@@ -17,7 +17,7 @@ import { checkEntry, entryTransactions, type Entry, type EntryField } from "@/do
 import { submitEntry, submitNow, submitOnline, useSavedLedger } from "@/offline/use-ledger";
 import styles from "./entry-form.module.css";
 
-const failures = {
+export const failures = {
   busy: "Sheet sedang dipakai proses lain. Tunggu sebentar, lalu simpan lagi.",
   conflict: "Catatan ini sudah tersimpan dengan isi sebelumnya. Periksa di Beranda.",
   google: "Google Sheet tidak menjawab. Catatan belum tentu tersimpan. Simpan lagi, isinya tidak akan dobel.",
@@ -75,8 +75,8 @@ export function useEntry(snapshot: LedgerSnapshot) {
     const moment = when ?? nowIn(snapshot.timeZone);
     const [date = "", time = ""] = moment.split("T");
     const entry = { ...draft, id, date, time: time.slice(0, 5) } as Entry;
-    const { accounts, categories } = snapshot.ledger;
-    const checked = checkEntry(entry, { today: todayIn(snapshot.timeZone, new Date()), accounts, categories });
+    const { accounts, categories, bills } = snapshot.ledger;
+    const checked = checkEntry(entry, { today: todayIn(snapshot.timeZone, new Date()), accounts, categories, bills });
     setFailure(undefined);
     showProblem(checked.ok ? undefined : checked);
     if (!checked.ok) return;
@@ -106,7 +106,7 @@ export function useEntry(snapshot: LedgerSnapshot) {
     clearProblem: () => setInvalid(undefined),
     /** Saldo semua akun kalau isian ini disimpan. */
     after: (draft: Draft) =>
-      balances(snapshot.ledger.accounts, [...snapshot.ledger.transactions, ...entryTransactions({ ...draft, id, date: "", time: "" } as Entry)]),
+      balances(snapshot.ledger.accounts, [...snapshot.ledger.transactions, ...entryTransactions({ ...draft, id, date: "", time: "" } as Entry, snapshot.ledger.bills)]),
   };
 }
 

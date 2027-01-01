@@ -1,6 +1,6 @@
 export type Cell = string | number | boolean;
 export type SheetRow = Record<string, Cell | undefined> & { rowIndex: number };
-export type Table = { columns: string[]; rows: SheetRow[] };
+export type Table = { columns: string[]; rows: SheetRow[]; /** Jumlah kolom yang terpakai, termasuk yang tidak punya nama. */ width: number };
 
 /** Kolom dikenali dari nama header, karena pengguna bebas menggeser urutannya. */
 export function readTable(values: Cell[][] = []): Table {
@@ -11,7 +11,7 @@ export function readTable(values: Cell[][] = []): Table {
     const entries = columns.map((name, position) => [name, cells[position] === "" ? undefined : cells[position]] as const);
     return [{ ...Object.fromEntries(entries), rowIndex: index + 1 } as SheetRow];
   });
-  return { columns, rows };
+  return { columns, rows, width: Math.max(0, ...values.map((cells) => cells.length)) };
 }
 
 export class MissingColumnError extends Error {

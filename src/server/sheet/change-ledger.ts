@@ -11,7 +11,7 @@ import { getFileState } from "./file";
 import { fixRequests, parseLedger, type LedgerTables } from "./parse-ledger";
 import { readTables } from "./read-ledger";
 
-export type Current = { tables: LedgerTables; ledger: Ledger; today: string; /** Letak setiap ID, hanya berlaku untuk pembacaan ini. */ rowIndexes: ReadonlyMap<string, number> };
+export type Current = { tables: LedgerTables; ledger: Ledger; today: string; /** Letak setiap ID, hanya berlaku untuk pembacaan ini. */ rowIndexes: ReadonlyMap<string, number>; /** Sama, untuk tab Tagihan. */ billRows: ReadonlyMap<string, number> };
 /** Unchanged berarti isinya sudah ada dari kiriman sebelumnya. */
 export type Decision<Field extends string> =
   | { invalid: Field; problem: string }
@@ -57,7 +57,7 @@ export async function changeLedger<Field extends string>(user: SessionUser, deci
     if (!("requests" in decision)) return decision;
 
     // Baris yang belum punya ID ikut diperbaiki, supaya ID di jawaban sama dengan yang ada di Sheet.
-    const requests = [...fixRequests(current.tables.transactions, current.fixes), ...decision.requests];
+    const requests = [...fixRequests(current.tables, current.fixes), ...decision.requests];
     try {
       await callGoogle(`${currentEndpoints().sheets}/spreadsheets/${spreadsheetId}:batchUpdate`, token, { requests });
     } catch (error) {

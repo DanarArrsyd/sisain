@@ -27,6 +27,8 @@ export function describeEntry(entry: Entry): { name: string; place: string } {
       return { name: "Gaji", place: entry.to };
     case "adjustment":
       return { name: "Cocokkan saldo", place: entry.account };
+    case "bill":
+      return { name: "Bayar tagihan", place: entry.from };
     default:
       return { name: entry.kind === "withdrawal" ? "Tarik tunai" : "Pindah", place: `${entry.from} ke ${entry.to}` };
   }

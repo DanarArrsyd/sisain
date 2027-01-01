@@ -120,6 +120,27 @@ test.describe("dengan service worker", () => {
     await expect(page.getByText("Tersambung", { exact: true })).toBeVisible();
   });
 
+  test("tagihan bisa dilihat tanpa internet, dan yang butuh server menjelaskannya", async ({ page, context, request }, info) => {
+    const email = emailFor(info, "tagihan-luring");
+    await readySheet(page, email);
+    await request.post(`${fake}/table?email=${encodeURIComponent(email)}&tab=Tagihan`, {
+      data: [["id", "nama", "nominal", "tanggal_jatuh_tempo", "aktif"], ["b1", "Internet", 150_000, today, true]],
+    });
+    await installed(page);
+    await page.reload();
+    await expect(page.getByRole("link", { name: /^Internet/ })).toBeVisible({ timeout: 15_000 });
+    await context.setOffline(true);
+    await page.goto("/app/tagihan");
+    await expect(page.getByText(/^Sedang offline\. Yang tampil/)).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole("link", { name: /^Internet/ })).toContainText("hari ini");
+    await page.getByRole("link", { name: /^Internet/ }).click();
+    await page.getByLabel("Nominal").fill("160000");
+    await page.getByRole("button", { name: "Simpan perubahan" }).click();
+    await expect(page.getByRole("alert").filter({ hasText: "Tidak ada internet. Tagihan belum tersimpan." })).toBeVisible();
+    await page.getByRole("link", { name: "Batal" }).click();
+    await expect(page.getByRole("link", { name: /^Internet/ })).toContainText("Rp150.000");
+  });
+
   test("yang disimpan service worker tidak memuat data pengguna", async ({ page, context }, info) => {
     const email = emailFor(info, "cache");
     await readySheet(page, email, "7654321");

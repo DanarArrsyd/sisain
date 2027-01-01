@@ -1,7 +1,8 @@
+import { billLink, isDueMonth } from "./bills.ts";
 import { checkTransaction, type CheckContext } from "./check-transaction.ts";
 import { isDate } from "./date.ts";
-import { BONUS_CATEGORY, FEE_CATEGORY, SALARY_CATEGORY, UNTRACKED_CATEGORY, accountsFor, cashAccounts, isMethod, liquidAccounts, withdrawalSources } from "./entry-choices.ts";
-import type { Category, Transaction } from "./ledger.ts";
+import { BILL_CATEGORY, BONUS_CATEGORY, FEE_CATEGORY, SALARY_CATEGORY, UNTRACKED_CATEGORY, accountsFor, cashAccounts, isMethod, liquidAccounts, withdrawalSources } from "./entry-choices.ts";
+import type { Bill, Category, Transaction } from "./ledger.ts";
 import { MAX_AMOUNT, isBalance } from "./money.ts";
 
 export const MAX_NOTE = 200;
@@ -15,7 +16,9 @@ export type Withdrawal = Base & { kind: "withdrawal"; from: string; to: string; 
 export type Transfer = Base & { kind: "transfer"; from: string; to: string; fee: number };
 /** Nominalnya selisih. Expected adalah saldo yang dilihat pengguna, supaya selisih yang sudah basi bisa ditolak. */
 export type Adjustment = Base & { kind: "adjustment"; account: string; direction: Category["direction"]; expected: number };
-export type Entry = Expense | Income | Salary | Withdrawal | Transfer | Adjustment;
+/** Kategori dan namanya diambil dari tagihan di Sheet, bukan dari HP. Month adalah bulan jatuh temponya. */
+export type BillPayment = Base & { kind: "bill"; bill: string; month: string; from: string };
+export type Entry = Expense | Income | Salary | Withdrawal | Transfer | Adjustment | BillPayment;
 
 /** Selisih uang asli terhadap saldo di Sisain. Uang asli kurang berarti keluar. */
 export const balanceGap = (expected: number, actual: number): Pick<Adjustment, "amount" | "direction"> => ({
@@ -35,7 +38,7 @@ export const feeId = (id: string) => `${id}-biaya`;
 export const tidyNote = (note: string | null) => note?.replace(/\s+/g, " ").trim() || null;
 
 /** Baris yang ditulis untuk satu kejadian, sesuai tabel "Kejadian ke transaksi" di docs/RULES.md. */
-export function entryTransactions(entry: Entry): Transaction[] {
+export function entryTransactions(entry: Entry, bills: readonly Bill[] = []): Transaction[] {
   const { id, date, time, amount } = entry;
   const base = { ...blank, id, date, time, amount };
   switch (entry.kind) {
@@ -45,6 +48,10 @@ export function entryTransactions(entry: Entry): Transaction[] {
       return [{ ...base, kind: "income", to: entry.to, category: entry.category, note: tidyNote(entry.note) }];
     case "salary":
       return [{ ...base, kind: "income", to: entry.to, category: SALARY_CATEGORY, startsPeriod: entry.startsPeriod, note: tidyNote(entry.note) }];
+    case "bill": {
+      const bill = bills.find((item) => item.id === entry.bill);
+      return [{ ...base, kind: "expense", from: entry.from, category: bill?.category ?? null, link: billLink(entry.bill, entry.month), note: bill?.name ?? null }];
+    }
     case "adjustment": {
       const row = { ...base, category: UNTRACKED_CATEGORY, note: "Cocokkan saldo" };
       return [entry.direction === "out" ? { ...row, kind: "expense", from: entry.account } : { ...row, kind: "income", to: entry.account }];
@@ -58,15 +65,16 @@ export function entryTransactions(entry: Entry): Transaction[] {
   }
 }
 
-const isId = (value: unknown) => typeof value === "string" && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(value);
+export const isId = (value: unknown) => typeof value === "string" && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(value);
 const isTime = (value: unknown) => typeof value === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
 
-const entryKinds = ["expense", "income", "salary", "withdrawal", "transfer", "adjustment"];
+const entryKinds = ["expense", "income", "salary", "withdrawal", "transfer", "adjustment", "bill"];
 /** Kategori bawaan yang boleh dibuat app kalau belum ada di Sheet. */
 const creatable: readonly Category[] = [
   { name: FEE_CATEGORY, direction: "out" },
   { name: UNTRACKED_CATEGORY, direction: "out" },
   { name: UNTRACKED_CATEGORY, direction: "in" },
+  { name: BILL_CATEGORY, direction: "out" },
   { name: BONUS_CATEGORY, direction: "in" },
   { name: SALARY_CATEGORY, direction: "in" },
 ];
@@ -102,6 +110,13 @@ export function checkEntry(input: unknown, context: CheckContext): EntryResult {
         return fail("payday", "Pilih hari ini atau tanggal sesudahnya.");
       }
       break;
+    case "bill": {
+      const bill = context.bills?.find(({ id }) => id === entry.bill);
+      if (!bill || !isDueMonth(bill, entry.month)) return fail("entry", "Tagihan ini sudah berubah di Sheet. Tutup, lalu coba lagi.");
+      if (!usable(bill.category, "out")) return fail("entry", `Kategori "${bill.category}" tidak ada di daftar kategori.`);
+      if (!liquidAccounts(accounts).includes(entry.from)) return fail("from", "Pilih akun untuk membayar.");
+      break;
+    }
     case "adjustment":
       if (!liquidAccounts(accounts).includes(entry.account)) return fail("from", "Pilih akun yang dicocokkan.");
       if (!Number.isSafeInteger(entry.expected) || (entry.direction !== "in" && entry.direction !== "out")) return fail("entry", "Catatan tidak dikenal");
@@ -115,7 +130,7 @@ export function checkEntry(input: unknown, context: CheckContext): EntryResult {
   }
   if (!isDate(entry.date) || !isTime(entry.time)) return fail("date", "Isi tanggal dan jam.");
 
-  const transactions = entryTransactions(entry);
+  const transactions = entryTransactions(entry, context.bills);
   // Paling banyak satu, karena tiap kejadian hanya memakai satu kategori.
   const newCategory =
     transactions.flatMap(({ kind, category }) => {

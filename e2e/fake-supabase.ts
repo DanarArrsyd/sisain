@@ -170,6 +170,8 @@ createServer(async (req, res) => {
       Transaksi: [["id", "tanggal", "jenis", "nominal", "akun_asal", "akun_tujuan", "kategori", "metode", "jam", "kaitan", "grup", "mulai_periode", "catatan", "cek"]],
       Kategori: [["nama", "arah", "budget"], ["Makan", "keluar"], ["Transport", "keluar"], ["Jualan", "masuk"]],
       Akun: [["nama", "tipe", "saldo_awal", "tanggal_saldo_awal", "ikut_dihitung"]],
+      // Masih skema versi 1, supaya migrasinya ikut diuji.
+      Tagihan: [["id", "nama", "nominal", "tanggal_jatuh_tempo", "aktif"]],
       _meta: [["kunci", "nilai"], ["versi_skema", "1"]],
     } };
     files.set(file.id, file);
@@ -196,13 +198,21 @@ createServer(async (req, res) => {
     const touchesRows = requests.some(({ updateCells, deleteDimension }) => deleteDimension || (updateCells?.start.sheetId === 2 && ![0, 13].includes(updateCells.start.columnIndex)));
     // Pengguna menyortir Sheet tepat di antara pembacaan dan penulisan.
     if (touchesRows && failOnce("geser")) file.tables.Transaksi = [file.tables.Transaksi![0]!, ...file.tables.Transaksi!.slice(1).reverse()];
-    const savesEntry = requests.some(({ appendCells }) => appendCells?.sheetId === 2) || touchesRows;
+    const savesEntry = requests.some(({ appendCells }) => appendCells?.sheetId === 2 || appendCells?.sheetId === 5) || touchesRows;
     if (savesEntry && failOnce("tolak")) return json(503, {});
     for (const { addSheet, deleteSheet, appendCells, updateCells, deleteDimension } of requests) {
       if (updateCells?.start.sheetId === 2 && updateCells.start.rowIndex > 0) {
         const { rowIndex, columnIndex } = updateCells.start;
         const [cell] = updateCells.rows[0]!.values;
         file.tables.Transaksi![rowIndex]![columnIndex] = cell?.userEnteredValue ? Object.values(cell.userEnteredValue)[0] : "";
+      }
+      if (updateCells?.start.sheetId === 5) {
+        const { rowIndex, columnIndex } = updateCells.start;
+        const row = file.tables.Tagihan![rowIndex]!;
+        updateCells.rows[0]!.values.forEach((cell, index) => {
+          while (row.length < columnIndex + index) row.push("");
+          row[columnIndex + index] = cell.userEnteredValue ? Object.values(cell.userEnteredValue)[0] : "";
+        });
       }
       if (updateCells?.start.sheetId === 10) {
         const { rowIndex, columnIndex } = updateCells.start;
@@ -211,7 +221,7 @@ createServer(async (req, res) => {
       if (deleteDimension) file.tables.Transaksi!.splice(deleteDimension.range.startIndex, deleteDimension.range.endIndex - deleteDimension.range.startIndex);
       if (appendCells) {
         const rows = appendCells.rows.map(({ values }) => values.map(({ userEnteredValue }) => (userEnteredValue ? Object.values(userEnteredValue)[0] : "")));
-        file.tables[{ 2: "Transaksi", 3: "Akun", 4: "Kategori" }[appendCells.sheetId] ?? "_meta"]!.push(...rows);
+        file.tables[{ 2: "Transaksi", 3: "Akun", 4: "Kategori", 5: "Tagihan" }[appendCells.sheetId] ?? "_meta"]!.push(...rows);
       }
       if (addSheet) {
         if (file.sheets.includes(addSheet.properties.sheetId)) return json(400, {});

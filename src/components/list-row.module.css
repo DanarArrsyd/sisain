@@ -28,11 +28,16 @@
 }
 
 .detail,
+.due,
 .problem {
   color: var(--ink-muted);
   font-size: 13px;
   line-height: 18px;
   font-weight: 500;
+}
+
+.due {
+  color: var(--warning);
 }
 
 .problem {

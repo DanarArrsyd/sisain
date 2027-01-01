@@ -7,6 +7,8 @@ export const isMethod = (value: unknown): value is Method => typeof value === "s
 
 export const FEE_CATEGORY = "Biaya admin";
 export const UNTRACKED_CATEGORY = "Tidak tercatat";
+/** Kategori tagihan yang kolom kategorinya kosong. */
+export const BILL_CATEGORY = "Tagihan";
 export const BONUS_CATEGORY = "Bonus";
 /** Punya jenis catatan sendiri, karena bisa memulai periode baru. */
 export const SALARY_CATEGORY = "Gaji";
@@ -27,6 +29,12 @@ export const canWithdraw = (accounts: readonly Account[]) => withdrawalSources(a
 export function expenseCategories({ categories, transactions }: Pick<Ledger, "categories" | "transactions">): string[] {
   const names = [...new Set(categories.filter(({ direction }) => direction === "out").map(({ name }) => name))];
   return byUse(names, "expense", transactions);
+}
+
+/** Yang diisi app sendiri tidak ditawarkan. Tagihan selalu ada, dan kategorinya dibuat saat pertama dibayar. */
+export function billCategories({ categories }: Pick<Ledger, "categories">): string[] {
+  const names = categories.filter(({ name, direction }) => direction === "out" && !isAutomatic(name)).map(({ name }) => name);
+  return [...new Set([BILL_CATEGORY, ...names])];
 }
 
 /** Gaji selalu di depan. Bonus tetap ditawarkan di Sheet lama yang belum memilikinya, dan kategorinya dibuat saat pertama dipakai. */

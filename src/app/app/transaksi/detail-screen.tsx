@@ -9,6 +9,7 @@ import { MoneyText } from "@/components/money-text";
 import { ErrorNotice, infoClass, warningClass } from "@/components/notice";
 import { PocketScreen } from "@/components/pocket-screen";
 import { ScreenTitle } from "@/components/screen-title";
+import { parseBillLink } from "@/domain/bills";
 import { formatDate } from "@/domain/date";
 import { balanceEffects, canDelete, draftOf } from "@/domain/edit-entry";
 import { everything, history, transactionTitle } from "@/domain/history";
@@ -69,7 +70,8 @@ function fieldsOf(ledger: Ledger, rows: readonly Transaction[]): [label: string,
 function consequence(rows: readonly Transaction[]): string {
   const effects = [...balanceEffects(rows)].map(([name, amount]) => `${name} kembali ${amount > 0 ? "naik" : "turun"} ${formatRupiah(Math.abs(amount))}`);
   const balances = effects.length ? `Saldo ${effects.join(" dan ")}. ` : "";
-  return `${balances}${rows.length > 1 ? `${rows.length} baris` : "Baris"} di Sheet ikut terhapus.`;
+  const unpaid = rows.some(({ link }) => parseBillLink(link)) ? "Tagihannya kembali belum dibayar. " : "";
+  return `${balances}${unpaid}${rows.length > 1 ? `${rows.length} baris` : "Baris"} di Sheet ikut terhapus.`;
 }
 
 function NoticeText({ notice }: { notice: Notice }) {

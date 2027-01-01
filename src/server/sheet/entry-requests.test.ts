@@ -19,12 +19,12 @@ const lunch: Entry = { ...base, kind: "expense", amount: 25_000, category: "Maka
 /** Menulis seperti Google, lalu membacanya lagi seperti app. */
 function roundTrip(entry: Entry, columns: string[], newCategory: Parameters<typeof entryRequests>[2] = null) {
   const rows: Record<number, Cell[][]> = { [tabs.transactions.sheetId]: [columns], [tabs.categories.sheetId]: [...categoryRows] };
-  const tables = { transactions: readTable(rows[tabs.transactions.sheetId]), accounts: readTable(accountRows), categories: readTable(rows[tabs.categories.sheetId]), meta: readTable([["kunci", "nilai"]]) };
+  const tables = { transactions: readTable(rows[tabs.transactions.sheetId]), accounts: readTable(accountRows), categories: readTable(rows[tabs.categories.sheetId]), bills: readTable(), meta: readTable([["kunci", "nilai"]]) };
   const requests = entryRequests(tables, entryTransactions(entry), newCategory) as Append[];
   for (const { appendCells } of requests) {
     rows[appendCells.sheetId]!.push(...appendCells.rows.map(({ values }) => values.map(({ userEnteredValue }) => (userEnteredValue ? Object.values(userEnteredValue)[0]! : ""))));
   }
-  const parsed = parseLedger({ transactions: readTable(rows[tabs.transactions.sheetId]), accounts: tables.accounts, categories: readTable(rows[tabs.categories.sheetId]), meta: readTable([["kunci", "nilai"]]) }, "2026-12-27", () => "baru");
+  const parsed = parseLedger({ transactions: readTable(rows[tabs.transactions.sheetId]), accounts: tables.accounts, categories: readTable(rows[tabs.categories.sheetId]), bills: readTable(), meta: readTable([["kunci", "nilai"]]) }, "2026-12-27", () => "baru");
   return { requests, ...parsed };
 }
 

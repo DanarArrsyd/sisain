@@ -16,6 +16,8 @@ import { PaydayScreen } from "../perkiraan-gajian/payday-screen";
 import { TransferScreen } from "../pindah/transfer-screen";
 import { HistoryScreen } from "../riwayat/history-screen";
 import { AccountsScreen } from "../saldo/accounts-screen";
+import { BillsScreen } from "../tagihan/bills-screen";
+import { EditBillScreen, NewBillScreen } from "../tagihan/bill-form";
 import { WithdrawalScreen } from "../tarik-tunai/withdrawal-screen";
 import { DetailScreen } from "../transaksi/detail-screen";
 import { EditScreen } from "../transaksi/ubah/edit-screen";
@@ -30,6 +32,9 @@ const screens: Record<string, (userId: string, spreadsheetId: string) => ReactNo
   "/app/pindah": () => <TransferScreen />,
   "/app/lainnya": (_, spreadsheetId) => <MoreScreen spreadsheetId={spreadsheetId} />,
   "/app/perkiraan-gajian": (userId) => <PaydayScreen userId={userId} />,
+  "/app/tagihan": (userId) => <BillsScreen userId={userId} />,
+  "/app/tagihan/tambah": () => <NewBillScreen />,
+  "/app/tagihan/ubah": () => <EditBillScreen />,
   "/app/riwayat": (userId) => <HistoryScreen userId={userId} />,
   "/app/transaksi": () => <DetailScreen />,
   "/app/transaksi/ubah": () => <EditScreen />,

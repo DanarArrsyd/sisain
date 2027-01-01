@@ -65,6 +65,9 @@ export function formatDate(date: string): string {
   return `${day} ${shortMonths[month! - 1]} ${year}`;
 }
 
+/** Tanpa tahun, untuk tanggal yang dekat. */
+export const formatShortDate = (date: string) => formatDate(date).replace(/ \d+$/, "");
+
 export function dayLabel(date: string, today: string): string {
   if (date === today) return "Hari ini";
   return date === shiftDay(today, -1) ? "Kemarin" : formatDate(date);

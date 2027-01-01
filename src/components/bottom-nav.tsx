@@ -29,6 +29,7 @@ export function BottomNav() {
   }, []);
   const items = [
     { href: "/app", label: "Beranda", icon: <path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v6a7 7 0 0 1-7 7h-2a7 7 0 0 1-7-7z" />, face: <path d="M8 10h2.5M13.5 10H16" /> },
+    { href: "/app/tagihan", label: "Tagihan", icon: <path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" />, face: <path d="M9.5 8.5h5M9.5 12.5h5" /> },
     { href: "/app/lainnya", label: "Lainnya", icon: corners.map(([x, y]) => <rect key={`${x}-${y}`} x={x} y={y} width="6.5" height="6.5" rx="2" />) },
   ];
   return (
@@ -38,15 +39,19 @@ export function BottomNav() {
         const active = path === href || (href === "/app" && path === "/app/riwayat");
         return (
           <Fragment key={href}>
-            {index === 1 && (
-              <Link href="/app/catat" className={styles.record} onClick={openNumberKeyboard}>
-                <span className={styles.coin}>
-                  <svg width="30" height="30" viewBox="0 0 24 24" strokeWidth="3" strokeLinecap="round" aria-hidden="true">
-                    <path d="M12 5v14M5 12h14" />
-                  </svg>
-                </span>
-                Catat
-              </Link>
+            {index === 2 && (
+              <>
+                <Link href="/app/catat" className={styles.record} onClick={openNumberKeyboard}>
+                  <span className={styles.coin}>
+                    <svg width="30" height="30" viewBox="0 0 24 24" strokeWidth="3" strokeLinecap="round" aria-hidden="true">
+                      <path d="M12 5v14M5 12h14" />
+                    </svg>
+                  </span>
+                  Catat
+                </Link>
+                {/* Tempat Rencana, supaya koin Catat tetap di tengah. */}
+                <span />
+              </>
             )}
             <Link href={href} className={active ? styles.active : styles.item} aria-current={active ? "page" : undefined}>
               <Icon active={active} face={face}>
