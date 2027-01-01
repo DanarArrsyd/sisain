@@ -11,11 +11,10 @@ Tahap 3, kewajiban dan periode. Tahap 2 ditutup pemilik pada 2027-01-01. Status 
 - Terakhir: 139 test unit dan 234 test alur lulus dengan Google tiruan.
 
 ## In progress
-- 3b (tagihan rutin) sudah di-deploy dan diuji pemilik dengan Google asli serta iPhone 13. PR 15 menunggu persetujuan merge. Bukti dan batasannya ada di `docs/PROGRESS.md`.
+- Tidak ada kode yang setengah jadi. 3b (tagihan rutin) sudah di `main` lewat PR 15 dan diuji pemilik dengan Google asli serta iPhone 13. Bukti dan batasannya ada di `docs/PROGRESS.md`.
 
 ## Next step
-1. Merge PR 15, hanya kalau disetujui pemilik.
-2. Tulis rencana 3c (Aman dipakai hari ini), lalu tunggu persetujuan.
+1. Tulis rencana 3c (Aman dipakai hari ini), lalu tunggu persetujuan.
 
 ## Decisions
 - Keputusan tahap 1 dan 2 ada di `docs/PROGRESS.md`, aturan uangnya di `docs/RULES.md`.
@@ -27,7 +26,7 @@ Tahap 3, kewajiban dan periode. Tahap 2 ditutup pemilik pada 2027-01-01. Status 
 - Kalau internet putus saat Beranda sudah terbuka, sentuhan pertama ke baris akun atau transaksi membuka Riwayat tanpa pilihan itu. Datanya tetap benar.
 - Kalau Sheet disortir tepat saat app mengubah atau menghapus, baris yang salah bisa kena. App memperingatkan, tetapi tidak memulihkannya.
 - Akun test itu juga akun Google sehari-hari pemilik. Hanya sentuh folder dan Sheet yang dibuat Sisain.
-- `sisain-dev.vercel.app` menjalankan commit `81c498e` dari PR 15, jadi lebih baru daripada `main`.
+- `sisain-dev.vercel.app` menjalankan commit `81c498e` dan kode app-nya sama dengan `main`.
 - Belum dicoba dengan Google asli: beberapa catatan offline sekaligus, kiriman offline ganda, tarik tunai offline, baris salinan, belanja dengan e-wallet, konflik saat menghapus, dan pergantian akun di tab lama.
 - Beranda pemilik kemungkinan masih menampilkan peringatan Perlu dicek. Alasannya belum diketahui.
 - Kalau sinyal sangat lemah tetapi tidak putus, membuka app tetap menunggu server.

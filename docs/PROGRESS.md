@@ -3,7 +3,7 @@
 Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 
 **Tahap aktif:** 3. Kewajiban dan periode. Pembagian potongannya disetujui 2027-01-01.
-**Langkah berikutnya:** 3b sudah dibangun di branch `feat/3b-tagihan`. Sudah diuji pemilik. Tunggu persetujuan merge PR 15, lalu tulis rencana 3c.
+**Langkah berikutnya:** tulis rencana 3c (Aman dipakai hari ini) dan minta persetujuan pemilik. Jangan menulis kode sebelum itu.
 **Terhambat oleh:** tidak ada. Pada 2026-12-27 pemilik menetapkan akun Google dari tahap 1 sebagai akun test, dan akun itu tidak akan dipakai untuk transaksi asli.
 
 ## Tahap
@@ -22,7 +22,7 @@ Dibaca di awal sesi dan diperbarui di akhir sesi oleh agent mana pun.
 | Potongan | Isi | Status |
 | --- | --- | --- |
 | 3a | Gaji, mulai periode, perkiraan gajian, rentang Periode gajian di Riwayat | Selesai, di-merge lewat PR 14. Diuji pemilik dengan Google asli dan iPhone 13. Isolasi dua akun baru terbukti dengan Google tiruan |
-| 3b | Tagihan rutin dan menu Tagihan. Skema Sheet naik ke versi 2 | Selesai, PR 15 menunggu persetujuan merge. Diuji pemilik dengan Google asli dan iPhone 13. Isolasi dua akun baru terbukti dengan Google tiruan |
+| 3b | Tagihan rutin dan menu Tagihan. Skema Sheet naik ke versi 2 | Selesai, di-merge lewat PR 15. Diuji pemilik dengan Google asli dan iPhone 13. Isolasi dua akun baru terbukti dengan Google tiruan |
 | 3c | Aman dipakai hari ini, "Ikut dihitung", dan ucapan Si Sisa | Belum mulai |
 | 3d | Paylater dan cicilan | Belum mulai |
 | 3e | Patungan, utang, dan piutang | Belum mulai |
